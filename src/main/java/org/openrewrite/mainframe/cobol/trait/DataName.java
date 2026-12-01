@@ -987,7 +987,7 @@ public class DataName implements Trait<Cobol.Word> {
                 byWord.put(name.getId(), definition);
                 byName.computeIfAbsent(Names.upperOf(name), k -> new ArrayList<>(1)).add(definition);
             }
-            for (Cobol clause : entry.getClauses() == null ? Collections.<Cobol>emptyList() : entry.getClauses()) {
+            for (Cobol clause : entry.getClauses()) {
                 if (clause instanceof Cobol.DataOccursClause && ((Cobol.DataOccursClause) clause).getSortIndexed() != null) {
                     for (Cobol phrase : ((Cobol.DataOccursClause) clause).getSortIndexed()) {
                         if (phrase instanceof Cobol.DataOccursIndexed) {
@@ -1012,7 +1012,7 @@ public class DataName implements Trait<Cobol.Word> {
          */
         private static @Nullable Definition redefined(Cursor at, int level, List<Definition> siblings) {
             Cobol.DataDescriptionEntry entry = at.getValue();
-            for (Cobol clause : entry.getClauses() == null ? Collections.<Cobol>emptyList() : entry.getClauses()) {
+            for (Cobol clause : entry.getClauses()) {
                 if (clause instanceof Cobol.DataRedefinesClause) {
                     String name = Names.upperOf(((Cobol.DataRedefinesClause) clause).getDataName());
                     Object section = at.firstEnclosing(DataDivisionSection.class);
