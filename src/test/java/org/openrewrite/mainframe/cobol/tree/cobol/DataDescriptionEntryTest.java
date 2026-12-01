@@ -175,4 +175,29 @@ class DataDescriptionEntryTest extends CobolTest {
         assertThat(values).containsExactly("'Y'", "'A'", "'B'", "DFHRESP(NORMAL)");
         assertThat(falseValues).containsExactly("'N'", "'C'", "DFHRESP(NOTFND)");
     }
+
+    @Test
+    void aGroupWithoutClausesHasAnEmptyClauseList() {
+        var clauses = new ArrayList<List<Cobol>>();
+        rewriteRun(
+          spec -> spec.recipe(toRecipe(() -> new CobolIsoVisitor<ExecutionContext>() {
+              @Override
+              public Cobol.DataDescriptionEntry visitDataDescriptionEntry(Cobol.DataDescriptionEntry entry,
+                                                                          ExecutionContext ctx) {
+                  clauses.add(entry.getClauses());
+                  return entry;
+              }
+          })),
+          cobol(
+            """
+              000000 IDENTIFICATION DIVISION.                                        \s
+              000000 PROGRAM-ID. NOCLAUSE.                                           \s
+              000000 DATA DIVISION.                                                  \s
+              000000 WORKING-STORAGE SECTION.                                        \s
+              000000 01  SSA-CUST.                                                   \s
+              """
+          )
+        );
+        assertThat(clauses).containsExactly(List.of());
+    }
 }

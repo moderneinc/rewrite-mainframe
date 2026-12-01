@@ -1592,7 +1592,6 @@ public interface Cobol extends Tree {
         @Nullable
         Word name;
 
-        @Nullable
         List<Cobol> clauses;
 
         @Nullable

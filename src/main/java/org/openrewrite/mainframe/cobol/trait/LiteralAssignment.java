@@ -270,7 +270,7 @@ public class LiteralAssignment implements Trait<Cobol> {
             Item item = new Item(level, parent);
             byEntry.put(entry.getId(), item);
             boolean external = false;
-            for (Cobol clause : entry.getClauses() == null ? Collections.<Cobol>emptyList() : entry.getClauses()) {
+            for (Cobol clause : entry.getClauses()) {
                 if (clause instanceof Cobol.DataRedefinesClause) {
                     Item redefined = itemOf(declared.getRedefines());
                     if (redefined != null) {
