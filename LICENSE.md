@@ -1,6 +1,4 @@
-# Moderne Source Available License Agreement
-
-_Last Update: December 13, 2024_
+# Moderne Source Available License
 
 ## Acceptance
 
