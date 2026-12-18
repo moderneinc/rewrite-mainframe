@@ -32,6 +32,7 @@ import org.openrewrite.mainframe.cobol.marker.CopiedStatement;
 import org.openrewrite.mainframe.cobol.marker.MissingCopybook;
 import org.openrewrite.mainframe.cobol.table.CobolRelationships;
 import org.openrewrite.mainframe.cobol.trait.*;
+import org.openrewrite.mainframe.cobol.trait.DliCall;
 import org.openrewrite.mainframe.cobol.tree.Cobol;
 import org.openrewrite.mainframe.cobol.tree.CobolPreprocessor;
 import org.openrewrite.mainframe.cobol.tree.Name;
