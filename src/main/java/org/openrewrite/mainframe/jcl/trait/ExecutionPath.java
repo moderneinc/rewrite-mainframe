@@ -17,11 +17,7 @@ package org.openrewrite.mainframe.jcl.trait;
 
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
-import org.openrewrite.Cursor;
-import org.openrewrite.ExecutionContext;
-import org.openrewrite.InMemoryExecutionContext;
-import org.openrewrite.Parser;
-import org.openrewrite.SourceFile;
+import org.openrewrite.*;
 import org.openrewrite.mainframe.controlcard.InStreamCards;
 import org.openrewrite.mainframe.controlcard.utility.UtilityLineReader;
 import org.openrewrite.mainframe.controlcard.utility.UtilityParser;

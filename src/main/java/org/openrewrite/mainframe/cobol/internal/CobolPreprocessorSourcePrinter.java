@@ -21,11 +21,7 @@ import org.openrewrite.PrintOutputCapture;
 import org.openrewrite.internal.StringUtils;
 import org.openrewrite.mainframe.cobol.CobolPreprocessorVisitor;
 import org.openrewrite.mainframe.cobol.marker.CopiedWord;
-import org.openrewrite.mainframe.cobol.tree.CobolLine;
-import org.openrewrite.mainframe.cobol.tree.CobolPreprocessor;
-import org.openrewrite.mainframe.cobol.tree.CommentArea;
-import org.openrewrite.mainframe.cobol.tree.Replacement;
-import org.openrewrite.mainframe.cobol.tree.Space;
+import org.openrewrite.mainframe.cobol.tree.*;
 import org.openrewrite.marker.Marker;
 import org.openrewrite.marker.Markers;
 
