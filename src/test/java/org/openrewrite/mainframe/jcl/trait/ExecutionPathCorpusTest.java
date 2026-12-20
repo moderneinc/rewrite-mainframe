@@ -67,7 +67,7 @@ class ExecutionPathCorpusTest {
             // The procedure they call is a member of the library and not a job of its own.
             if (JOBS.contains(member)) {
                 unloads.put(member, new ExecutionPath.Matcher()
-                        .lower((Jcl.CompilationUnit) source).collect(toList()));
+                        .lower(source).collect(toList()));
             }
         }
 

@@ -966,7 +966,7 @@ class DataNameTest implements RewriteTest {
         assertThat(lgacus01).isNotNull();
         assertThat(definitionOf(lgacus01, "LGACDB01").isReferenced()).isTrue();
         assertThat(usagesOf(lgacus01, "LGACDB01")).singleElement().satisfies(link ->
-          assertThat((Object) link.getCursor().getParentTreeCursor().getValue()).isInstanceOf(Cobol.Word.class));
+          assertThat(link.getCursor().getParentTreeCursor().getValue()).isInstanceOf(Cobol.Word.class));
         assertThat(definitionOf(lgacus01, "WS-EYECATCHER").isReferenced()).isFalse();
         assertThat(definitionOf(lgacus01, "CA-RETURN-CODE")).satisfies(field -> {
             assertThat(field.getCopybook()).isEqualTo("LGCMAREA");

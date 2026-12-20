@@ -163,7 +163,7 @@ class JclParserTest {
 
         assertThat(parsed).hasSize(2).allMatch(Jcl.CompilationUnit.class::isInstance);
         assertThat(parsed.get(1).getSourcePath()).isEqualTo(Path.of("CLMBATCH.prc"));
-        assertThat(new Step.Matcher().lower((Jcl.CompilationUnit) parsed.getFirst()).findFirst()
+        assertThat(new Step.Matcher().lower(parsed.getFirst()).findFirst()
           .orElseThrow().getProcedureSteps())
           .extracting(Step::getProgram)
           .containsExactly("CLMB010");
