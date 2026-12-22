@@ -143,7 +143,7 @@ class ResolutionTest {
     void anIncludeFindsTheBlockInTheMappedLibraryNotTheJobOfTheSameName() throws IOException {
         assertThat(member("BATCHA/BATCHA/JCL/FAM01.JCL", "FAM02")).satisfies(fam02 -> {
             assertThat(fam02.getStatus()).isEqualTo(ExpandedMember.Status.EXPANDED);
-            assertThat(fam02.getSourcePath()).isEqualTo(Path.of("BATCHA/BATCHA/JCLPROC/FAM02.PRC"));
+            assertThat(fam02.getSourcePath()).isEqualTo("BATCHA/BATCHA/JCLPROC/FAM02.PRC");
             assertThat(fam02.getDataSet()).isEqualTo("SHOP.S2.BATCHA.JCLPROC.SOL");
             assertThat(fam02.isAfterUnknownLibraries()).isTrue();
         });
@@ -154,7 +154,7 @@ class ResolutionTest {
     void aProcedureInTheMappedLibraryWinsOverASameNamedOneElsewhere() throws IOException {
         assertThat(member("BATCHA/BATCHA/JCL/NIGHTLY.JCL", "STDRUN")).satisfies(stdrun -> {
             assertThat(stdrun.getStatus()).isEqualTo(ExpandedMember.Status.EXPANDED);
-            assertThat(stdrun.getSourcePath()).isEqualTo(Path.of("BATCHA/BATCHA/JCLPROC/STDRUN.PRC"));
+            assertThat(stdrun.getSourcePath()).isEqualTo("BATCHA/BATCHA/JCLPROC/STDRUN.PRC");
             assertThat(stdrun.isAfterUnknownLibraries()).isFalse();
         });
     }
@@ -163,7 +163,7 @@ class ResolutionTest {
     void withoutAJclLibTheOnlyProcedureOfTheNameIsUsed() throws IOException {
         assertThat(member("BATCHA/BATCHA/JCL/DAILY.JCL", "RECON")).satisfies(recon -> {
             assertThat(recon.getStatus()).isEqualTo(ExpandedMember.Status.EXPANDED);
-            assertThat(recon.getSourcePath()).isEqualTo(Path.of("BATCHA/BATCHA/JCLPROC/RECON.PRC"));
+            assertThat(recon.getSourcePath()).isEqualTo("BATCHA/BATCHA/JCLPROC/RECON.PRC");
             assertThat(recon.getDataSet()).isNull();
         });
     }
@@ -173,7 +173,7 @@ class ResolutionTest {
         assertThat(member("BATCHA/BATCHA/JCL/ADHOC.JCL", "STDRUN")).satisfies(stdrun -> {
             assertThat(stdrun.getStatus()).isEqualTo(ExpandedMember.Status.AMBIGUOUS);
             assertThat(stdrun.getCandidates()).containsExactlyInAnyOrder(
-              Path.of("BATCHA/BATCHA/JCLPROC/STDRUN.PRC"), Path.of("BATCHA/BATCHB/JCLPROC/STDRUN.PRC"));
+              "BATCHA/BATCHA/JCLPROC/STDRUN.PRC", "BATCHA/BATCHB/JCLPROC/STDRUN.PRC");
         });
         assertThat(expansions(parse().get(Path.of("BATCHA/BATCHA/JCL/ADHOC.JCL")))).isEmpty();
     }
@@ -190,7 +190,7 @@ class ResolutionTest {
           """);
         assertThat(member("BATCHA/BATCHA/JCL/BAD.JCL", "RECON")).satisfies(recon -> {
             assertThat(recon.getStatus()).isEqualTo(ExpandedMember.Status.NOT_A_PROCEDURE);
-            assertThat(recon.getSourcePath()).isEqualTo(Path.of("BATCHA/BATCHA/JCL/RECON.JCL"));
+            assertThat(recon.getSourcePath()).isEqualTo("BATCHA/BATCHA/JCL/RECON.JCL");
         });
     }
 
@@ -212,7 +212,17 @@ class ResolutionTest {
           //         PEND
           """);
         assertThat(member("BATCHA/BATCHA/JCLPROC/OUTER.PRC", "RECON").getSourcePath())
-          .isEqualTo(Path.of("BATCHA/BATCHA/JCLPROC/RECON.PRC"));
+          .isEqualTo("BATCHA/BATCHA/JCLPROC/RECON.PRC");
+    }
+
+    /// An LST is written on one machine and read on another, so the paths it records are the ones
+    /// relative to the repository, not wherever it was checked out to be built.
+    @Test
+    void theMemberUsedIsRecordedRelativeToTheRepositoryInTheLst() throws IOException {
+        ExpandedMember recon = member("BATCHA/BATCHA/JCL/DAILY.JCL", "RECON");
+        var mapper = ObjectMappers.propertyBasedMapper(null);
+        ExpandedMember read = mapper.readValue(mapper.writeValueAsString(recon), ExpandedMember.class);
+        assertThat(read.getSourcePath()).isEqualTo("BATCHA/BATCHA/JCLPROC/RECON.PRC");
     }
 
     @Test

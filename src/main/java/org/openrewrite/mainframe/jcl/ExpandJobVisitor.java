@@ -30,6 +30,7 @@ import org.openrewrite.marker.Marker;
 import org.openrewrite.marker.Markers;
 
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 
 import static java.util.Collections.emptyList;
@@ -180,7 +181,7 @@ public class ExpandJobVisitor<P> extends JclIsoVisitor<P> {
         } else {
             found = search(procedureName, scope);
             if (found.getStatus() == ExpandedMember.Status.EXPANDED) {
-                procedure = catalogued(procedureName, library.get(requireNonNull(found.getSourcePath())));
+                procedure = catalogued(procedureName, library.get(Paths.get(requireNonNull(found.getSourcePath()))));
             }
         }
         if (procedure != null && (open.contains(key) || open.size() >= MAX_DEPTH)) {
@@ -225,7 +226,7 @@ public class ExpandJobVisitor<P> extends JclIsoVisitor<P> {
         if (found.getStatus() != ExpandedMember.Status.EXPANDED) {
             return;
         }
-        Jcl.CompilationUnit included = library.get(requireNonNull(found.getSourcePath()));
+        Jcl.CompilationUnit included = library.get(Paths.get(requireNonNull(found.getSourcePath())));
         // An included member sets symbols for the cards after it, which is what a shared job card
         // member is for, so it is expanded into the caller's scope rather than a copy of it.
         open.push(key);
@@ -450,16 +451,26 @@ public class ExpandJobVisitor<P> extends JclIsoVisitor<P> {
             if (member != null) {
                 return new ExpandedMember(randomId(), LibraryMapping.isJob(library.get(member)) ?
                         ExpandedMember.Status.NOT_A_PROCEDURE : ExpandedMember.Status.EXPANDED,
-                        name, member, dataSet, unknownBefore, null);
+                        name, slashed(member), dataSet, unknownBefore, null);
             }
         }
         List<Path> candidates = library.candidates(name);
         if (candidates.size() == 1) {
-            return new ExpandedMember(randomId(), ExpandedMember.Status.EXPANDED, name, candidates.get(0),
+            return new ExpandedMember(randomId(), ExpandedMember.Status.EXPANDED, name, slashed(candidates.get(0)),
                     null, false, null);
         }
-        return new ExpandedMember(randomId(), candidates.isEmpty() ? ExpandedMember.Status.MISSING :
-                ExpandedMember.Status.AMBIGUOUS, name, null, null, false, candidates.isEmpty() ? null : candidates);
+        if (candidates.isEmpty()) {
+            return new ExpandedMember(randomId(), ExpandedMember.Status.MISSING, name, null, null, false, null);
+        }
+        List<String> paths = new ArrayList<>(candidates.size());
+        for (Path candidate : candidates) {
+            paths.add(slashed(candidate));
+        }
+        return new ExpandedMember(randomId(), ExpandedMember.Status.AMBIGUOUS, name, null, null, false, paths);
+    }
+
+    private static String slashed(Path path) {
+        return path.toString().replace('\\', '/');
     }
 
     /**

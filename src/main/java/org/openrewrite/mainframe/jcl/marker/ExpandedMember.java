@@ -20,7 +20,6 @@ import lombok.With;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.marker.Marker;
 
-import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 
@@ -46,11 +45,11 @@ public class ExpandedMember implements Marker {
     String memberName;
 
     /**
-     * The member expanded, or the job found where a procedure was expected, relative to the
-     * repository root.
+     * The member expanded, or the job found where a procedure was expected: its path from the
+     * repository root, separated by {@code /}.
      */
     @Nullable
-    Path sourcePath;
+    String sourcePath;
 
     /**
      * The {@code JCLLIB} library the member was found in. Null when it was written in-stream or found
@@ -66,10 +65,10 @@ public class ExpandedMember implements Marker {
     boolean afterUnknownLibraries;
 
     /**
-     * The members it could be, when {@link Status#AMBIGUOUS}.
+     * The members it could be, when {@link Status#AMBIGUOUS}, as {@link #sourcePath} names one.
      */
     @Nullable
-    List<Path> candidates;
+    List<String> candidates;
 
     public enum Status {
         /** Found and expanded. */
