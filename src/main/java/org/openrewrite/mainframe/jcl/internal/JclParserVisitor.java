@@ -27,6 +27,7 @@ import org.openrewrite.mainframe.jcl.internal.grammar.JCLLexer;
 import org.openrewrite.mainframe.jcl.internal.grammar.JCLParser;
 import org.openrewrite.mainframe.jcl.internal.grammar.JCLParserBaseVisitor;
 import org.openrewrite.mainframe.jcl.marker.CommentArea;
+import org.openrewrite.mainframe.jcl.marker.Continuation;
 import org.openrewrite.mainframe.jcl.marker.TrailingComment;
 import org.openrewrite.mainframe.jcl.tree.Jcl;
 import org.openrewrite.mainframe.jcl.tree.Space;
@@ -195,8 +196,18 @@ public class JclParserVisitor extends JCLParserBaseVisitor<Jcl> {
 
         List<Jcl> operands = new ArrayList<>();
         boolean expectOperand = operation != null;
+        // A parameter whose parenthesized value is still open at the end of its card, and the words
+        // between it and the card that continues it.
+        Jcl open = null;
+        List<Jcl.Word> between = new ArrayList<>();
         for (int i = 2; i < words.size(); i++) {
             if (words.get(i) instanceof Jcl.Comment) {
+                if (open != null) {
+                    operands.add(open);
+                    operands.addAll(between);
+                    open = null;
+                    between.clear();
+                }
                 operands.add(words.get(i));
                 continue;
             }
@@ -204,7 +215,11 @@ public class JclParserVisitor extends JCLParserBaseVisitor<Jcl> {
             if (startsLine.get(i)) {
                 // The // opening a continuation line. Kept as a word: it is punctuation, not an
                 // operand, and the operand field starts again after it.
-                operands.add(word);
+                if (open == null) {
+                    operands.add(word);
+                } else {
+                    between.add(word);
+                }
                 expectOperand = true;
                 continue;
             }
@@ -218,11 +233,47 @@ public class JclParserVisitor extends JCLParserBaseVisitor<Jcl> {
                     last = (Jcl.Word) words.get(++i);
                     run.append(last.getText());
                 }
-                operands.addAll(parameters(word.getPrefix(), run.toString(), last.getMarkers()));
+                String text = run.toString();
+                List<Jcl> parameters;
+                if (open == null) {
+                    parameters = parameters(word.getPrefix(), text, last.getMarkers());
+                } else {
+                    // The run finishes the open value up to its first comma outside parentheses, and
+                    // whatever follows that comma is parameters of its own.
+                    String before = rawText(open);
+                    int ends = splitOnTopLevelCommas(before + text).get(0).length() - before.length();
+                    String rest = text.substring(ends);
+                    List<Jcl.Word> value = new ArrayList<>(valueOf(open));
+                    for (Jcl.Word punctuation : between) {
+                        value.add(punctuation.withMarkers(punctuation.getMarkers().add(new Continuation(randomId()))));
+                    }
+                    value.add(new Jcl.Word(randomId(), word.getPrefix(), rest.isEmpty() ? last.getMarkers() : Markers.EMPTY,
+                            text.substring(0, ends)));
+                    parameters = new ArrayList<>();
+                    parameters.add(withValue(open, value));
+                    if (!rest.isEmpty()) {
+                        parameters.addAll(parameters(EMPTY, rest, last.getMarkers()));
+                    }
+                    open = null;
+                    between.clear();
+                }
+                Jcl lastParameter = parameters.get(parameters.size() - 1);
+                if (isOpen(rawText(lastParameter))) {
+                    open = parameters.remove(parameters.size() - 1);
+                }
+                operands.addAll(parameters);
                 expectOperand = false;
                 continue;
             }
-            operands.add(word);
+            if (open == null) {
+                operands.add(word);
+            } else {
+                between.add(word);
+            }
+        }
+        if (open != null) {
+            operands.add(open);
+            operands.addAll(between);
         }
 
         statements.add(new Jcl.JobControlStatement(randomId(), prefix, Markers.EMPTY, name, operation, operands));
@@ -260,6 +311,53 @@ public class JclParserVisitor extends JCLParserBaseVisitor<Jcl> {
             }
         }
         return parameters;
+    }
+
+    private static List<Jcl.Word> valueOf(Jcl parameter) {
+        return parameter instanceof Jcl.KeywordParameter ?
+                ((Jcl.KeywordParameter) parameter).getValue() :
+                ((Jcl.PositionalParameter) parameter).getValue();
+    }
+
+    private static Jcl withValue(Jcl parameter, List<Jcl.Word> value) {
+        return parameter instanceof Jcl.KeywordParameter ?
+                ((Jcl.KeywordParameter) parameter).withValue(value) :
+                ((Jcl.PositionalParameter) parameter).withValue(value);
+    }
+
+    /**
+     * The parameter as written, keyword included, without the words a continuation put inside it.
+     */
+    private static String rawText(Jcl parameter) {
+        StringBuilder text = new StringBuilder();
+        if (parameter instanceof Jcl.KeywordParameter) {
+            text.append(((Jcl.KeywordParameter) parameter).getKeyword().getText());
+        }
+        for (Jcl.Word word : valueOf(parameter)) {
+            if (!word.getMarkers().findFirst(Continuation.class).isPresent()) {
+                text.append(word.getText());
+            }
+        }
+        return text.toString();
+    }
+
+    /**
+     * Whether a parenthesis outside quotes is left open, which continues the value on the next card.
+     */
+    private static boolean isOpen(String text) {
+        int depth = 0;
+        boolean quoted = false;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '\'') {
+                quoted = !quoted;
+            } else if (!quoted && c == '(') {
+                depth++;
+            } else if (!quoted && c == ')') {
+                depth--;
+            }
+        }
+        return depth > 0;
     }
 
     private static int countOf(String run) {
