@@ -215,13 +215,16 @@ public interface Jcl extends Tree {
 
         /**
          * The name field without its slashes, and without the procedure step qualifier of an
-         * override like {@code //STEP1.SORTIN}.
+         * override like {@code //STEP1.SORTIN}. Only a DD or OUTPUT statement can override a
+         * procedure step's; a period in any other name is part of it, as in a Control-M job name
+         * {@code //%%JOBNAM.%%JOBCARAC}.
          */
         public String getSimpleName() {
             String text = name.getText();
             String unqualified = text.startsWith("//") ? text.substring(2) : text;
             int dot = unqualified.indexOf('.');
-            return dot < 0 ? unqualified : unqualified.substring(dot + 1);
+            return dot < 0 || !(isOperation("DD") || isOperation("OUTPUT")) ?
+                    unqualified : unqualified.substring(dot + 1);
         }
 
         public List<Parameter> getParameters() {
