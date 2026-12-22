@@ -52,8 +52,20 @@ public class Gap {
      */
     public enum Kind {
 
-        /** The step calls a procedure that was not in the procedure library supplied. */
+        /**
+         * The step calls a procedure that is not in the repository, or one that calls itself or is
+         * nested past the 15 levels JES allows.
+         */
         PROCEDURE_MISSING(ExecutionPath.Verdict.UNRESOLVED),
+
+        /**
+         * The step calls a procedure that no library the job names is known to hold, and that more
+         * than one member of the repository is named.
+         */
+        PROCEDURE_AMBIGUOUS(ExecutionPath.Verdict.UNRESOLVED),
+
+        /** The step calls a procedure, and the first member found under its name is a job. */
+        PROCEDURE_IS_A_JOB(ExecutionPath.Verdict.UNRESOLVED),
 
         /** A symbol the step is written with is referred to and never set. */
         SYMBOL_UNDEFINED(ExecutionPath.Verdict.UNRESOLVED),

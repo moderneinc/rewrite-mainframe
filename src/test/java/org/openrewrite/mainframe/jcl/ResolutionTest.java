@@ -23,6 +23,8 @@ import org.openrewrite.Parser;
 import org.openrewrite.SourceFile;
 import org.openrewrite.internal.ObjectMappers;
 import org.openrewrite.mainframe.jcl.marker.ExpandedMember;
+import org.openrewrite.mainframe.jcl.trait.ExecutionPath;
+import org.openrewrite.mainframe.jcl.trait.Gap;
 import org.openrewrite.mainframe.jcl.tree.Jcl;
 import org.openrewrite.mainframe.jcl.tree.Statement;
 
@@ -222,5 +224,44 @@ class ResolutionTest {
         assertThat(member.getStatus()).isEqualTo(ExpandedMember.Status.EXPANDED);
         assertThat(member.getSourcePath()).isNull();
         assertThat(member.getCandidates()).isNull();
+    }
+
+    @Test
+    void anAmbiguousProcedureIsAGapOfItsOwnAndLeavesTheStepUnread() throws IOException {
+        Jcl.CompilationUnit adhoc = parse().get(Path.of("BATCHA/BATCHA/JCL/ADHOC.JCL"));
+        assertThat(new ExecutionPath.Matcher().lower(adhoc).findFirst()).hasValueSatisfying(path -> {
+            assertThat(path.getStep().isProcedureMissing()).isTrue();
+            assertThat(path.getGaps()).extracting(Gap::getKind).containsExactly(Gap.Kind.PROCEDURE_AMBIGUOUS);
+        });
+        assertThat(ExpandedPrinter.print(adhoc)).contains("//*+ MEMBER STDRUN AMBIGUOUS");
+    }
+
+    @Test
+    void aJobWhereAProcedureWasExpectedIsAGapOfItsOwn() throws IOException {
+        repository.put("BATCHA/BATCHA/JCL/BAD.JCL", """
+          //BAD      JOB (ACCT),'BAD'
+          //LIBS     JCLLIB ORDER=(SHOP.S2.BATCHA.JCL.SOL,SHOP.S2.BATCHA.JCLPROC.SOL)
+          //STEP1    EXEC RECON
+          """);
+        Jcl.CompilationUnit bad = parse().get(Path.of("BATCHA/BATCHA/JCL/BAD.JCL"));
+        assertThat(new ExecutionPath.Matcher().lower(bad).findFirst()).hasValueSatisfying(path ->
+          assertThat(path.getGaps()).extracting(Gap::getKind).containsExactly(Gap.Kind.PROCEDURE_IS_A_JOB));
+        assertThat(ExpandedPrinter.print(bad)).contains("//*+ MEMBER RECON IS A JOB");
+    }
+
+    @Test
+    void aProcedureCallingItselfIsStillMissingToReadersOfTheStep() throws IOException {
+        repository.put("BATCHA/BATCHA/JCLPROC/LOOPER.PRC", """
+          //LOOPER   PROC
+          //INNER    EXEC LOOPER
+          //         PEND
+          """);
+        repository.put("BATCHA/BATCHA/JCL/LOOP.JCL", """
+          //LOOP     JOB (ACCT),'LOOP'
+          //STEP1    EXEC LOOPER
+          """);
+        Jcl.CompilationUnit loop = parse().get(Path.of("BATCHA/BATCHA/JCL/LOOP.JCL"));
+        assertThat(new ExecutionPath.Matcher().lower(loop).findFirst()).hasValueSatisfying(path ->
+          assertThat(path.getGaps()).extracting(Gap::getKind).contains(Gap.Kind.PROCEDURE_MISSING));
     }
 }

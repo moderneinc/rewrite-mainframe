@@ -197,12 +197,14 @@ public class Step implements Trait<Jcl.JobControlStatement> {
     }
 
     /**
-     * Whether this step calls a procedure that was not in the supplied procedure library — a job
-     * whose steps cannot be read is exactly what a portfolio with a gap in it looks like.
+     * Whether this step calls a procedure that could not be resolved: not in the repository,
+     * ambiguous, a job, or nested too deep. A job whose steps cannot be read is exactly what a
+     * portfolio with a gap in it looks like.
      */
     public boolean isProcedureMissing() {
         return getTree().getMarkers().findFirst(ExpandedMember.class)
-                .filter(member -> member.getStatus() == ExpandedMember.Status.MISSING)
+                .filter(member -> member.getStatus() != ExpandedMember.Status.EXPANDED &&
+                                  member.getStatus() != ExpandedMember.Status.IN_STREAM)
                 .isPresent();
     }
 
