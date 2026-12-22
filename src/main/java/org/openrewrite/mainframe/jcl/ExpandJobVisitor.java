@@ -34,8 +34,8 @@ import java.nio.file.Paths;
 import java.util.*;
 
 import static java.util.Collections.emptyList;
-import static java.util.Objects.requireNonNull;
 import static java.util.Collections.singletonList;
+import static java.util.Objects.requireNonNull;
 import static org.openrewrite.Tree.randomId;
 
 /**
@@ -454,19 +454,17 @@ public class ExpandJobVisitor<P> extends JclIsoVisitor<P> {
                         name, slashed(member), dataSet, unknownBefore, null);
             }
         }
-        List<Path> candidates = library.candidates(name);
+        List<String> candidates = new ArrayList<>();
+        for (Path candidate : library.candidates(name)) {
+            candidates.add(slashed(candidate));
+        }
         if (candidates.size() == 1) {
-            return new ExpandedMember(randomId(), ExpandedMember.Status.EXPANDED, name, slashed(candidates.get(0)),
+            return new ExpandedMember(randomId(), ExpandedMember.Status.EXPANDED, name, candidates.get(0),
                     null, false, null);
         }
-        if (candidates.isEmpty()) {
-            return new ExpandedMember(randomId(), ExpandedMember.Status.MISSING, name, null, null, false, null);
-        }
-        List<String> paths = new ArrayList<>(candidates.size());
-        for (Path candidate : candidates) {
-            paths.add(slashed(candidate));
-        }
-        return new ExpandedMember(randomId(), ExpandedMember.Status.AMBIGUOUS, name, null, null, false, paths);
+        return candidates.isEmpty() ?
+                new ExpandedMember(randomId(), ExpandedMember.Status.MISSING, name, null, null, false, null) :
+                new ExpandedMember(randomId(), ExpandedMember.Status.AMBIGUOUS, name, null, null, false, candidates);
     }
 
     private static String slashed(Path path) {

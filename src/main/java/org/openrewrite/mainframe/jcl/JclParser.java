@@ -47,7 +47,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -177,7 +176,7 @@ public class JclParser implements Parser {
         Map<String, String> members = new HashMap<>();
         for (Path path : paths) {
             try (InputStream in = Files.newInputStream(path)) {
-                members.putIfAbsent(memberName(path), new EncodingDetectingInputStream(in).readFully());
+                members.putIfAbsent(LibraryMapping.memberName(path), new EncodingDetectingInputStream(in).readFully());
             } catch (IOException e) {
                 ctx.getOnError().accept(e);
             }
@@ -220,15 +219,6 @@ public class JclParser implements Parser {
         library.forEach((path, cu) -> members.put(
                 root != null && path.startsWith(root) ? root.relativize(path) : path, cu));
         return members;
-    }
-
-    /**
-     * The member name a data set reference resolves against: the file name without its extension.
-     */
-    private static String memberName(Path path) {
-        String fileName = path.getFileName().toString();
-        int dot = fileName.lastIndexOf('.');
-        return (dot < 0 ? fileName : fileName.substring(0, dot)).toUpperCase(Locale.ROOT);
     }
 
     @Override

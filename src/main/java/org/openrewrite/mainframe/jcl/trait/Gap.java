@@ -59,8 +59,8 @@ public class Gap {
         PROCEDURE_MISSING(ExecutionPath.Verdict.UNRESOLVED),
 
         /**
-         * The step calls a procedure that no library the job names is known to hold, and that more
-         * than one member of the repository is named.
+         * The step calls a procedure that no library the job names is known to hold, and more than
+         * one member of the repository has its name.
          */
         PROCEDURE_AMBIGUOUS(ExecutionPath.Verdict.UNRESOLVED),
 
