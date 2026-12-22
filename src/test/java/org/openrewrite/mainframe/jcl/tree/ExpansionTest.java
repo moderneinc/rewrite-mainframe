@@ -481,7 +481,12 @@ class ExpansionTest implements RewriteTest {
                 //INNER    EXEC LOOPER
                 //         PEND
                 """)),
-            spec -> spec.afterRecipe(cu -> assertThat(expansions(cu)).hasSize(1))
+            spec -> spec.afterRecipe(cu -> {
+                var looper = expansions(cu);
+                assertThat(looper).hasSize(1);
+                assertThat(card(looper.getFirst(), "INNER").getMarkers().findFirst(ExpandedMember.class))
+                  .hasValueSatisfying(inner -> assertThat(inner.getStatus()).isEqualTo(ExpandedMember.Status.NESTING_LIMIT));
+            })
           )
         );
     }

@@ -45,12 +45,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Stream;
 
 import static java.util.Collections.emptyList;
@@ -82,10 +80,9 @@ public class JclParser implements Parser {
     private final List<Path> parmMembers;
 
     /**
-     * Paths to the members a job's {@code EXEC} and {@code INCLUDE} statements name — the
-     * procedures and INCLUDE groups of the procedure library, supplied out-of-band and resolved by
-     * member name (the file name without its extension). Anything {@link #accept} takes is a
-     * candidate, so in a portfolio checked out whole this is simply every JCL member in it.
+     * Paths to the members a job's {@code EXEC} and {@code INCLUDE} statements can name: every JCL
+     * member of the repository. A member's name is its file name without the extension, and which
+     * library holds it is worked out from its folder by {@link LibraryMapping}.
      */
     private final List<Path> procedureLibrary;
 
@@ -102,7 +99,7 @@ public class JclParser implements Parser {
         Map<Path, Jcl.CompilationUnit> library = procedureLibrary.isEmpty() ? emptyMap() :
                 readProcedureLibrary(procedureLibrary, ctx);
         ExpandJobVisitor<ExecutionContext> jobExpander = library.isEmpty() ? null :
-                new ExpandJobVisitor<>(byMemberName(library));
+                new ExpandJobVisitor<>(LibraryMapping.derive(relativeTo(library, relativeTo)));
 
         return accepted
                 .map(sourceFile -> {
@@ -189,20 +186,15 @@ public class JclParser implements Parser {
     }
 
     /**
-     * Parses each procedure library member once, in the order given, the first member of a name
-     * standing for it. A member that does not parse is reported and left out, so one bad member
+     * Parses each procedure library member once. A member that does not parse is reported and left out, so one bad member
      * costs the procedures it holds rather than the whole portfolio. The parser used has no library
      * of its own: what a member of it in turn refers to is resolved by {@link ExpandJobVisitor} as it
      * expands, not by parsing it twice.
      */
     private static Map<Path, Jcl.CompilationUnit> readProcedureLibrary(List<Path> paths, ExecutionContext ctx) {
         Map<Path, Jcl.CompilationUnit> members = new LinkedHashMap<>();
-        Set<String> names = new HashSet<>();
         JclParser parser = new JclParser(emptyList(), emptyList());
         for (Path path : paths) {
-            if (!names.add(memberName(path))) {
-                continue;
-            }
             parser.parseInputs(singletonList(new Parser.Input(path, () -> {
                 try {
                     return Files.newInputStream(path);
@@ -218,9 +210,15 @@ public class JclParser implements Parser {
         return members;
     }
 
-    private static Map<String, Jcl.CompilationUnit> byMemberName(Map<Path, Jcl.CompilationUnit> library) {
-        Map<String, Jcl.CompilationUnit> members = new HashMap<>();
-        library.forEach((path, cu) -> members.put(memberName(path), cu));
+    /**
+     * The library keyed by each member's path from the repository root, since its folders are what
+     * say which data set it belongs to.
+     */
+    private static Map<Path, Jcl.CompilationUnit> relativeTo(Map<Path, Jcl.CompilationUnit> library,
+                                                             @Nullable Path root) {
+        Map<Path, Jcl.CompilationUnit> members = new LinkedHashMap<>();
+        library.forEach((path, cu) -> members.put(
+                root != null && path.startsWith(root) ? root.relativize(path) : path, cu));
         return members;
     }
 
