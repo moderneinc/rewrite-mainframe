@@ -186,10 +186,10 @@ public class JclParser implements Parser {
     }
 
     /**
-     * Parses each procedure library member once. A member that does not parse is reported and left out, so one bad member
-     * costs the procedures it holds rather than the whole portfolio. The parser used has no library
-     * of its own: what a member of it in turn refers to is resolved by {@link ExpandJobVisitor} as it
-     * expands, not by parsing it twice.
+     * Parses each procedure library member once. A member that does not parse is reported and left
+     * out, so one bad member costs the procedures it holds rather than the whole portfolio. The
+     * parser used has no library of its own: what a member of it in turn refers to is resolved by
+     * {@link ExpandJobVisitor} as it expands, not by parsing it twice.
      */
     private static Map<Path, Jcl.CompilationUnit> readProcedureLibrary(List<Path> paths, ExecutionContext ctx) {
         Map<Path, Jcl.CompilationUnit> members = new LinkedHashMap<>();
