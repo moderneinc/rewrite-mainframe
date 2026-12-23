@@ -1,6 +1,27 @@
 Source path,Line number,Rule,Severity,Finding,Query
-src/test/java/org/openrewrite/mainframe/controlcard/utility/UtilityParserTest.java,308,select-star,WARNING,`SELECT *` fetches every column; enumerate only the columns the code uses,"SELECT * FROM CLM.POLICY
+src/test/java/org/openrewrite/mainframe/db2/bind/BindParserTest.java,190,select-star,WARNING,`SELECT *` fetches every column; enumerate only the columns the code uses,SELECT * FROM SYSIBM.SYSPACKDEP;
+src/test/java/org/openrewrite/mainframe/db2/DdlControlCardTest.java,95,select-star,WARNING,`SELECT *` fetches every column; enumerate only the columns the code uses,"/* Copyright Amazon.com, Inc. or its affiliates.                   */
+/* All Rights Reserved.                                            */
+ INSERT INTO CARDDEMO.TRANSACTION_TYPE_CATEGORY
+      (TRC_TYPE_CODE    ,
+       TRC_TYPE_CATEGORY,
+       TRC_CAT_DATA     )
+ WITH DMY AS (SELECT * FROM SYSIBM.SYSDUMMY1)
+ SELECT '01','0001','REGULAR SALES DRAFT'           FROM DMY UNION ALL
+ SELECT '01','0002','REGULAR CASH ADVANCE'          FROM DMY UNION ALL
+ SELECT '07','0001','SALES DRAFT CREDIT ADJUSTMENT' FROM DMY
+
+ COMMIT;"
+src/test/java/org/openrewrite/mainframe/db2/DdlControlCardTest.java,146,select-star,WARNING,`SELECT *` fetches every column; enumerate only the columns the code uses,WITH T AS (SELECT NAME FROM SYSIBM.SYSTABLES) SELECT * FROM T;
+src/test/java/org/openrewrite/mainframe/db2/DdlControlCardTest.java,111,dml-without-where,CRITICAL,"`DELETE` without a `WHERE` clause removes every row in the table; add a predicate, or use `TRUNCATE` if a full wipe is intended","DELETE FROM CLM.POLICY;
+  INSERT INTO CLM.POLICY SELECT * FROM CLM.POLICY_STAGE;"
+src/test/java/org/openrewrite/mainframe/db2/EmbeddedSqlTest.java,102,select-star,WARNING,`SELECT *` fetches every column; enumerate only the columns the code uses,INSERT INTO clm.claim_arch SELECT * FROM CLM.CLAIM_HIST
+src/test/java/org/openrewrite/mainframe/db2/EmbeddedSqlTest.java,104,select-star,WARNING,`SELECT *` fetches every column; enumerate only the columns the code uses,INSERT INTO clm.claim_arch SELECT * FROM CLM.CLAIM_HIST
+src/test/java/org/openrewrite/mainframe/db2/bind/BindLineReaderTest.java,67,select-star,WARNING,`SELECT *` fetches every column; enumerate only the columns the code uses,SELECT * FROM SYSIBM.SYSPACKDEP;
+src/test/java/org/openrewrite/mainframe/db2/Db2ParserTest.java,350,insert-without-columns,WARNING,`INSERT` with no column list binds values to columns by position; name the target columns so the statement survives schema changes,"INSERT INTO CARDDEMO.TRANSACTION_TYPE VALUES ('01','PURCHASE');
+INSERT INTO CARDDEMO.TRANSACTION_TYPE
+       (TR_TYPE,TR_DESCRIPTION)
+VALUES ('02','PAYMENT'), ('03','CREDIT');
+insert into carddemo.transaction_type values ('04','AUTHORIZATION');"
+src/test/java/org/openrewrite/mainframe/controlcard/utility/UtilityParserTest.java,297,select-star,WARNING,`SELECT *` fetches every column; enumerate only the columns the code uses,"SELECT * FROM CLM.POLICY
     OUTDDN (POLUNL)"
-src/test/java/org/openrewrite/mainframe/db2/Db2ParserTest.java,362,dml-without-where,CRITICAL,`UPDATE` without a `WHERE` clause rewrites every row in the table; add a predicate unless a full-table change is intended,UPDATE CARDDEMO.ACCOUNT SET ACCT_STATUS = 'N';
-src/test/java/org/openrewrite/mainframe/db2/bind/BindLineReaderTest.java,63,select-star,WARNING,`SELECT *` fetches every column; enumerate only the columns the code uses,SELECT * FROM SYSIBM.SYSPACKDEP;
-src/test/java/org/openrewrite/mainframe/db2/bind/BindParserTest.java,159,select-star,WARNING,`SELECT *` fetches every column; enumerate only the columns the code uses,SELECT * FROM SYSIBM.SYSPACKDEP;
