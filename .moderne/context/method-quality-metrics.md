@@ -8,7 +8,9 @@ Per-method code quality metrics including cyclomatic complexity, cognitive compl
 
 ### Method quality metrics
 
-**File:** [`method-quality-metrics.csv`](method-quality-metrics.csv)
+**Files:** [`method-quality-metrics.csv`](method-quality-metrics.csv), [`method-quality-metrics-002.csv`](method-quality-metrics-002.csv)
+
+_Split across 2 files; read them together (e.g. `method-quality-metrics*.csv`)._
 
 Per-method code quality metrics including cyclomatic complexity, cognitive complexity, nesting depth, Halstead measures, and ABC metric.
 
