@@ -65,7 +65,7 @@ class BindCorpusTest {
         int plans = 0;
         int members = 0;
         List<String> failures = new ArrayList<>();
-        boolean fixtureFound = false;
+        Set<String> fixturesFound = new TreeSet<>();
 
 		IO.println("bind decks read, by application:");
         for (Path repository : Corpus.repositories(corpus)) {
@@ -73,7 +73,9 @@ class BindCorpusTest {
             if (files.isEmpty()) {
                 continue;
             }
-            fixtureFound |= Corpus.isFixture(repository);
+            if (Corpus.isFixture(repository)) {
+                fixturesFound.add(repository.getFileName().toString());
+            }
             for (Path member : files) {
                 decks++;
                 String name = corpus.relativize(member).toString();
@@ -145,7 +147,7 @@ class BindCorpusTest {
 
         assertThat(failures).isEmpty();
         assertThat(commands).isEqualTo(written);
-        assertThat(fixtureFound).as("mainframe-fixtures under %s", corpus).isTrue();
+        assertThat(fixturesFound).as("fixtures under %s", corpus).containsExactly(Corpus.MAINFRAME_FIXTURES);
         // A shop that keeps its decks in a library also writes them in the odd job, so real
         // applications reporting none of one shape mean that shape is not being found at all.
         // CLAIMS writes every deck as a member, so a root holding the fixture alone has none.

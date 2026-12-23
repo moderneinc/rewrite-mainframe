@@ -29,10 +29,13 @@ import org.openrewrite.mainframe.jcl.tree.Statement;
 import org.openrewrite.marker.Marker;
 import org.openrewrite.marker.Markers;
 
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
+import static java.util.Objects.requireNonNull;
 import static org.openrewrite.Tree.randomId;
 
 /**
@@ -45,10 +48,12 @@ import static org.openrewrite.Tree.randomId;
  * printer leaves an expansion out, so the source still prints back byte for byte;
  * {@link ExpandedPrinter} prints the resolved listing from the same tree.
  * <p>
- * Members are resolved by member name against the set supplied to
- * {@link JclParser.Builder#procedureLibrary}, in-stream {@code PROC}/{@code PEND} definitions
- * first. A {@code JCLLIB ORDER=} names data sets, which say nothing about where a member is checked
- * in, so the order is read and reported ({@code Job.getProcedureLibraries()}) rather than searched.
+ * A member is resolved the way JES converts the job: in-stream {@code PROC}/{@code PEND} definitions
+ * first, then each library of the job's {@code JCLLIB ORDER=} in turn, through the folders
+ * {@link LibraryMapping} found to hold them. A job found first in a library is the error JES reports.
+ * A library whose folder is not known, and the system {@code PROCLIB} after the {@code JCLLIB}, are
+ * stood in for by every member of the repository under the name that is not a job: one is the
+ * answer, and more than one is ambiguous rather than a guess.
  * <p>
  * Three things are deliberately simpler than z/OS. A DD override merges by keyword, and of the
  * parameters that nullify each other it models only a data source replacing {@code DUMMY} or
@@ -76,9 +81,9 @@ public class ExpandJobVisitor<P> extends JclIsoVisitor<P> {
 
     private static final int MAX_DEPTH = 15;
 
-    private final Map<String, Jcl.CompilationUnit> library;
+    private final LibraryMapping library;
 
-    public ExpandJobVisitor(Map<String, Jcl.CompilationUnit> library) {
+    public ExpandJobVisitor(LibraryMapping library) {
         this.library = library;
     }
 
@@ -137,6 +142,12 @@ public class ExpandJobVisitor<P> extends JclIsoVisitor<P> {
             } else if (resolved.isOperation("EXPORT")) {
                 out.add(resolved);
                 export(resolved, scope);
+            } else if (resolved.isOperation("JCLLIB")) {
+                out.add(resolved);
+                Jcl.KeywordParameter order = resolved.getParameter("ORDER");
+                if (order != null) {
+                    scope.procedureLibraries = Operands.list(valueOf(order, scope));
+                }
             } else if (resolved.isOperation("INCLUDE")) {
                 include(resolved, scope, open, out);
             } else if (resolved.isOperation("EXEC")) {
@@ -163,14 +174,21 @@ public class ExpandJobVisitor<P> extends JclIsoVisitor<P> {
 
         String key = procedureName.toUpperCase(Locale.ROOT);
         Procedure procedure = inStream.get(key);
-        ExpandedMember.Status status = procedure == null ?
-                ExpandedMember.Status.EXPANDED : ExpandedMember.Status.IN_STREAM;
-        if (procedure == null) {
-            procedure = catalogued(procedureName);
+        ExpandedMember found;
+        if (procedure != null) {
+            found = new ExpandedMember(randomId(), ExpandedMember.Status.IN_STREAM, procedureName,
+                    null, null, false, null);
+        } else {
+            found = search(procedureName, scope);
+            if (found.getStatus() == ExpandedMember.Status.EXPANDED) {
+                procedure = catalogued(procedureName, library.get(Paths.get(requireNonNull(found.getSourcePath()))));
+            }
         }
-        if (procedure == null || open.contains(key) || open.size() >= MAX_DEPTH) {
-            out.add(mark(exec, new ExpandedMember(randomId(), ExpandedMember.Status.MISSING, procedureName),
-                    symbolics(scope.symbolics.values())));
+        if (procedure != null && (open.contains(key) || open.size() >= MAX_DEPTH)) {
+            found = found.withStatus(ExpandedMember.Status.NESTING_LIMIT);
+        }
+        if (found.getStatus() != ExpandedMember.Status.EXPANDED && found.getStatus() != ExpandedMember.Status.IN_STREAM) {
+            out.add(mark(exec, found, symbolics(scope.symbolics.values())));
             return;
         }
 
@@ -181,8 +199,7 @@ public class ExpandJobVisitor<P> extends JclIsoVisitor<P> {
         for (Symbolic symbolic : overridesOf(exec, scope)) {
             inner.symbolics.put(symbolic.getName().toUpperCase(Locale.ROOT), symbolic);
         }
-        out.add(mark(exec, new ExpandedMember(randomId(), status, procedureName),
-                symbolics(inner.symbolics.values())));
+        out.add(mark(exec, found, symbolics(inner.symbolics.values())));
 
         List<Statement> body = applyOverrides(freshen(procedure.body), overridesFollowing(statements, index));
         open.push(key);
@@ -201,12 +218,15 @@ public class ExpandJobVisitor<P> extends JclIsoVisitor<P> {
         }
         String memberName = valueOf(member, scope);
         String key = memberName.toUpperCase(Locale.ROOT);
-        Jcl.CompilationUnit included = library.get(key);
-        if (included == null || open.contains(key) || open.size() >= MAX_DEPTH) {
-            out.add(mark(statement, new ExpandedMember(randomId(), ExpandedMember.Status.MISSING, memberName)));
+        ExpandedMember found = search(memberName, scope);
+        if (found.getStatus() == ExpandedMember.Status.EXPANDED && (open.contains(key) || open.size() >= MAX_DEPTH)) {
+            found = found.withStatus(ExpandedMember.Status.NESTING_LIMIT);
+        }
+        out.add(mark(statement, found));
+        if (found.getStatus() != ExpandedMember.Status.EXPANDED) {
             return;
         }
-        out.add(mark(statement, new ExpandedMember(randomId(), ExpandedMember.Status.EXPANDED, memberName)));
+        Jcl.CompilationUnit included = library.get(Paths.get(requireNonNull(found.getSourcePath())));
         // An included member sets symbols for the cards after it, which is what a shared job card
         // member is for, so it is expanded into the caller's scope rather than a copy of it.
         open.push(key);
@@ -416,16 +436,48 @@ public class ExpandJobVisitor<P> extends JclIsoVisitor<P> {
     }
 
     /**
-     * A member of the supplied procedure library, read as a procedure: its {@code PROC} statement
-     * supplies the defaults and the cards up to {@code PEND} are the body. A member written without
-     * a {@code PROC} statement is all body, which is what a procedure with no symbols of its own
-     * looks like.
+     * The member z/OS would find under a name, searching the job's {@code JCLLIB} libraries in order
+     * and then the system {@code PROCLIB}.
      */
-    private @Nullable Procedure catalogued(String name) {
-        Jcl.CompilationUnit member = library.get(name.toUpperCase(Locale.ROOT));
-        if (member == null) {
-            return null;
+    private ExpandedMember search(String name, Scope scope) {
+        boolean unknownBefore = false;
+        for (String dataSet : scope.procedureLibraries) {
+            Path folder = LibraryMapping.isSymbolic(dataSet) ? null : library.folderOf(dataSet);
+            if (folder == null) {
+                unknownBefore = true;
+                continue;
+            }
+            Path member = library.find(folder, name);
+            if (member != null) {
+                return new ExpandedMember(randomId(), LibraryMapping.isJob(library.get(member)) ?
+                        ExpandedMember.Status.NOT_A_PROCEDURE : ExpandedMember.Status.EXPANDED,
+                        name, slashed(member), dataSet, unknownBefore, null);
+            }
         }
+        List<String> candidates = new ArrayList<>();
+        for (Path candidate : library.candidates(name)) {
+            candidates.add(slashed(candidate));
+        }
+        if (candidates.size() == 1) {
+            return new ExpandedMember(randomId(), ExpandedMember.Status.EXPANDED, name, candidates.get(0),
+                    null, false, null);
+        }
+        return candidates.isEmpty() ?
+                new ExpandedMember(randomId(), ExpandedMember.Status.MISSING, name, null, null, false, null) :
+                new ExpandedMember(randomId(), ExpandedMember.Status.AMBIGUOUS, name, null, null, false, candidates);
+    }
+
+    private static String slashed(Path path) {
+        return path.toString().replace('\\', '/');
+    }
+
+    /**
+     * A member of the procedure library, read as a procedure: its {@code PROC} statement supplies
+     * the defaults and the cards up to {@code PEND} are the body. A member written without a
+     * {@code PROC} statement is all body, which is what a procedure with no symbols of its own looks
+     * like.
+     */
+    private Procedure catalogued(String name, Jcl.CompilationUnit member) {
         List<Statement> statements = member.getStatements();
         Procedure own = inStreamProcedures(statements).get(name.toUpperCase(Locale.ROOT));
         if (own != null) {
@@ -712,6 +764,7 @@ public class ExpandJobVisitor<P> extends JclIsoVisitor<P> {
         final Map<String, Symbolic> symbolics = new LinkedHashMap<>();
         final Set<String> exported = new LinkedHashSet<>();
         boolean exportAll;
+        List<String> procedureLibraries = emptyList();
 
         boolean isExported(String name) {
             return exportAll || exported.contains(name.toUpperCase(Locale.ROOT));
@@ -722,6 +775,7 @@ public class ExpandJobVisitor<P> extends JclIsoVisitor<P> {
             copy.symbolics.putAll(symbolics);
             copy.exported.addAll(exported);
             copy.exportAll = exportAll;
+            copy.procedureLibraries = procedureLibraries;
             return copy;
         }
     }

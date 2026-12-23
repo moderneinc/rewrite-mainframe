@@ -59,7 +59,7 @@ class PlainTextCorpusTest {
         int references = 0;
         int names = 0;
         List<String> failures = new ArrayList<>();
-        boolean fixtureFound = false;
+        Set<String> fixturesFound = new TreeSet<>();
 
 		IO.println("scripts and run books read, by application:");
         for (Path repository : Corpus.repositories(corpus)) {
@@ -68,7 +68,9 @@ class PlainTextCorpusTest {
             if (paths.isEmpty()) {
                 continue;
             }
-            fixtureFound |= Corpus.isFixture(repository);
+            if (Corpus.isFixture(repository)) {
+                fixturesFound.add(repository.getFileName().toString());
+            }
             int read = 0;
             for (Path member : paths) {
                 members++;
@@ -99,7 +101,7 @@ class PlainTextCorpusTest {
         failures.forEach(failure -> IO.println("  " + failure));
 
         assertThat(failures).isEmpty();
-        assertThat(fixtureFound).as("mainframe-fixtures under %s", corpus).isTrue();
+        assertThat(fixturesFound).as("fixtures under %s", corpus).containsExactly(Corpus.MAINFRAME_FIXTURES);
     }
 
     /**

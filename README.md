@@ -74,6 +74,7 @@ its own:
 | MainframeJCL | [billrain/MainframeJCL](https://github.com/billrain/MainframeJCL) | — | 83 of 108 | — | — | — | — |
 | zorow | [openmainframeproject/zorow](https://github.com/openmainframeproject/zorow) | — | 50 of 56 | — | — | — | — |
 | CLAIMS fixture | [moderneinc/mainframe-fixtures](https://github.com/moderneinc/mainframe-fixtures) | 19 of 19 | 48 of 48 | 5 | 4 | 4 | 6 |
+| Endevor fixture | [moderneinc/mainframe-fixtures-endevor](https://github.com/moderneinc/mainframe-fixtures-endevor) | — | 18 of 18 | — | — | — | — |
 
 Programs and Jobs say how many files of each kind the parser read, and out of how many: 216 of 229
 COBOL programs and 518 of 555 JCL members, plus all 50 BMS map sets in the seven applications that
@@ -119,19 +120,27 @@ programs two are byte-identical, 19 differ by a few lines, and eight (BANKDATA, 
 CRECUST, DELCUS, INQCUST, UPDCUST, XFRFUN) were rewritten. Bank of Z adds the 14 IMS programs; CBSA
 adds the 110 jobs, among them DB2 DDL and BIND in JCL, where Bank of Z has one.
 
-The last row is not a public application but a fixture: one fictional insurance claims
+The last two rows are not public applications but fixtures. The first is one fictional insurance claims
 application, CLAIMS, written so that every `COPY`, `CALL`, `EXEC PROC`, `SEND MAP` and `SYSIN`
 member in it resolves to a member of the same repository, and every member of it a reader here takes
 reads. The readers take 271 of its members between them and the only member kind left is the
 plain control card — the eight IEBGENER, DSN and parm cards of `claims/ctlcard` — which the
 walks skip rather than count against a parser. Nothing else in the repository is a member of a
-library at all: its licence and its two markdown documents are the whole of the rest. The public
-applications are measured;
-the fixture is required. The tests know it by its directory name, `mainframe-fixtures`, and fail when
+library at all: its licence and its two markdown documents are the whole of the rest.
+
+The second is one Endevor system as Endevor Bridge for Git exports it, a folder per system, subsystem
+and type from the repository root, which is why it is a repository of its own rather than a folder of
+the first. Its job and procedure names collide across types and subsystems, and some of its references
+deliberately do not resolve, because they are what a real export leaves out. Its 18 JCL members and
+two sort cards all read.
+
+The public applications are measured;
+the fixtures are required. The tests know them by their directory names, `mainframe-fixtures` and
+`mainframe-fixtures-endevor`, and fail when
 a program, copybook, job, procedure, map set, bind deck, link-edit deck, module listing, DDL member,
-Db2 utility deck, IMS gen member, assembler member, SAS member, CLIST, REXX exec, run book member, control card or schedule of it does not parse, read or print back — or when the corpus root does not contain it, since a fixture
+Db2 utility deck, IMS gen member, assembler member, SAS member, CLIST, REXX exec, run book member, control card or schedule of either does not parse, read or print back — or when the corpus root does not contain the fixtures that hold members of that kind, since a fixture
 the walk cannot see, a symbolic link say, would otherwise pass as an empty application.
-`FixtureCoverageTest` puts every one of its members past every reader at once, so that a member is
+`FixtureCoverageTest` puts every member of each fixture past every reader at once, so that a member is
 claimed by one reader and no more and the kinds nothing reads are claimed by none: a reader that
 quietly takes a parm card reports something plausible about a file it cannot read.
 

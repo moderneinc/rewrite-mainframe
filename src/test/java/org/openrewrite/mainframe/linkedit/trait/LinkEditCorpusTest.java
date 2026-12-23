@@ -68,7 +68,7 @@ class LinkEditCorpusTest {
         int aliases = 0;
         int includes = 0;
         List<String> failures = new ArrayList<>();
-        boolean fixtureFound = false;
+        Set<String> fixturesFound = new TreeSet<>();
 
 		IO.println("link-edit decks read, by application:");
         for (Path repository : Corpus.repositories(corpus)) {
@@ -77,7 +77,9 @@ class LinkEditCorpusTest {
             if (members.isEmpty()) {
                 continue;
             }
-            fixtureFound |= Corpus.isFixture(repository);
+            if (Corpus.isFixture(repository)) {
+                fixturesFound.add(repository.getFileName().toString());
+            }
             for (Path member : members) {
                 decks++;
                 String name = corpus.relativize(member).toString();
@@ -138,7 +140,7 @@ class LinkEditCorpusTest {
 
         assertThat(failures).isEmpty();
         assertThat(statements).isEqualTo(written);
-        assertThat(fixtureFound).as("mainframe-fixtures under %s", corpus).isTrue();
+        assertThat(fixturesFound).as("fixtures under %s", corpus).containsExactly(Corpus.MAINFRAME_FIXTURES);
         // A shop that keeps its decks in a library also writes them in the odd job, so none of one
         // shape means that shape is not being found at all.
         assertThat(inStream).isPositive();

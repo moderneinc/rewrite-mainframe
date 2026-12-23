@@ -111,13 +111,26 @@ public class ExecutionPath implements Trait<Jcl.JobControlStatement> {
         return new ArrayList<>(gaps);
     }
 
+    private static @Nullable Gap gapOf(ExpandedMember member, String step) {
+        switch (member.getStatus()) {
+            case MISSING:
+            case NESTING_LIMIT:
+                return new Gap(Gap.Kind.PROCEDURE_MISSING, step, "", member.getMemberName());
+            case AMBIGUOUS:
+                return new Gap(Gap.Kind.PROCEDURE_AMBIGUOUS, step, "", member.getMemberName());
+            case NOT_A_PROCEDURE:
+                return new Gap(Gap.Kind.PROCEDURE_IS_A_JOB, step, "", member.getMemberName());
+            default:
+                return null;
+        }
+    }
+
     private static void collect(Step step, Jcl.CompilationUnit cu, Map<UUID, InStreamCards> decks,
                                 Set<Gap> gaps) {
         String name = step.getQualifiedName();
         step.getTree().getMarkers().findFirst(ExpandedMember.class)
-                .filter(member -> member.getStatus() == ExpandedMember.Status.MISSING)
-                .ifPresent(member -> gaps.add(new Gap(Gap.Kind.PROCEDURE_MISSING, name, "",
-                        member.getMemberName())));
+                .map(member -> gapOf(member, name))
+                .ifPresent(gaps::add);
         statuses(step.getTree(), name, "", gaps);
 
         String ddName = "";

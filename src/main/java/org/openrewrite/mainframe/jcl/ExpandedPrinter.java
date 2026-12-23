@@ -15,6 +15,7 @@
  */
 package org.openrewrite.mainframe.jcl;
 
+import org.jspecify.annotations.Nullable;
 import org.openrewrite.PrintOutputCapture;
 import org.openrewrite.mainframe.jcl.internal.JclPrinter;
 import org.openrewrite.mainframe.jcl.marker.ExpandedMember;
@@ -57,9 +58,24 @@ public class ExpandedPrinter<P> extends JclPrinter<P> {
     public Jcl visitJobControlStatement(Jcl.JobControlStatement statement, PrintOutputCapture<P> p) {
         super.visitJobControlStatement(statement, p);
         statement.getMarkers().findFirst(ExpandedMember.class)
-                .filter(member -> member.getStatus() == ExpandedMember.Status.MISSING)
-                .ifPresent(member -> p.append("\n//*+ MEMBER " + member.getMemberName() + " NOT FOUND"));
+                .map(ExpandedPrinter::unresolved)
+                .ifPresent(line -> p.append("\n//*+ MEMBER ").append(line));
         return statement;
+    }
+
+    private static @Nullable String unresolved(ExpandedMember member) {
+        switch (member.getStatus()) {
+            case MISSING:
+                return member.getMemberName() + " NOT FOUND";
+            case AMBIGUOUS:
+                return member.getMemberName() + " AMBIGUOUS";
+            case NOT_A_PROCEDURE:
+                return member.getMemberName() + " IS A JOB";
+            case NESTING_LIMIT:
+                return member.getMemberName() + " NESTED TOO DEEP";
+            default:
+                return null;
+        }
     }
 
     @Override

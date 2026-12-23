@@ -31,6 +31,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -69,7 +71,7 @@ class JclCorpusTest {
         List<String> notPrintedBack = new ArrayList<>();
         List<String> notRead = new ArrayList<>();
         List<String> fixtureNotRead = new ArrayList<>();
-        boolean fixtureFound = false;
+        Set<String> fixturesFound = new TreeSet<>();
 
 		IO.println("members read, by application:");
         for (Path repository : Corpus.repositories(corpus)) {
@@ -131,7 +133,7 @@ class JclCorpusTest {
             }
             System.out.printf("  %-40s %3d of %3d%n", repository.getFileName(), read, jobs.size());
             if (Corpus.isFixture(repository)) {
-                fixtureFound = true;
+                fixturesFound.add(repository.getFileName().toString());
                 fixtureNotRead.addAll(notRead.subList(unread, notRead.size()));
             }
         }
@@ -156,7 +158,7 @@ class JclCorpusTest {
         assertThat(dataSets).isPositive();
 
         // A fixture the walk could not see, a symbolic link say, would otherwise pass as an empty application.
-        assertThat(fixtureFound).as("mainframe-fixtures under %s", corpus).isTrue();
+        assertThat(fixturesFound).as("fixtures under %s", corpus).containsExactly(Corpus.MAINFRAME_FIXTURES, Corpus.ENDEVOR_FIXTURES);
         assertThat(fixtureNotRead).isEmpty();
     }
 
@@ -168,13 +170,7 @@ class JclCorpusTest {
     @Test
     void runsTheFixturesJobsThroughItsProcedures() throws IOException {
         Path corpus = Path.of(System.getenv("JCL_CORPUS"));
-        Path fixture = null;
-        for (Path repository : Corpus.repositories(corpus)) {
-            if (Corpus.isFixture(repository)) {
-                fixture = repository;
-            }
-        }
-        assertThat(fixture).as("mainframe-fixtures under %s", corpus).isNotNull();
+        Path fixture = Corpus.fixture(corpus, Corpus.MAINFRAME_FIXTURES);
 
         List<Path> library = Corpus.jobs(fixture);
         List<SourceFile> parsed = JclParser.builder().procedureLibrary(library).build()

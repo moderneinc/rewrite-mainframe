@@ -18,6 +18,7 @@ package org.openrewrite.mainframe.jcl.tree;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.mainframe.jcl.JclIsoVisitor;
+import org.openrewrite.mainframe.jcl.trait.Job;
 import org.openrewrite.test.RewriteTest;
 
 import java.util.List;
@@ -273,5 +274,38 @@ class JobControlStatementTest implements RewriteTest {
                 .filter(Jcl.JobControlStatement.class::isInstance)
                 .map(Jcl.JobControlStatement.class::cast)
                 .toList();
+    }
+
+    @Test
+    void aJobNameBuiltFromControlMVariablesIsKeptWhole() {
+        rewriteRun(
+          jcl(
+            """
+              //%%JOBNAM.%%JOBCARAC JOB (0000,0000,A100),'FAMRUN'
+              //RUN      EXEC PGM=IEFBR14
+              """,
+            spec -> spec.afterRecipe(cu -> {
+                var job = (Jcl.JobControlStatement) cu.getStatements().getFirst();
+                assertThat(job.getSimpleName()).isEqualTo("%%JOBNAM.%%JOBCARAC");
+                assertThat(new Job.Matcher().lower(cu).findFirst())
+                  .hasValueSatisfying(j -> assertThat(j.getName()).isEqualTo("%%JOBNAM.%%JOBCARAC"));
+            })
+          )
+        );
+    }
+
+    @Test
+    void anOverrideNamesTheStatementWithoutItsStep() {
+        rewriteRun(
+          jcl(
+            """
+              //STEP1.SORTIN DD DUMMY
+              //STEP1.OUT1 OUTPUT CLASS=A
+              """,
+            spec -> spec.afterRecipe(cu -> assertThat(cu.getStatements())
+              .map(statement -> ((Jcl.JobControlStatement) statement).getSimpleName())
+              .containsExactly("SORTIN", "OUT1"))
+          )
+        );
     }
 }

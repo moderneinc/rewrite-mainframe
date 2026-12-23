@@ -16,8 +16,10 @@
 package org.openrewrite.mainframe.jcl.tree;
 
 import org.junit.jupiter.api.Test;
+import org.openrewrite.mainframe.jcl.trait.Job;
 import org.openrewrite.test.RewriteTest;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.mainframe.jcl.tree.ParserAssertions.jcl;
 
 class ContinuationTest implements RewriteTest {
@@ -80,6 +82,92 @@ class ContinuationTest implements RewriteTest {
             //         PEND
             //         EXEC DUMPCHK
             """
+          )
+        );
+    }
+
+    @Test
+    void aJclLibOrderContinuedAcrossCardsIsOneList() {
+        rewriteRun(
+          jcl(
+            """
+            //LIBS     JCLLIB ORDER=(SHOP.S2.BATCHA.JCLPROC.SOL,
+            //             SHOP.S2.SHARED.INCLUDE.SOL)
+            """,
+            spec -> spec.afterRecipe(cu -> {
+                var jcllib = (Jcl.JobControlStatement) cu.getStatements().getFirst();
+                assertThat(jcllib.getParameters()).singleElement();
+                assertThat(jcllib.getParameter("ORDER").getValueText())
+                  .isEqualTo("(SHOP.S2.BATCHA.JCLPROC.SOL,SHOP.S2.SHARED.INCLUDE.SOL)");
+            })
+          )
+        );
+    }
+
+    @Test
+    void aKeywordAfterTheContinuedListIsItsOwnParameter() {
+        rewriteRun(
+          jcl(
+            """
+            //IN       DD DCB=(RECFM=FB,
+            //            LRECL=80),DISP=SHR
+            """,
+            spec -> spec.afterRecipe(cu -> {
+                var dd = (Jcl.JobControlStatement) cu.getStatements().getFirst();
+                assertThat(dd.getParameters()).hasSize(2);
+                assertThat(dd.getParameter("DCB").getValueText()).isEqualTo("(RECFM=FB,LRECL=80)");
+                assertThat(dd.getParameter("DISP").getValueText()).isEqualTo("SHR");
+            })
+          )
+        );
+    }
+
+    @Test
+    void aListContinuedOverThreeCardsIsOneValue() {
+        rewriteRun(
+          jcl(
+            """
+            //LIBS     JCLLIB ORDER=(A.PROC,
+            //             B.PROC,
+            //             C.PROC)
+            """,
+            spec -> spec.afterRecipe(cu -> {
+                var jcllib = (Jcl.JobControlStatement) cu.getStatements().getFirst();
+                assertThat(jcllib.getParameter("ORDER").getValueText()).isEqualTo("(A.PROC,B.PROC,C.PROC)");
+            })
+          )
+        );
+    }
+
+    @Test
+    void aCommentBeforeTheContinuationIsNotPartOfTheValue() {
+        rewriteRun(
+          jcl(
+            """
+            //LIBS     JCLLIB ORDER=(A.PROC,     LIBRARIES
+            //             B.PROC)
+            """,
+            spec -> spec.afterRecipe(cu -> {
+                var jcllib = (Jcl.JobControlStatement) cu.getStatements().getFirst();
+                assertThat(jcllib.getParameter("ORDER").getValueText()).isEqualTo("(A.PROC,B.PROC)");
+            })
+          )
+        );
+    }
+
+    @Test
+    void aContinuedListIsReadAsEveryLibraryOfTheJob() {
+        rewriteRun(
+          jcl(
+            """
+            //NIGHTLY  JOB (ACCT),'NIGHTLY'
+            //LIBS     JCLLIB ORDER=(SHOP.S2.BATCHA.JCLPROC.SOL,
+            //             SHOP.S2.SHARED.INCLUDE.SOL)
+            """,
+            spec -> spec.afterRecipe(cu ->
+                assertThat(new Job.Matcher().lower(cu).findFirst()).hasValueSatisfying(job ->
+                  assertThat(job.getProcedureLibraries())
+                    .containsExactly("SHOP.S2.BATCHA.JCLPROC.SOL", "SHOP.S2.SHARED.INCLUDE.SOL")))
           )
         );
     }

@@ -23,6 +23,7 @@ import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.mainframe.jcl.JclVisitor;
 import org.openrewrite.mainframe.jcl.internal.JclPrinter;
+import org.openrewrite.mainframe.jcl.marker.Continuation;
 import org.openrewrite.marker.Markers;
 
 import java.nio.charset.Charset;
@@ -214,13 +215,16 @@ public interface Jcl extends Tree {
 
         /**
          * The name field without its slashes, and without the procedure step qualifier of an
-         * override like {@code //STEP1.SORTIN}.
+         * override like {@code //STEP1.SORTIN}. Only a DD or OUTPUT statement can override a
+         * procedure step's; a period in any other name is part of it, as in a Control-M job name
+         * {@code //%%JOBNAM.%%JOBCARAC}.
          */
         public String getSimpleName() {
             String text = name.getText();
             String unqualified = text.startsWith("//") ? text.substring(2) : text;
             int dot = unqualified.indexOf('.');
-            return dot < 0 ? unqualified : unqualified.substring(dot + 1);
+            return dot < 0 || !(isOperation("DD") || isOperation("OUTPUT")) ?
+                    unqualified : unqualified.substring(dot + 1);
         }
 
         public List<Parameter> getParameters() {
@@ -387,11 +391,7 @@ public interface Jcl extends Tree {
          * kept there and left out here.
          */
         public String getValueText() {
-            StringBuilder text = new StringBuilder();
-            for (Word word : value) {
-                text.append(word.getText());
-            }
-            return trimSeparators(text.toString().substring(1));
+            return trimSeparators(textOf(value).substring(1));
         }
 
         /**
@@ -400,11 +400,7 @@ public interface Jcl extends Tree {
          * because the separators live in the same words.
          */
         public KeywordParameter withValueText(String text) {
-            StringBuilder raw = new StringBuilder();
-            for (Word word : value) {
-                raw.append(word.getText());
-            }
-            String separator = raw.toString().endsWith(",") ? "," : "";
+            String separator = textOf(value).endsWith(",") ? "," : "";
             Word last = value.get(value.size() - 1);
             return withValue(singletonList(
                     new Word(last.getId(), Space.EMPTY, last.getMarkers(), "=" + text + separator)));
@@ -437,12 +433,21 @@ public interface Jcl extends Tree {
          * The value without the comma separating it from the next parameter.
          */
         public String getValueText() {
-            StringBuilder text = new StringBuilder();
-            for (Word word : value) {
+            return trimSeparators(textOf(value));
+        }
+    }
+
+    /**
+     * The words of a value as one text, leaving out the ones a continuation put inside it.
+     */
+    static String textOf(List<Word> value) {
+        StringBuilder text = new StringBuilder();
+        for (Word word : value) {
+            if (!word.getMarkers().findFirst(Continuation.class).isPresent()) {
                 text.append(word.getText());
             }
-            return trimSeparators(text.toString());
         }
+        return text.toString();
     }
 
     static String trimSeparators(String text) {

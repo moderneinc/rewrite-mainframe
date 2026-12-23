@@ -35,6 +35,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -73,7 +74,7 @@ class Db2CorpusTest {
         List<String> failures = new ArrayList<>();
         List<String> fixtureFailures = new ArrayList<>();
         List<String> skipped = new ArrayList<>();
-        boolean fixtureFound = false;
+        Set<String> fixturesFound = new TreeSet<>();
         int files = 0;
         int streams = 0;
 
@@ -120,7 +121,9 @@ class Db2CorpusTest {
             if (found == 0) {
                 continue;
             }
-            fixtureFound |= Corpus.isFixture(repository);
+            if (Corpus.isFixture(repository)) {
+                fixturesFound.add(repository.getFileName().toString());
+            }
             System.out.printf("  %-40s %3d of %3d%n", repository.getFileName(), read, found);
         }
         assertThat(files).as("no DDL found under %s", corpus).isPositive();
@@ -139,7 +142,7 @@ class Db2CorpusTest {
         assertThat(fixtureFailures).isEmpty();
         // A fixture the walk could not see, a symbolic link say, would otherwise pass as an
         // application with no DDL in it.
-        assertThat(fixtureFound).as("mainframe-fixtures under %s", corpus).isTrue();
+        assertThat(fixturesFound).as("fixtures under %s", corpus).containsExactly(Corpus.MAINFRAME_FIXTURES);
         assertThat(skipped).as("members held out of the corpus").hasSize(228);
 
         // Counting what the source says against what the traits found is the only thing that tells

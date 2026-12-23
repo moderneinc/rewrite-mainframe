@@ -55,10 +55,8 @@ public class Job implements Trait<Jcl.JobControlStatement> {
      * The data sets a {@code JCLLIB ORDER=} says to search for the job's procedures and INCLUDE
      * members, in order, symbols filled in.
      * <p>
-     * They are reported rather than searched: a data set name says nothing about where the member
-     * is checked in, so expansion resolves by member name across everything supplied. What the
-     * order is good for is saying which library a job expects to be built against, and finding the
-     * jobs that expect one that is not in the portfolio.
+     * Expansion searches them in this order, through the folders {@link
+     * org.openrewrite.mainframe.jcl.LibraryMapping} found to hold them.
      */
     public List<String> getProcedureLibraries() {
         List<String> libraries = new ArrayList<>();

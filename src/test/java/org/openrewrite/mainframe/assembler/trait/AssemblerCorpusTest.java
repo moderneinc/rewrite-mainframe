@@ -68,7 +68,7 @@ class AssemblerCorpusTest {
         int dataControlBlocks = 0;
         int entryPoints = 0;
         List<String> failures = new ArrayList<>();
-        boolean fixtureFound = false;
+        Set<String> fixturesFound = new TreeSet<>();
 
 		IO.println("assembler members read, by application:");
         for (Path repository : Corpus.repositories(corpus)) {
@@ -76,7 +76,9 @@ class AssemblerCorpusTest {
             if (files.isEmpty()) {
                 continue;
             }
-            fixtureFound |= Corpus.isFixture(repository);
+            if (Corpus.isFixture(repository)) {
+                fixturesFound.add(repository.getFileName().toString());
+            }
             int read = 0;
             for (Path member : files) {
                 members++;
@@ -163,7 +165,7 @@ class AssemblerCorpusTest {
 
         // Every member is required to read, so the fixture only has to be there: one the walk could
         // not see, a symbolic link say, would otherwise pass as an empty application.
-        assertThat(fixtureFound).as("mainframe-fixtures under %s", corpus).isTrue();
+        assertThat(fixturesFound).as("fixtures under %s", corpus).containsExactly(Corpus.MAINFRAME_FIXTURES);
     }
 
     /**

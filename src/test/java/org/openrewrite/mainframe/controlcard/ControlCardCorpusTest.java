@@ -69,7 +69,7 @@ class ControlCardCorpusTest {
         int fields = 0;
         int defined = 0;
         List<String> failures = new ArrayList<>();
-        boolean fixtureFound = false;
+        Set<String> fixturesFound = new TreeSet<>();
 
 		IO.println("control card members read, by application:");
         for (Path repository : Corpus.repositories(corpus)) {
@@ -78,7 +78,9 @@ class ControlCardCorpusTest {
             if (sortCards.isEmpty() && idcamsCards.isEmpty()) {
                 continue;
             }
-            fixtureFound |= Corpus.isFixture(repository);
+            if (Corpus.isFixture(repository)) {
+                fixturesFound.add(repository.getFileName().toString());
+            }
 
             // A member is typed by what it says, so no member may be claimed by two parsers.
             Set<Path> both = new HashSet<>(sortCards);
@@ -189,7 +191,7 @@ class ControlCardCorpusTest {
 
         assertThat(failures).isEmpty();
         assertThat(statements).isGreaterThanOrEqualTo(written);
-        assertThat(fixtureFound).as("mainframe-fixtures under %s", corpus).isTrue();
+        assertThat(fixturesFound).as("fixtures under %s", corpus).containsExactly(Corpus.MAINFRAME_FIXTURES, Corpus.ENDEVOR_FIXTURES);
         // A shop that keeps its cards in a library also writes them in the odd job, so real
         // applications reporting none of one shape mean that shape is not being found at all.
         // CLAIMS writes every card as a member, so a root holding the fixture alone has none.
