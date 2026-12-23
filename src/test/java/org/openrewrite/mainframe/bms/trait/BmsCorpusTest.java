@@ -70,7 +70,7 @@ class BmsCorpusTest {
         int writtenScalar = 0;
         int symbolicMaps = 0;
         List<String> failures = new ArrayList<>();
-        boolean fixtureFound = false;
+        Set<String> fixturesFound = new TreeSet<>();
 
 		IO.println("map sets read, by application:");
         for (Path repository : Corpus.repositories(corpus)) {
@@ -78,7 +78,9 @@ class BmsCorpusTest {
             if (files.isEmpty()) {
                 continue;
             }
-            fixtureFound |= Corpus.isFixture(repository);
+            if (Corpus.isFixture(repository)) {
+                fixturesFound.add(repository.getFileName().toString());
+            }
             Map<String, Path> generated = generatedCopybooks(repository);
             int read = 0;
             for (Path member : files) {
@@ -199,7 +201,7 @@ class BmsCorpusTest {
 
         // Every map set is required to read, so the fixture only has to be there: one the walk could not
         // see, a symbolic link say, would otherwise pass as an empty application.
-        assertThat(fixtureFound).as("mainframe-fixtures under %s", corpus).isTrue();
+        assertThat(fixturesFound).as("fixtures under %s", corpus).containsExactly(Corpus.MAINFRAME_FIXTURES);
 
         // Every field is reachable from the map it belongs to. Containment is read from position
         // rather than from brackets, so a field the walk cannot reach is one no report would find.

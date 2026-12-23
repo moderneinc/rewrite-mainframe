@@ -29,6 +29,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 import static java.util.Arrays.asList;
 import static java.util.Collections.singletonList;
@@ -78,7 +80,7 @@ class ImsCorpusTest {
         int writtenDeviceFields = 0;
         int writtenMessageFields = 0;
         List<String> failures = new ArrayList<>();
-        boolean fixtureFound = false;
+        Set<String> fixturesFound = new TreeSet<>();
 
 		IO.println("gen members read, by application:");
         for (Path repository : Corpus.repositories(corpus)) {
@@ -86,7 +88,9 @@ class ImsCorpusTest {
             if (files.isEmpty()) {
                 continue;
             }
-            fixtureFound |= Corpus.isFixture(repository);
+            if (Corpus.isFixture(repository)) {
+                fixturesFound.add(repository.getFileName().toString());
+            }
             int read = 0;
             for (Path member : files) {
                 members++;
@@ -215,7 +219,7 @@ class ImsCorpusTest {
 
         // Every map set is required to read, so the fixture only has to be there: one the walk could
         // not see, a symbolic link say, would otherwise pass as an empty application.
-        assertThat(fixtureFound).as("mainframe-fixtures under %s", corpus).isTrue();
+        assertThat(fixturesFound).as("fixtures under %s", corpus).containsExactly(Corpus.MAINFRAME_FIXTURES);
     }
 
     /**

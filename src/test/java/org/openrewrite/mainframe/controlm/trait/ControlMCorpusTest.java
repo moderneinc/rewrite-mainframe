@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 
 import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -56,7 +57,7 @@ class ControlMCorpusTest {
         int conditions = 0;
         int calendars = 0;
         List<String> failures = new ArrayList<>();
-        boolean fixtureFound = false;
+        Set<String> fixturesFound = new TreeSet<>();
 
 		IO.println("schedules read, by application:");
         for (Path repository : Corpus.repositories(corpus)) {
@@ -64,7 +65,9 @@ class ControlMCorpusTest {
             if (files.isEmpty()) {
                 continue;
             }
-            fixtureFound |= Corpus.isFixture(repository);
+            if (Corpus.isFixture(repository)) {
+                fixturesFound.add(repository.getFileName().toString());
+            }
             List<ScheduledJob> exported = new ArrayList<>();
             List<ScheduledJob> browsed = new ArrayList<>();
             List<Calendar> defined = new ArrayList<>();
@@ -107,7 +110,7 @@ class ControlMCorpusTest {
               Schedules.triggersAmong(exported).size() + Schedules.triggersAmong(browsed).size(),
               defined.size());
 
-            if (Corpus.isFixture(repository)) {
+            if (Corpus.MAINFRAME_FIXTURES.equals(repository.getFileName().toString())) {
                 assertFixture(exported, browsed, defined);
             } else if ("carddemo".equals(repository.getFileName().toString())) {
                 assertCardDemo(exported);
@@ -124,7 +127,7 @@ class ControlMCorpusTest {
         }
 
         assertThat(failures).isEmpty();
-        assertThat(fixtureFound).as("mainframe-fixtures under %s", corpus).isTrue();
+        assertThat(fixturesFound).as("fixtures under %s", corpus).containsExactly(Corpus.MAINFRAME_FIXTURES);
         assertThat(scheduled).as("jobs naming a JCL member").isPositive();
     }
 

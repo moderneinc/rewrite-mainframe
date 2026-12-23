@@ -51,7 +51,7 @@ class ExecutionPathCorpusTest {
 
     @Test
     void readsTheUnloadJobsOfTheFixture() throws IOException {
-        Path fixture = fixture();
+        Path fixture = Corpus.fixture(Path.of(System.getenv("JCL_CORPUS")), Corpus.MAINFRAME_FIXTURES);
         List<Path> jobs = Corpus.jobs(fixture);
         List<SourceFile> parsed = JclParser.builder()
                 .procedureLibrary(jobs)
@@ -125,14 +125,5 @@ class ExecutionPathCorpusTest {
         String fileName = path.getFileName().toString();
         int dot = fileName.lastIndexOf('.');
         return dot < 0 ? fileName : fileName.substring(0, dot);
-    }
-
-    private static Path fixture() throws IOException {
-        for (Path repository : Corpus.repositories(Path.of(System.getenv("JCL_CORPUS")))) {
-            if (Corpus.isFixture(repository)) {
-                return repository;
-            }
-        }
-        throw new IllegalStateException("mainframe-fixtures is not checked out under JCL_CORPUS.");
     }
 }

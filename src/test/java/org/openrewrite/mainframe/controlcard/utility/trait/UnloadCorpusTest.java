@@ -67,7 +67,7 @@ class UnloadCorpusTest {
         int selects = 0;
         int outputs = 0;
         List<String> failures = new ArrayList<>();
-        boolean fixtureFound = false;
+        Set<String> fixturesFound = new TreeSet<>();
 
 		IO.println("Db2 utility decks read, by application:");
         for (Path repository : Corpus.repositories(corpus)) {
@@ -75,7 +75,9 @@ class UnloadCorpusTest {
             if (decks.isEmpty()) {
                 continue;
             }
-            fixtureFound |= Corpus.isFixture(repository);
+            if (Corpus.isFixture(repository)) {
+                fixturesFound.add(repository.getFileName().toString());
+            }
             for (Path member : decks) {
                 String name = corpus.relativize(member).toString();
                 String source = new String(Files.readAllBytes(member));
@@ -141,7 +143,7 @@ class UnloadCorpusTest {
 
         assertThat(failures).isEmpty();
         assertThat(statements).isEqualTo(written);
-        assertThat(fixtureFound).as("mainframe-fixtures under %s", corpus).isTrue();
+        assertThat(fixturesFound).as("fixtures under %s", corpus).containsExactly(Corpus.MAINFRAME_FIXTURES);
     }
 
     /**

@@ -62,7 +62,7 @@ class SasCorpusTest {
         int layouts = 0;
         int tables = 0;
         List<String> failures = new ArrayList<>();
-        boolean fixtureFound = false;
+        Set<String> fixturesFound = new TreeSet<>();
 
 		IO.println("SAS members read, by application:");
         for (Path repository : Corpus.repositories(corpus)) {
@@ -70,7 +70,9 @@ class SasCorpusTest {
             if (paths.isEmpty()) {
                 continue;
             }
-            fixtureFound |= Corpus.isFixture(repository);
+            if (Corpus.isFixture(repository)) {
+                fixturesFound.add(repository.getFileName().toString());
+            }
             int read = 0;
             for (Path member : paths) {
                 members++;
@@ -129,7 +131,7 @@ class SasCorpusTest {
         }
 
         assertThat(failures).isEmpty();
-        assertThat(fixtureFound).as("mainframe-fixtures under %s", corpus).isTrue();
+        assertThat(fixturesFound).as("fixtures under %s", corpus).containsExactly(Corpus.MAINFRAME_FIXTURES);
     }
 
     /**

@@ -34,6 +34,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -60,7 +62,7 @@ class CorpusCoverageTest {
         int copybooksParsed = 0;
         int copybookErrors = 0;
         List<String> fixtureNotRead = new ArrayList<>();
-        boolean fixtureFound = false;
+        Set<String> fixturesFound = new TreeSet<>();
 		IO.println("programs parsed, copybooks not found, by application:");
         for (Path repository : Corpus.repositories(root)) {
             List<Parser.Input> programInputs = Corpus.inputs(Corpus.programs(repository));
@@ -81,7 +83,7 @@ class CorpusCoverageTest {
               parsed.stream().filter(CorpusCoverageTest::missingACopybook).count());
             programs.addAll(parsed);
             if (Corpus.isFixture(repository)) {
-                fixtureFound = true;
+                fixturesFound.add(repository.getFileName().toString());
                 fixtureNotRead.addAll(notRead(copybooks));
                 fixtureNotRead.addAll(notRead(parsed));
             }
@@ -129,7 +131,7 @@ class CorpusCoverageTest {
 
         // The fixture is the exception: all of it parses by construction. A fixture the walk could not see, a
         // symbolic link say, would otherwise pass as an empty application.
-        assertThat(fixtureFound).as("mainframe-fixtures under %s", root).isTrue();
+        assertThat(fixturesFound).as("fixtures under %s", root).containsExactly(Corpus.MAINFRAME_FIXTURES);
         assertThat(fixtureNotRead).isEmpty();
 
         // A position landing anywhere but on the word it names is worse than no position at all, so every word

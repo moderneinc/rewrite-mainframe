@@ -70,11 +70,33 @@ public final class Corpus {
     }
 
     /**
-     * moderneinc/mainframe-fixtures, cloned beside the real applications. It is written so that every
-     * member of it parses, so the tests require that of it where they only measure the rest.
+     * moderneinc/mainframe-fixtures: the CLAIMS application, whose documents give the counts some tests
+     * check against.
+     */
+    public static final String MAINFRAME_FIXTURES = "mainframe-fixtures";
+
+    /**
+     * moderneinc/mainframe-fixtures-endevor: one system exported by Endevor Bridge for Git, which writes
+     * its folders at the repository root, so it cannot be a folder of mainframe-fixtures.
+     */
+    public static final String ENDEVOR_FIXTURES = "mainframe-fixtures-endevor";
+
+    /**
+     * Whether the repository is one of the fixtures, cloned beside the real applications. They are written
+     * so that every member of them parses, so the tests require that of them where they only measure the
+     * rest.
      */
     public static boolean isFixture(Path repository) {
-        return "mainframe-fixtures".equals(repository.getFileName().toString());
+        String name = repository.getFileName().toString();
+        return MAINFRAME_FIXTURES.equals(name) || ENDEVOR_FIXTURES.equals(name);
+    }
+
+    public static Path fixture(Path root, String name) {
+        Path fixture = root.resolve(name);
+        if (!Files.isDirectory(fixture)) {
+            throw new IllegalStateException(name + " is not checked out under " + root);
+        }
+        return fixture;
     }
 
     public static List<Path> programs(Path repository) throws IOException {

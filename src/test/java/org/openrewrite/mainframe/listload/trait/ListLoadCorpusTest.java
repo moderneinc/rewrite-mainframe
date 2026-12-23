@@ -31,7 +31,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -84,7 +86,7 @@ class ListLoadCorpusTest {
         int aliases = 0;
         int translators = 0;
         List<String> failures = new ArrayList<>();
-        boolean fixtureFound = false;
+        Set<String> fixturesFound = new TreeSet<>();
 
 		IO.println("load module listings read, by application:");
         for (Path repository : Corpus.repositories(corpus)) {
@@ -92,7 +94,9 @@ class ListLoadCorpusTest {
             if (members.isEmpty()) {
                 continue;
             }
-            fixtureFound |= Corpus.isFixture(repository);
+            if (Corpus.isFixture(repository)) {
+                fixturesFound.add(repository.getFileName().toString());
+            }
             for (Path member : members) {
                 listings++;
                 String name = corpus.relativize(member).toString();
@@ -147,7 +151,7 @@ class ListLoadCorpusTest {
         assertThat(failures).isEmpty();
         assertThat(modules).isEqualTo(written);
         assertThat(csects).isEqualTo(csectsWritten);
-        assertThat(fixtureFound).as("mainframe-fixtures under %s", corpus).isTrue();
+        assertThat(fixturesFound).as("fixtures under %s", corpus).containsExactly(Corpus.MAINFRAME_FIXTURES);
     }
 
     /**
