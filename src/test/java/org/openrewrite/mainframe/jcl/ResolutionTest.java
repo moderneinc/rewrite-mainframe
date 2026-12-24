@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Parser;
-import org.openrewrite.SourceFile;
 import org.openrewrite.internal.ObjectMappers;
 import org.openrewrite.mainframe.jcl.marker.ExpandedMember;
 import org.openrewrite.mainframe.jcl.trait.ExecutionPath;

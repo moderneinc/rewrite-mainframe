@@ -25,6 +25,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.mainframe.jcl.Assertions.jcl;
+import static org.openrewrite.test.RewriteTest.toRecipe;
 
 /// The shape of the tree, as against whether it prints back.
 ///
@@ -38,7 +39,7 @@ class JobControlStatementTest implements RewriteTest {
 	@DocumentExample @Test
 	void aParameterCanBeChanged() {
         rewriteRun(
-          spec -> spec.recipe(org.openrewrite.test.RewriteTest.toRecipe(() -> new JclIsoVisitor<org.openrewrite.ExecutionContext>() {
+          spec -> spec.recipe(toRecipe(() -> new JclIsoVisitor<org.openrewrite.ExecutionContext>() {
               @Override
               public Jcl.KeywordParameter visitKeywordParameter(Jcl.KeywordParameter parameter, org.openrewrite.ExecutionContext ctx) {
                   if ("DISP".equalsIgnoreCase(parameter.getKeyword().getText()) &&
