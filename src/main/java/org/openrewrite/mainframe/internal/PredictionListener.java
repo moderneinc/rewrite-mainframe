@@ -25,15 +25,15 @@ import org.openrewrite.ExecutionContext;
  */
 public final class PredictionListener {
 
-    public static final String KEY = "org.openrewrite.mainframe.predictionListener";
+	public static final String KEY = "org.openrewrite.mainframe.predictionListener";
 
-    private PredictionListener() {
-    }
+	private PredictionListener() {
+	}
 
-    public static void addTo(Parser parser, ExecutionContext ctx) {
-        ANTLRErrorListener listener = ctx.getMessage(KEY);
-        if (listener != null) {
-            parser.addErrorListener(listener);
-        }
-    }
+	public static void addTo(Parser parser, ExecutionContext ctx) {
+		ANTLRErrorListener listener = ctx.getMessage(KEY);
+		if (listener != null) {
+			parser.addErrorListener(listener);
+		}
+	}
 }

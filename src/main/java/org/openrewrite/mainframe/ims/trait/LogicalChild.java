@@ -35,71 +35,71 @@ import java.util.List;
 @Value
 public class LogicalChild implements Trait<Ims.MacroStatement> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The segment named, from the first member of {@code NAME=(segment,dbd)}.
-     */
-    public String getSegmentName() {
-        List<String> name = Operands.listOf(getTree(), "NAME");
-        return name.isEmpty() ? "" : name.get(0);
-    }
+	/**
+	 * The segment named, from the first member of {@code NAME=(segment,dbd)}.
+	 */
+	public String getSegmentName() {
+		List<String> name = Operands.listOf(getTree(), "NAME");
+		return name.isEmpty() ? "" : name.get(0);
+	}
 
-    /**
-     * The database holding it, from the second member of {@code NAME=}. Null where the segment is in
-     * this database.
-     */
-    public @Nullable String getDatabaseName() {
-        List<String> name = Operands.listOf(getTree(), "NAME");
-        return name.size() > 1 ? name.get(1) : null;
-    }
+	/**
+	 * The database holding it, from the second member of {@code NAME=}. Null where the segment is in
+	 * this database.
+	 */
+	public @Nullable String getDatabaseName() {
+		List<String> name = Operands.listOf(getTree(), "NAME");
+		return name.size() > 1 ? name.get(1) : null;
+	}
 
-    /**
-     * How the segment is reached, from {@code POINTER=}: {@code INDX} a secondary index,
-     * {@code SYMB} a symbolic pointer, {@code SNGL}, {@code NONE} for a unidirectional logical
-     * relationship.
-     */
-    public @Nullable String getPointer() {
-        return Operands.firstOf(getTree(), "POINTER");
-    }
+	/**
+	 * How the segment is reached, from {@code POINTER=}: {@code INDX} a secondary index,
+	 * {@code SYMB} a symbolic pointer, {@code SNGL}, {@code NONE} for a unidirectional logical
+	 * relationship.
+	 */
+	public @Nullable String getPointer() {
+		return Operands.firstOf(getTree(), "POINTER");
+	}
 
-    /**
-     * The {@code XDFLD} the index is entered through, from {@code INDEX=}. Written on the index
-     * database's side, and for a primary index it is the target segment's own sequence field.
-     */
-    public @Nullable String getIndexFieldName() {
-        return Operands.firstOf(getTree(), "INDEX");
-    }
+	/**
+	 * The {@code XDFLD} the index is entered through, from {@code INDEX=}. Written on the index
+	 * database's side, and for a primary index it is the target segment's own sequence field.
+	 */
+	public @Nullable String getIndexFieldName() {
+		return Operands.firstOf(getTree(), "INDEX");
+	}
 
-    public @Nullable Segment getSegment() {
-        return Definitions.segmentOf(cursor);
-    }
+	public @Nullable Segment getSegment() {
+		return Definitions.segmentOf(cursor);
+	}
 
-    public @Nullable Database getDatabase() {
-        return Definitions.databaseOf(cursor);
-    }
+	public @Nullable Database getDatabase() {
+		return Definitions.databaseOf(cursor);
+	}
 
-    public int getLine() {
-        return Definitions.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Definitions.lineOf(cursor, getTree().getOperation());
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<LogicalChild> {
+	public static class Matcher extends SimpleTraitMatcher<LogicalChild> {
 
-        @Override
-        protected @Nullable LogicalChild test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (!(value instanceof Ims.MacroStatement)) {
-                return null;
-            }
-            Ims.MacroStatement statement = (Ims.MacroStatement) value;
-            return statement.isOperation("LCHILD") && Operands.firstOf(statement, "NAME") != null ?
-                    new LogicalChild(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable LogicalChild test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (!(value instanceof Ims.MacroStatement)) {
+				return null;
+			}
+			Ims.MacroStatement statement = (Ims.MacroStatement) value;
+			return statement.isOperation("LCHILD") && Operands.firstOf(statement, "NAME") != null ?
+				new LogicalChild(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        String database = getDatabaseName();
-        return "LCHILD " + (database == null ? getSegmentName() : database + '.' + getSegmentName());
-    }
+	@Override
+	public String toString() {
+		String database = getDatabaseName();
+		return "LCHILD " + (database == null ? getSegmentName() : database + '.' + getSegmentName());
+	}
 }

@@ -27,78 +27,78 @@ import org.openrewrite.marker.Markers;
 import java.util.function.UnaryOperator;
 
 public class LinkEditPrinter<P> extends LinkEditVisitor<PrintOutputCapture<P>> {
-    public static final UnaryOperator<String> LINK_EDIT_MARKER_WRAPPER =
-            out -> "~~" + out + (out.isEmpty() ? "" : "~~") + ">";
+	public static final UnaryOperator<String> LINK_EDIT_MARKER_WRAPPER =
+		out -> "~~" + out + (out.isEmpty() ? "" : "~~") + ">";
 
-    @Override
-    public LinkEdit visitCompilationUnit(LinkEdit.CompilationUnit cu, PrintOutputCapture<P> p) {
-        beforeSyntax(cu, Space.Location.COMPILATION_UNIT_PREFIX, p);
-        visit(cu.getStatements(), p);
-        afterSyntax(cu, p);
-        visitSpace(cu.getEof(), Space.Location.COMPILATION_UNIT_EOF, p);
-        return cu;
-    }
+	@Override
+	public LinkEdit visitCompilationUnit(LinkEdit.CompilationUnit cu, PrintOutputCapture<P> p) {
+		beforeSyntax(cu, Space.Location.COMPILATION_UNIT_PREFIX, p);
+		visit(cu.getStatements(), p);
+		afterSyntax(cu, p);
+		visitSpace(cu.getEof(), Space.Location.COMPILATION_UNIT_EOF, p);
+		return cu;
+	}
 
-    @Override
-    public LinkEdit visitControlStatement(LinkEdit.ControlStatement statement, PrintOutputCapture<P> p) {
-        beforeSyntax(statement, Space.Location.CONTROL_STATEMENT_PREFIX, p);
-        visit(statement.getOperator(), p);
-        for (LinkEdit operand : statement.getOperands()) {
-            visit(operand, p);
-        }
-        afterSyntax(statement, p);
-        return statement;
-    }
+	@Override
+	public LinkEdit visitControlStatement(LinkEdit.ControlStatement statement, PrintOutputCapture<P> p) {
+		beforeSyntax(statement, Space.Location.CONTROL_STATEMENT_PREFIX, p);
+		visit(statement.getOperator(), p);
+		for (LinkEdit operand : statement.getOperands()) {
+			visit(operand, p);
+		}
+		afterSyntax(statement, p);
+		return statement;
+	}
 
-    @Override
-    public LinkEdit visitOperand(LinkEdit.Operand operand, PrintOutputCapture<P> p) {
-        beforeSyntax(operand, Space.Location.OPERAND_PREFIX, p);
-        visit(operand.getKeyword(), p);
-        for (LinkEdit.Word word : operand.getValue()) {
-            visit(word, p);
-        }
-        afterSyntax(operand, p);
-        return operand;
-    }
+	@Override
+	public LinkEdit visitOperand(LinkEdit.Operand operand, PrintOutputCapture<P> p) {
+		beforeSyntax(operand, Space.Location.OPERAND_PREFIX, p);
+		visit(operand.getKeyword(), p);
+		for (LinkEdit.Word word : operand.getValue()) {
+			visit(word, p);
+		}
+		afterSyntax(operand, p);
+		return operand;
+	}
 
-    @Override
-    public LinkEdit visitWord(LinkEdit.Word word, PrintOutputCapture<P> p) {
-        beforeSyntax(word, Space.Location.WORD_PREFIX, p);
-        p.append(word.getText());
-        afterSyntax(word, p);
-        return word;
-    }
+	@Override
+	public LinkEdit visitWord(LinkEdit.Word word, PrintOutputCapture<P> p) {
+		beforeSyntax(word, Space.Location.WORD_PREFIX, p);
+		p.append(word.getText());
+		afterSyntax(word, p);
+		return word;
+	}
 
-    @Override
-    public Space visitSpace(Space space, Space.Location location, PrintOutputCapture<P> p) {
-        p.append(space.getWhitespace());
-        return space;
-    }
+	@Override
+	public Space visitSpace(Space space, Space.Location location, PrintOutputCapture<P> p) {
+		p.append(space.getWhitespace());
+		return space;
+	}
 
-    protected void beforeSyntax(LinkEdit l, Space.Location loc, PrintOutputCapture<P> p) {
-        beforeSyntax(l.getPrefix(), l.getMarkers(), loc, p);
-    }
+	protected void beforeSyntax(LinkEdit l, Space.Location loc, PrintOutputCapture<P> p) {
+		beforeSyntax(l.getPrefix(), l.getMarkers(), loc, p);
+	}
 
-    protected void beforeSyntax(Space prefix, Markers markers, Space.@Nullable Location loc, PrintOutputCapture<P> p) {
-        for (Marker marker : markers.getMarkers()) {
-            p.out.append(p.getMarkerPrinter().beforePrefix(marker, new Cursor(getCursor(), marker), LINK_EDIT_MARKER_WRAPPER));
-        }
-        if (loc != null) {
-            visitSpace(prefix, loc, p);
-        }
-        visitMarkers(markers, p);
-        for (Marker marker : markers.getMarkers()) {
-            p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(getCursor(), marker), LINK_EDIT_MARKER_WRAPPER));
-        }
-    }
+	protected void beforeSyntax(Space prefix, Markers markers, Space.@Nullable Location loc, PrintOutputCapture<P> p) {
+		for (Marker marker : markers.getMarkers()) {
+			p.out.append(p.getMarkerPrinter().beforePrefix(marker, new Cursor(getCursor(), marker), LINK_EDIT_MARKER_WRAPPER));
+		}
+		if (loc != null) {
+			visitSpace(prefix, loc, p);
+		}
+		visitMarkers(markers, p);
+		for (Marker marker : markers.getMarkers()) {
+			p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(getCursor(), marker), LINK_EDIT_MARKER_WRAPPER));
+		}
+	}
 
-    protected void afterSyntax(LinkEdit l, PrintOutputCapture<P> p) {
-        afterSyntax(l.getMarkers(), p);
-    }
+	protected void afterSyntax(LinkEdit l, PrintOutputCapture<P> p) {
+		afterSyntax(l.getMarkers(), p);
+	}
 
-    protected void afterSyntax(Markers markers, PrintOutputCapture<P> p) {
-        for (Marker marker : markers.getMarkers()) {
-            p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(getCursor(), marker), LINK_EDIT_MARKER_WRAPPER));
-        }
-    }
+	protected void afterSyntax(Markers markers, PrintOutputCapture<P> p) {
+		for (Marker marker : markers.getMarkers()) {
+			p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(getCursor(), marker), LINK_EDIT_MARKER_WRAPPER));
+		}
+	}
 }

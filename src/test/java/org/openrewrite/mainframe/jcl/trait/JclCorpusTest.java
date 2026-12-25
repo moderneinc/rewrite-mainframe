@@ -55,212 +55,213 @@ import static org.assertj.core.api.Assertions.assertThat;
 @EnabledIfEnvironmentVariable(named = "JCL_CORPUS", matches = ".+")
 class JclCorpusTest {
 
-    @Test
-    void readsRealJcl() throws IOException {
-        Path corpus = Path.of(System.getenv("JCL_CORPUS"));
+	@Test
+	void readsRealJcl() throws IOException {
+		Path corpus = Path.of(System.getenv("JCL_CORPUS"));
 
-        int members = 0;
-        int steps = 0;
-        int programs = 0;
-        int dds = 0;
-        int dataSets = 0;
-        int concatenations = 0;
-        int expanded = 0;
-        int throughProcedures = 0;
-        int missingMembers = 0;
-        List<String> notPrintedBack = new ArrayList<>();
-        List<String> notRead = new ArrayList<>();
-        List<String> fixtureNotRead = new ArrayList<>();
-        Set<String> fixturesFound = new TreeSet<>();
+		int members = 0;
+		int steps = 0;
+		int programs = 0;
+		int dds = 0;
+		int dataSets = 0;
+		int concatenations = 0;
+		int expanded = 0;
+		int throughProcedures = 0;
+		int missingMembers = 0;
+		List<String> notPrintedBack = new ArrayList<>();
+		List<String> notRead = new ArrayList<>();
+		List<String> fixtureNotRead = new ArrayList<>();
+		Set<String> fixturesFound = new TreeSet<>();
 
 		IO.println("members read, by application:");
-        for (Path repository : Corpus.repositories(corpus)) {
-            List<Path> jobs = Corpus.jobs(repository);
-            if (jobs.isEmpty()) {
-                continue;
-            }
-            int read = 0;
-            int unread = notRead.size();
-            // Every JCL member of the application is a candidate procedure library member, which is
-            // what a portfolio checked out whole gives a build.
-            List<SourceFile> parsed = JclParser.builder().procedureLibrary(jobs).build()
-                    .parseInputs(Corpus.inputs(jobs), corpus, new InMemoryExecutionContext())
-                    .collect(toList());
-            for (int i = 0; i < jobs.size(); i++) {
-                members++;
-                Path member = jobs.get(i);
-                String name = corpus.relativize(member).toString();
-                String source = new String(Files.readAllBytes(member));
-                if (i >= parsed.size() || !(parsed.get(i) instanceof Jcl.CompilationUnit)) {
-                    notRead.add(name + ": " + cause(parsed.subList(Math.min(i, parsed.size()), parsed.size())));
-                    continue;
-                }
-                Jcl.CompilationUnit cu = (Jcl.CompilationUnit) parsed.get(i);
-                if (!source.equals(cu.printAll())) {
-                    notPrintedBack.add(name);
-                    continue;
-                }
+		for (Path repository : Corpus.repositories(corpus)) {
+			List<Path> jobs = Corpus.jobs(repository);
+			if (jobs.isEmpty()) {
+				continue;
+			}
+			int read = 0;
+			int unread = notRead.size();
+			// Every JCL member of the application is a candidate procedure library member, which is
+			// what a portfolio checked out whole gives a build.
+			List<SourceFile> parsed = JclParser.builder().procedureLibrary(jobs).build()
+				.parseInputs(Corpus.inputs(jobs), corpus, new InMemoryExecutionContext())
+				.collect(toList());
+			for (int i = 0; i < jobs.size(); i++) {
+				members++;
+				Path member = jobs.get(i);
+				String name = corpus.relativize(member).toString();
+				String source = new String(Files.readAllBytes(member));
+				if (i >= parsed.size() || !(parsed.get(i) instanceof Jcl.CompilationUnit)) {
+					notRead.add(name + ": " + cause(parsed.subList(Math.min(i, parsed.size()), parsed.size())));
+					continue;
+				}
+				Jcl.CompilationUnit cu = (Jcl.CompilationUnit) parsed.get(i);
+				if (!source.equals(cu.printAll())) {
+					notPrintedBack.add(name);
+					continue;
+				}
 
-                String misread = misread(cu, source);
-                if (misread != null) {
-                    notRead.add(name + ": " + misread);
-                    continue;
-                }
-                read++;
+				String misread = misread(cu, source);
+				if (misread != null) {
+					notRead.add(name + ": " + misread);
+					continue;
+				}
+				read++;
 
-                for (Step step : new Step.Matcher().lower(cu).collect(toList())) {
-                    steps++;
-                    if (step.getExpandedFrom() != null) {
-                        expanded++;
-                    }
-                    if (step.getCallingStep() != null) {
-                        throughProcedures++;
-                    }
-                    if (step.isProcedureMissing()) {
-                        missingMembers++;
-                    }
-                    if (step.getProgram() != null) {
-                        programs++;
-                    }
-                    for (DataDefinition dd : step.getDataDefinitions()) {
-                        dds++;
-                        dataSets += dd.getDataSets().size();
-                        if (dd.getDataSets().size() > 1) {
-                            concatenations++;
-                        }
-                    }
-                }
-            }
-            System.out.printf("  %-40s %3d of %3d%n", repository.getFileName(), read, jobs.size());
-            if (Corpus.isFixture(repository)) {
-                fixturesFound.add(repository.getFileName().toString());
-                fixtureNotRead.addAll(notRead.subList(unread, notRead.size()));
-            }
-        }
-        assertThat(members).as("no JCL found under %s", corpus).isPositive();
+				for (Step step : new Step.Matcher().lower(cu).collect(toList())) {
+					steps++;
+					if (step.getExpandedFrom() != null) {
+						expanded++;
+					}
+					if (step.getCallingStep() != null) {
+						throughProcedures++;
+					}
+					if (step.isProcedureMissing()) {
+						missingMembers++;
+					}
+					if (step.getProgram() != null) {
+						programs++;
+					}
+					for (DataDefinition dd : step.getDataDefinitions()) {
+						dds++;
+						dataSets += dd.getDataSets().size();
+						if (dd.getDataSets().size() > 1) {
+							concatenations++;
+						}
+					}
+				}
+			}
+			System.out.printf("  %-40s %3d of %3d%n", repository.getFileName(), read, jobs.size());
+			if (Corpus.isFixture(repository)) {
+				fixturesFound.add(repository.getFileName().toString());
+				fixtureNotRead.addAll(notRead.subList(unread, notRead.size()));
+			}
+		}
+		assertThat(members).as("no JCL found under %s", corpus).isPositive();
 
-        System.out.printf("JCL: %d members, %d steps (%d naming a program, %d resolved out of another " +
-                        "member and %d of those through a procedure, %d calling a procedure that is not " +
-                        "in the portfolio), %d DD, %d data sets, %d concatenations%n",
-                members, steps, programs, expanded, throughProcedures, missingMembers, dds, dataSets,
-                concatenations);
-        if (!notRead.isEmpty()) {
+		System.out.printf("JCL: %d members, %d steps (%d naming a program, %d resolved out of another " +
+			"member and %d of those through a procedure, %d calling a procedure that is not " +
+			"in the portfolio), %d DD, %d data sets, %d concatenations%n",
+			members, steps, programs, expanded, throughProcedures, missingMembers, dds, dataSets,
+			concatenations);
+		if (!notRead.isEmpty()) {
 			IO.println("not read:");
-            notRead.forEach(f -> IO.println("  " + f));
-        }
-        if (!notPrintedBack.isEmpty()) {
+			notRead.forEach(f -> IO.println("  " + f));
+		}
+		if (!notPrintedBack.isEmpty()) {
 			IO.println("not printed back:");
-            notPrintedBack.forEach(f -> IO.println("  " + f));
-        }
+			notPrintedBack.forEach(f -> IO.println("  " + f));
+		}
 
-        assertThat(notPrintedBack).isEmpty();
-        assertThat(steps).isPositive();
-        assertThat(dataSets).isPositive();
+		assertThat(notPrintedBack).isEmpty();
+		assertThat(steps).isPositive();
+		assertThat(dataSets).isPositive();
 
-        // A fixture the walk could not see, a symbolic link say, would otherwise pass as an empty application.
-        assertThat(fixturesFound).as("fixtures under %s", corpus).containsExactly(Corpus.MAINFRAME_FIXTURES, Corpus.ENDEVOR_FIXTURES);
-        assertThat(fixtureNotRead).isEmpty();
-    }
+		// A fixture the walk could not see, a symbolic link say, would otherwise pass as an empty application.
+		assertThat(fixturesFound).as("fixtures under %s", corpus).containsExactly(Corpus.MAINFRAME_FIXTURES, Corpus.ENDEVOR_FIXTURES);
+		assertThat(fixtureNotRead).isEmpty();
+	}
 
-    /**
-     * What the fixture's jobs run once their procedures and INCLUDE members are resolved, against
-     * the counts its own INTERLINKS.md section 8 gives — which were written by reading the members,
-     * not by running this. Every number here is one a person can check by eye against that file.
-     */
-    @Test
-    void runsTheFixturesJobsThroughItsProcedures() throws IOException {
-        Path corpus = Path.of(System.getenv("JCL_CORPUS"));
-        Path fixture = Corpus.fixture(corpus, Corpus.MAINFRAME_FIXTURES);
+	/**
+	 * What the fixture's jobs run once their procedures and INCLUDE members are resolved, against
+	 * the counts its own INTERLINKS.md section 8 gives — which were written by reading the members,
+	 * not by running this. Every number here is one a person can check by eye against that file.
+	 */
+	@Test
+	void runsTheFixturesJobsThroughItsProcedures() throws IOException {
+		Path corpus = Path.of(System.getenv("JCL_CORPUS"));
+		Path fixture = Corpus.fixture(corpus, Corpus.MAINFRAME_FIXTURES);
 
-        List<Path> library = Corpus.jobs(fixture);
-        List<SourceFile> parsed = JclParser.builder().procedureLibrary(library).build()
-                .parseInputs(Corpus.inputs(library), corpus, new InMemoryExecutionContext())
-                .collect(toList());
+		List<Path> library = Corpus.jobs(fixture);
+		List<SourceFile> parsed = JclParser.builder().procedureLibrary(library).build()
+			.parseInputs(Corpus.inputs(library), corpus, new InMemoryExecutionContext())
+			.collect(toList());
 
-        int jobs = 0;
-        int written = 0;
-        int callsAProcedure = 0;
-        int namesAProgram = 0;
-        int callsAProcedureOutsideTheFixture = 0;
-        int reachedThroughAProcedure = 0;
-        int jobCards = 0;
-        for (int i = 0; i < library.size(); i++) {
-            if (!"jcl".equals(library.get(i).getParent().getFileName().toString())) {
-                continue;
-            }
-            jobs++;
-            Jcl.CompilationUnit cu = (Jcl.CompilationUnit) parsed.get(i);
-            for (Step step : new Step.Matcher().lower(cu).collect(toList())) {
-                if (step.getExpandedFrom() == null) {
-                    written++;
-                    callsAProcedure += step.getProcedure() == null ? 0 : 1;
-                    namesAProgram += step.getProgram() == null ? 0 : 1;
-                    callsAProcedureOutsideTheFixture += step.isProcedureMissing() ? 1 : 0;
-                } else if (step.getCallingStep() != null) {
-                    reachedThroughAProcedure++;
-                }
-            }
-            jobCards += new Job.Matcher().lower(cu)
-                    .peek(job -> assertThat(job.getProcedureLibraries()).contains("CLM.PROD.PROCLIB"))
-                    .count();
-        }
+		int jobs = 0;
+		int written = 0;
+		int callsAProcedure = 0;
+		int namesAProgram = 0;
+		int callsAProcedureOutsideTheFixture = 0;
+		int reachedThroughAProcedure = 0;
+		int jobCards = 0;
+		for (int i = 0; i < library.size(); i++) {
+			if (!"jcl".equals(library.get(i).getParent().getFileName().toString())) {
+				continue;
+			}
+			jobs++;
+			Jcl.CompilationUnit cu = (Jcl.CompilationUnit) parsed.get(i);
+			for (Step step : new Step.Matcher().lower(cu).collect(toList())) {
+				if (step.getExpandedFrom() == null) {
+					written++;
+					callsAProcedure += step.getProcedure() == null ? 0 : 1;
+					namesAProgram += step.getProgram() == null ? 0 : 1;
+					callsAProcedureOutsideTheFixture += step.isProcedureMissing() ? 1 : 0;
+				}
+				else if (step.getCallingStep() != null) {
+					reachedThroughAProcedure++;
+				}
+			}
+			jobCards += new Job.Matcher().lower(cu)
+				.peek(job -> assertThat(job.getProcedureLibraries()).contains("CLM.PROD.PROCLIB"))
+				.count();
+		}
 
-        assertThat(jobs).isEqualTo(30);
-        assertThat(written).isEqualTo(97);
-        assertThat(callsAProcedure).isEqualTo(75);
-        assertThat(namesAProgram).isEqualTo(22);
-        // DBDGEN, PSBGEN, ACBGEN, MFSUTL and IMSCOBOL are IMS's own and are not in the repository.
-        assertThat(callsAProcedureOutsideTheFixture).isEqualTo(20);
-        assertThat(reachedThroughAProcedure).isEqualTo(91);
-        // Every job includes the one job card member, and the 22 steps that name a program plus the
-        // 91 reached through a procedure are the 113 steps INTERLINKS says the 30 jobs run.
-        assertThat(jobCards).isEqualTo(30);
-        assertThat(namesAProgram + reachedThroughAProcedure).isEqualTo(113);
-    }
+		assertThat(jobs).isEqualTo(30);
+		assertThat(written).isEqualTo(97);
+		assertThat(callsAProcedure).isEqualTo(75);
+		assertThat(namesAProgram).isEqualTo(22);
+		// DBDGEN, PSBGEN, ACBGEN, MFSUTL and IMSCOBOL are IMS's own and are not in the repository.
+		assertThat(callsAProcedureOutsideTheFixture).isEqualTo(20);
+		assertThat(reachedThroughAProcedure).isEqualTo(91);
+		// Every job includes the one job card member, and the 22 steps that name a program plus the
+		// 91 reached through a procedure are the 113 steps INTERLINKS says the 30 jobs run.
+		assertThat(jobCards).isEqualTo(30);
+		assertThat(namesAProgram + reachedThroughAProcedure).isEqualTo(113);
+	}
 
-    /**
-     * Why a member that parsed does not count as read, or null when it does. The traits must find
-     * exactly the EXEC cards the source has; counting them independently is the only thing that
-     * turns "it ran without complaining" into evidence that the file was read correctly.
-     */
-    private static @Nullable String misread(Jcl.CompilationUnit cu, String source) {
-        int written = countExecCards(source);
-        // Only the steps written in this member: the rest were resolved out of a procedure it calls,
-        // and no EXEC card of this member was written for them.
-        long read = new Step.Matcher().lower(cu).filter(step -> step.getExpandedFrom() == null).count();
-        if (written != read) {
-            return read + " steps read, " + written + " EXEC cards written";
-        }
-        for (Statement statement : cu.getStatements()) {
-            if (statement instanceof Jcl.Unknown unknown) {
-                return "could not place '" + unknown.getWord().getText() + "'";
-            }
-            if (statement instanceof Jcl.JobControlStatement jcl) {
-                String operation = jcl.getOperation() == null ? "" : jcl.getOperation().getText();
-                if (!operation.matches("[A-Za-z]+")) {
-                    return "read '" + operation + "' as an operation";
-                }
-            }
-        }
-        return null;
-    }
+	/**
+	 * Why a member that parsed does not count as read, or null when it does. The traits must find
+	 * exactly the EXEC cards the source has; counting them independently is the only thing that
+	 * turns "it ran without complaining" into evidence that the file was read correctly.
+	 */
+	private static @Nullable String misread(Jcl.CompilationUnit cu, String source) {
+		int written = countExecCards(source);
+		// Only the steps written in this member: the rest were resolved out of a procedure it calls,
+		// and no EXEC card of this member was written for them.
+		long read = new Step.Matcher().lower(cu).filter(step -> step.getExpandedFrom() == null).count();
+		if (written != read) {
+			return read + " steps read, " + written + " EXEC cards written";
+		}
+		for (Statement statement : cu.getStatements()) {
+			if (statement instanceof Jcl.Unknown unknown) {
+				return "could not place '" + unknown.getWord().getText() + "'";
+			}
+			if (statement instanceof Jcl.JobControlStatement jcl) {
+				String operation = jcl.getOperation() == null ? "" : jcl.getOperation().getText();
+				if (!operation.matches("[A-Za-z]+")) {
+					return "read '" + operation + "' as an operation";
+				}
+			}
+		}
+		return null;
+	}
 
-    private static String cause(List<SourceFile> parsed) {
-        return parsed.isEmpty() ? "did not parse" : parsed.getFirst().getMarkers()
-                .findFirst(ParseExceptionResult.class)
-                .map(e -> e.getMessage().split("\n", 2)[0])
-                .orElse("did not parse");
-    }
+	private static String cause(List<SourceFile> parsed) {
+		return parsed.isEmpty() ? "did not parse" : parsed.getFirst().getMarkers()
+			.findFirst(ParseExceptionResult.class)
+			.map(e -> e.getMessage().split("\n", 2)[0])
+			.orElse("did not parse");
+	}
 
-    private static final Pattern EXEC_CARD =
-            Pattern.compile("^//[^*\\s]*\\s+EXEC(\\s|$)", Pattern.MULTILINE);
+	private static final Pattern EXEC_CARD =
+		Pattern.compile("^//[^*\\s]*\\s+EXEC(\\s|$)", Pattern.MULTILINE);
 
-    private static int countExecCards(String source) {
-        Matcher matcher = EXEC_CARD.matcher(source);
-        int count = 0;
-        while (matcher.find()) {
-            count++;
-        }
-        return count;
-    }
+	private static int countExecCards(String source) {
+		Matcher matcher = EXEC_CARD.matcher(source);
+		int count = 0;
+		while (matcher.find()) {
+			count++;
+		}
+		return count;
+	}
 }

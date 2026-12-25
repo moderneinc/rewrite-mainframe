@@ -24,61 +24,61 @@ import static org.openrewrite.mainframe.jcl.tree.ParserAssertions.jcl;
 
 class SetTest implements RewriteTest {
 
-    @ParameterizedTest
-    @ValueSource(
-      strings = {
-        "NAME SET",
-        "     SET",
-        "     SET                                                              commentArea"
-      }
-    )
-    void set(String input) {
-        rewriteRun(
-          jcl(
-            "//%s".formatted(input)
-          )
-        );
-    }
+	@ParameterizedTest
+	@ValueSource(
+		strings = {
+			"NAME SET",
+			"     SET",
+			"     SET                                                              commentArea"
+		}
+	)
+	void set(String input) {
+		rewriteRun(
+			jcl(
+				"//%s".formatted(input)
+			)
+		);
+	}
 
-    @Test
-    void parameterAssignment() {
-        rewriteRun(
-          jcl("//Name SET PGM=WT1")
-        );
-    }
+	@Test
+	void parameterAssignment() {
+		rewriteRun(
+			jcl("//Name SET PGM=WT1")
+		);
+	}
 
-    @Test
-    void specialCharacters() {
-        rewriteRun(
-          jcl("//Name SET PGM='3400-6'")
-        );
-    }
+	@Test
+	void specialCharacters() {
+		rewriteRun(
+			jcl("//Name SET PGM='3400-6'")
+		);
+	}
 
-    @Test
-    void parensAssignment() {
-        rewriteRun(
-          jcl("//Name SET COND.PSTEP3=(4,GT,PSTEP1)")
-        );
-    }
+	@Test
+	void parensAssignment() {
+		rewriteRun(
+			jcl("//Name SET COND.PSTEP3=(4,GT,PSTEP1)")
+		);
+	}
 
-    @Test
-    void startsWithComma() {
-        rewriteRun(
-          jcl("//Name SET TIME=(,50)")
-        );
-    }
+	@Test
+	void startsWithComma() {
+		rewriteRun(
+			jcl("//Name SET TIME=(,50)")
+		);
+	}
 
-    @Test
-    void multipleParameterTypes() {
-        rewriteRun(
-          jcl("//Name SET COND.PSTEP3=(4,GT,PSTEP1),RD=R")
-        );
-    }
+	@Test
+	void multipleParameterTypes() {
+		rewriteRun(
+			jcl("//Name SET COND.PSTEP3=(4,GT,PSTEP1),RD=R")
+		);
+	}
 
-    @Test
-    void procParameter() {
-        rewriteRun(
-          jcl("//Name SET PROC=WRIT35")
-        );
-    }
+	@Test
+	void procParameter() {
+		rewriteRun(
+			jcl("//Name SET PROC=WRIT35")
+		);
+	}
 }

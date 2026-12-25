@@ -25,7 +25,7 @@ import java.util.UUID;
 @With
 @Value
 public class CommentArea implements Marker {
-    UUID id;
-    Space prefix;
-    String comment;
+	UUID id;
+	Space prefix;
+	String comment;
 }

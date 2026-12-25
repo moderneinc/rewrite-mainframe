@@ -15,6 +15,7 @@
  */
 // Generated from src/main/antlr-jcl/JCLParser.g4 by ANTLR 4.13.2
 package org.openrewrite.mainframe.jcl.internal.grammar;
+
 import org.antlr.v4.runtime.tree.ParseTreeVisitor;
 
 /**
@@ -31,102 +32,119 @@ public interface JCLParserVisitor<T> extends ParseTreeVisitor<T> {
 	 * @return the visitor result
 	 */
 	T visitCompilationUnit(JCLParser.CompilationUnitContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link JCLParser#statement}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitStatement(JCLParser.StatementContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link JCLParser#jcl}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitJcl(JCLParser.JclContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link JCLParser#jclWord}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitJclWord(JCLParser.JclWordContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link JCLParser#jclTrailingComment}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitJclTrailingComment(JCLParser.JclTrailingCommentContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link JCLParser#jes2}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitJes2(JCLParser.Jes2Context ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link JCLParser#jes2Word}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitJes2Word(JCLParser.Jes2WordContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link JCLParser#jes3}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitJes3(JCLParser.Jes3Context ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link JCLParser#jes3Word}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitJes3Word(JCLParser.Jes3WordContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link JCLParser#stream}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitStream(JCLParser.StreamContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link JCLParser#streamWord}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitStreamWord(JCLParser.StreamWordContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link JCLParser#controlM}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitControlM(JCLParser.ControlMContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link JCLParser#controlMWord}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitControlMWord(JCLParser.ControlMWordContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link JCLParser#comment}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitComment(JCLParser.CommentContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link JCLParser#commentWord}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitCommentWord(JCLParser.CommentWordContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link JCLParser#unknown}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitUnknown(JCLParser.UnknownContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link JCLParser#unknownWord}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitUnknownWord(JCLParser.UnknownWordContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link JCLParser#commentArea}.
 	 * @param ctx the parse tree

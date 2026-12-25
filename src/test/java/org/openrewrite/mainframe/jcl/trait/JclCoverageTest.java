@@ -48,47 +48,48 @@ import static org.assertj.core.api.Assertions.assertThat;
 @EnabledIfEnvironmentVariable(named = "JCL_CORPUS", matches = ".+")
 class JclCoverageTest {
 
-    @Test
-    void listsWhatFellToUnknown() throws Exception {
-        Path corpus = Path.of(System.getenv("JCL_CORPUS"));
-        List<Path> members = new ArrayList<>();
-        for (Path repository : Corpus.repositories(corpus)) {
-            members.addAll(Corpus.jobs(repository));
-        }
+	@Test
+	void listsWhatFellToUnknown() throws Exception {
+		Path corpus = Path.of(System.getenv("JCL_CORPUS"));
+		List<Path> members = new ArrayList<>();
+		for (Path repository : Corpus.repositories(corpus)) {
+			members.addAll(Corpus.jobs(repository));
+		}
 
-        Map<String, Integer> byType = new LinkedHashMap<>();
-        Map<String, Integer> byOperation = new LinkedHashMap<>();
-        Map<String, Integer> unknownTexts = new LinkedHashMap<>();
+		Map<String, Integer> byType = new LinkedHashMap<>();
+		Map<String, Integer> byOperation = new LinkedHashMap<>();
+		Map<String, Integer> unknownTexts = new LinkedHashMap<>();
 
-        for (Path member : members) {
-            List<SourceFile> parsed = JclParser.builder().build()
-                    .parse(new InMemoryExecutionContext(), new String(Files.readAllBytes(member)))
-                    .collect(toList());
-            if (parsed.isEmpty() || !(parsed.getFirst() instanceof Jcl.CompilationUnit)) {
-                continue;
-            }
-            for (Statement s : ((Jcl.CompilationUnit) parsed.getFirst()).getStatements()) {
-                byType.merge(s.getClass().getSimpleName(), 1, Integer::sum);
-                if (s instanceof Jcl.JobControlStatement j) {
-                    byOperation.merge(j.getOperation() == null ? "(none)" :
-                            j.getOperation().getText().toUpperCase(), 1, Integer::sum);
-                } else if (s instanceof Jcl.Unknown unknown) {
-                    String text = unknown.getWord().getText();
-                    unknownTexts.merge(text.length() > 30 ? text.substring(0, 30) : text, 1, Integer::sum);
-                }
-            }
-        }
+		for (Path member : members) {
+			List<SourceFile> parsed = JclParser.builder().build()
+				.parse(new InMemoryExecutionContext(), new String(Files.readAllBytes(member)))
+				.collect(toList());
+			if (parsed.isEmpty() || !(parsed.getFirst() instanceof Jcl.CompilationUnit)) {
+				continue;
+			}
+			for (Statement s : ((Jcl.CompilationUnit) parsed.getFirst()).getStatements()) {
+				byType.merge(s.getClass().getSimpleName(), 1, Integer::sum);
+				if (s instanceof Jcl.JobControlStatement j) {
+					byOperation.merge(j.getOperation() == null ? "(none)" :
+						j.getOperation().getText().toUpperCase(), 1, Integer::sum);
+				}
+				else if (s instanceof Jcl.Unknown unknown) {
+					String text = unknown.getWord().getText();
+					unknownTexts.merge(text.length() > 30 ? text.substring(0, 30) : text, 1, Integer::sum);
+				}
+			}
+		}
 
 		IO.println("=== node types");
-        byType.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
-                .forEach(e -> System.out.printf("%8d  %s%n", e.getValue(), e.getKey()));
+		byType.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+			.forEach(e -> System.out.printf("%8d  %s%n", e.getValue(), e.getKey()));
 		IO.println("=== operations");
-        byOperation.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
-                .forEach(e -> System.out.printf("%8d  %s%n", e.getValue(), e.getKey()));
+		byOperation.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+			.forEach(e -> System.out.printf("%8d  %s%n", e.getValue(), e.getKey()));
 		IO.println("=== unknown, most common 25");
-        unknownTexts.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
-                .limit(25).forEach(e -> System.out.printf("%8d  [%s]%n", e.getValue(), e.getKey()));
+		unknownTexts.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+			.limit(25).forEach(e -> System.out.printf("%8d  [%s]%n", e.getValue(), e.getKey()));
 
-        assertThat(byOperation).as("operations read").isNotEmpty();
-    }
+		assertThat(byOperation).as("operations read").isNotEmpty();
+	}
 }

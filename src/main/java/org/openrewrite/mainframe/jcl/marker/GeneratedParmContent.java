@@ -30,10 +30,10 @@ import java.util.UUID;
 @With
 @Value
 public class GeneratedParmContent implements Marker {
-    UUID id;
+	UUID id;
 
-    /**
-     * The member the content was expanded from (e.g. {@code MGSLAP8F}).
-     */
-    String memberName;
+	/**
+	 * The member the content was expanded from (e.g. {@code MGSLAP8F}).
+	 */
+	String memberName;
 }

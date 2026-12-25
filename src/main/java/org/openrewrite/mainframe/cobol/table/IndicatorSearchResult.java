@@ -22,23 +22,23 @@ import org.openrewrite.Recipe;
 
 public class IndicatorSearchResult extends DataTable<IndicatorSearchResult.Row> {
 
-    public IndicatorSearchResult(Recipe recipe) {
-        super(recipe, "COBOL indicator search results",
-                "Indicator area matches found in COBOL source code.");
-    }
+	public IndicatorSearchResult(Recipe recipe) {
+		super(recipe, "COBOL indicator search results",
+			"Indicator area matches found in COBOL source code.");
+	}
 
-    @Value
-    public static class Row {
-        @Column(displayName = "Source path",
-                description = "The source path of the file that contains the matching indicator.")
-        String sourcePath;
+	@Value
+	public static class Row {
+		@Column(displayName = "Source path",
+			description = "The source path of the file that contains the matching indicator.")
+		String sourcePath;
 
-        @Column(displayName = "Indicator",
-                description = "The indicator character found in the indicator area.")
-        String indicator;
+		@Column(displayName = "Indicator",
+			description = "The indicator character found in the indicator area.")
+		String indicator;
 
-        @Column(displayName = "Word",
-                description = "The word text on the line where the indicator was found.")
-        String word;
-    }
+		@Column(displayName = "Word",
+			description = "The word text on the line where the indicator was found.")
+		String word;
+	}
 }

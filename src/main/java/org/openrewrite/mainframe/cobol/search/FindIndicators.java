@@ -32,34 +32,34 @@ import static org.openrewrite.Tree.randomId;
 @Value
 public class FindIndicators extends Recipe {
 
-    @Option(displayName = "Indicator character",
-            description = "Indicator to search for.",
-            example = "D")
-    String indicator;
+	@Option(displayName = "Indicator character",
+		description = "Indicator to search for.",
+		example = "D")
+	String indicator;
 
-    transient IndicatorSearchResult indicatorSearchResult = new IndicatorSearchResult(this);
+	transient IndicatorSearchResult indicatorSearchResult = new IndicatorSearchResult(this);
 
-    String displayName = "Find indicators";
+	String displayName = "Find indicators";
 
-    String description = "Find matching indicators. Currently, this recipe will not mark indicators on copybook code.";
+	String description = "Find matching indicators. Currently, this recipe will not mark indicators on copybook code.";
 
-    @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return new CobolIsoVisitor<ExecutionContext>() {
-            @Override
-            public Cobol.Word visitWord(Cobol.Word word, ExecutionContext ctx) {
-                if (word.getIndicatorArea() != null && word.getIndicatorArea().getIndicator().equals(indicator)) {
-                    indicatorSearchResult.insertRow(ctx, new IndicatorSearchResult.Row(
-                            getCursor().firstEnclosingOrThrow(Cobol.CompilationUnit.class).getSourcePath().toString(),
-                            word.getIndicatorArea().getIndicator(),
-                            word.getWord()));
-                    return word.withIndicatorArea(
-                            word.getIndicatorArea().withMarkers(
-                                    word.getIndicatorArea().getMarkers().addIfAbsent(new SearchResult(randomId(), null))));
-                }
-                return word;
-            }
-        };
-    }
+	@Override
+	public TreeVisitor<?, ExecutionContext> getVisitor() {
+		return new CobolIsoVisitor<ExecutionContext>() {
+			@Override
+			public Cobol.Word visitWord(Cobol.Word word, ExecutionContext ctx) {
+				if (word.getIndicatorArea() != null && word.getIndicatorArea().getIndicator().equals(indicator)) {
+					indicatorSearchResult.insertRow(ctx, new IndicatorSearchResult.Row(
+						getCursor().firstEnclosingOrThrow(Cobol.CompilationUnit.class).getSourcePath().toString(),
+						word.getIndicatorArea().getIndicator(),
+						word.getWord()));
+					return word.withIndicatorArea(
+						word.getIndicatorArea().withMarkers(
+							word.getIndicatorArea().getMarkers().addIfAbsent(new SearchResult(randomId(), null))));
+				}
+				return word;
+			}
+		};
+	}
 
 }

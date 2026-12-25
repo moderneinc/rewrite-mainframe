@@ -26,19 +26,19 @@ import java.util.List;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class Words {
 
-    /**
-     * The words joined, each break between them reduced to one blank. Two words written against each
-     * other are one — {@code X} and {@code '6F'} are the hexadecimal constant {@code X'6F'}, since the
-     * lexer breaks a quoted string out on its own.
-     */
-    static String textOf(List<Utility.Word> words) {
-        StringBuilder text = new StringBuilder();
-        for (Utility.Word word : words) {
-            if (text.length() > 0 && !word.getPrefix().getWhitespace().isEmpty()) {
-                text.append(' ');
-            }
-            text.append(word.getText());
-        }
-        return text.toString();
-    }
+	/**
+	 * The words joined, each break between them reduced to one blank. Two words written against each
+	 * other are one — {@code X} and {@code '6F'} are the hexadecimal constant {@code X'6F'}, since the
+	 * lexer breaks a quoted string out on its own.
+	 */
+	static String textOf(List<Utility.Word> words) {
+		StringBuilder text = new StringBuilder();
+		for (Utility.Word word : words) {
+			if (text.length() > 0 && !word.getPrefix().getWhitespace().isEmpty()) {
+				text.append(' ');
+			}
+			text.append(word.getText());
+		}
+		return text.toString();
+	}
 }

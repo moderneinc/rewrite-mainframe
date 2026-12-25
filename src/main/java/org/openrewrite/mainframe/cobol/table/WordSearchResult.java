@@ -22,19 +22,19 @@ import org.openrewrite.Recipe;
 
 public class WordSearchResult extends DataTable<WordSearchResult.Row> {
 
-    public WordSearchResult(Recipe recipe) {
-        super(recipe, "COBOL word search results",
-                "Words in COBOL source code that match the search criteria.");
-    }
+	public WordSearchResult(Recipe recipe) {
+		super(recipe, "COBOL word search results",
+			"Words in COBOL source code that match the search criteria.");
+	}
 
-    @Value
-    public static class Row {
-        @Column(displayName = "Source path",
-                description = "The source path of the file that contains the matching word.")
-        String sourcePath;
+	@Value
+	public static class Row {
+		@Column(displayName = "Source path",
+			description = "The source path of the file that contains the matching word.")
+		String sourcePath;
 
-        @Column(displayName = "Matched word",
-                description = "The word text that matched the search criteria.")
-        String matchedWord;
-    }
+		@Column(displayName = "Matched word",
+			description = "The word text that matched the search criteria.")
+		String matchedWord;
+	}
 }

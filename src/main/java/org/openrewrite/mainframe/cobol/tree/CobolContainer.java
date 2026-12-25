@@ -35,9 +35,9 @@ import static java.util.Collections.emptyList;
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class CobolContainer<T> {
-    private transient Padding<T> padding;
+	private transient Padding<T> padding;
 
-    private static final CobolContainer<?> EMPTY = new CobolContainer<>(Space.EMPTY, null, emptyList(), Markers.EMPTY);
+	private static final CobolContainer<?> EMPTY = new CobolContainer<>(Space.EMPTY, null, emptyList(), Markers.EMPTY);
 
 	@Getter
 	private final Space before;
@@ -46,102 +46,102 @@ public class CobolContainer<T> {
 	@Nullable
 	private final CobolLeftPadded<String> preposition;
 
-    private final List<CobolRightPadded<T>> elements;
+	private final List<CobolRightPadded<T>> elements;
 	@Getter
 	private final Markers markers;
 
-    public static <T> CobolContainer<T> build(List<CobolRightPadded<T>> elements) {
-        return build(Space.EMPTY, null, elements, Markers.EMPTY);
-    }
+	public static <T> CobolContainer<T> build(List<CobolRightPadded<T>> elements) {
+		return build(Space.EMPTY, null, elements, Markers.EMPTY);
+	}
 
-    @JsonCreator
-    public static <T> CobolContainer<T> build(Space before, @Nullable CobolLeftPadded<String> preposition,
-                                              List<CobolRightPadded<T>> elements, Markers markers) {
-        if (before.isEmpty() && elements.isEmpty()) {
-            return empty();
-        }
-        return new CobolContainer<>(before, preposition, elements, markers);
-    }
+	@JsonCreator
+	public static <T> CobolContainer<T> build(Space before, @Nullable CobolLeftPadded<String> preposition,
+		List<CobolRightPadded<T>> elements, Markers markers) {
+		if (before.isEmpty() && elements.isEmpty()) {
+			return empty();
+		}
+		return new CobolContainer<>(before, preposition, elements, markers);
+	}
 
-    @SuppressWarnings("unchecked")
-    public static <T> CobolContainer<T> empty() {
-        return (CobolContainer<T>) EMPTY;
-    }
+	@SuppressWarnings("unchecked")
+	public static <T> CobolContainer<T> empty() {
+		return (CobolContainer<T>) EMPTY;
+	}
 
-    public CobolContainer<T> withPreposition(@Nullable CobolLeftPadded<String> preposition) {
-        return this.preposition == preposition ? this : build(before, preposition, elements, markers);
-    }
+	public CobolContainer<T> withPreposition(@Nullable CobolLeftPadded<String> preposition) {
+		return this.preposition == preposition ? this : build(before, preposition, elements, markers);
+	}
 
-    public CobolContainer<T> withBefore(Space before) {
-        return this.before == before ? this : build(before, preposition, elements, markers);
-    }
+	public CobolContainer<T> withBefore(Space before) {
+		return this.before == before ? this : build(before, preposition, elements, markers);
+	}
 
-    public CobolContainer<T> withElements(List<CobolRightPadded<T>> elements) {
-        return this.elements == elements ? this : build(before, preposition, elements, markers);
-    }
+	public CobolContainer<T> withElements(List<CobolRightPadded<T>> elements) {
+		return this.elements == elements ? this : build(before, preposition, elements, markers);
+	}
 
-    public CobolContainer<T> withMarkers(Markers markers) {
-        return this.markers == markers ? this : build(before, preposition, elements, markers);
-    }
+	public CobolContainer<T> withMarkers(Markers markers) {
+		return this.markers == markers ? this : build(before, preposition, elements, markers);
+	}
 
-    public List<T> getElements() {
-        return CobolRightPadded.getElements(elements);
-    }
+	public List<T> getElements() {
+		return CobolRightPadded.getElements(elements);
+	}
 
-    public CobolContainer<T> map(UnaryOperator<T> map) {
-        return getPadding().withElements(ListUtils.map(elements, t -> t.map(map)));
-    }
+	public CobolContainer<T> map(UnaryOperator<T> map) {
+		return getPadding().withElements(ListUtils.map(elements, t -> t.map(map)));
+	}
 
-    public Space getLastSpace() {
-        return elements.isEmpty() ? Space.EMPTY : elements.get(elements.size() - 1).getAfter();
-    }
+	public Space getLastSpace() {
+		return elements.isEmpty() ? Space.EMPTY : elements.get(elements.size() - 1).getAfter();
+	}
 
-    public CobolContainer<T> withLastSpace(Space after) {
-        return withElements(ListUtils.mapLast(elements, elem -> elem.withAfter(after)));
-    }
+	public CobolContainer<T> withLastSpace(Space after) {
+		return withElements(ListUtils.mapLast(elements, elem -> elem.withAfter(after)));
+	}
 
-    public Padding<T> getPadding() {
-        if (padding == null) {
-            this.padding = new Padding<>(this);
-        }
-        return padding;
-    }
+	public Padding<T> getPadding() {
+		if (padding == null) {
+			this.padding = new Padding<>(this);
+		}
+		return padding;
+	}
 
-    @RequiredArgsConstructor
-    public static class Padding<T> {
-        private final CobolContainer<T> c;
+	@RequiredArgsConstructor
+	public static class Padding<T> {
+		private final CobolContainer<T> c;
 
-        public List<CobolRightPadded<T>> getElements() {
-            return c.elements;
-        }
+		public List<CobolRightPadded<T>> getElements() {
+			return c.elements;
+		}
 
-        public CobolContainer<T> withElements(List<CobolRightPadded<T>> elements) {
-            return c.elements == elements ? c : build(c.before, c.preposition, elements, c.markers);
-        }
-    }
+		public CobolContainer<T> withElements(List<CobolRightPadded<T>> elements) {
+			return c.elements == elements ? c : build(c.before, c.preposition, elements, c.markers);
+		}
+	}
 
 	public static <P extends Cobol> @Nullable CobolContainer<P> withElementsNullable(@Nullable CobolContainer<P> before, @Nullable List<P> elements) {
-        if (before == null) {
-            if (elements == null || elements.isEmpty()) {
-                return null;
-            }
-            return CobolContainer.build(Space.EMPTY, null, CobolRightPadded.withElements(emptyList(), elements), Markers.EMPTY);
-        }
-        if (elements == null || elements.isEmpty()) {
-            return null;
-        }
-        return before.getPadding().withElements(CobolRightPadded.withElements(before.elements, elements));
-    }
+		if (before == null) {
+			if (elements == null || elements.isEmpty()) {
+				return null;
+			}
+			return CobolContainer.build(Space.EMPTY, null, CobolRightPadded.withElements(emptyList(), elements), Markers.EMPTY);
+		}
+		if (elements == null || elements.isEmpty()) {
+			return null;
+		}
+		return before.getPadding().withElements(CobolRightPadded.withElements(before.elements, elements));
+	}
 
-    public static <P extends Cobol> CobolContainer<P> withElements(CobolContainer<P> before, @Nullable List<P> elements) {
-        if (elements == null) {
-            return before.getPadding().withElements(emptyList());
-        }
-        return before.getPadding().withElements(CobolRightPadded.withElements(before.elements, elements));
-    }
+	public static <P extends Cobol> CobolContainer<P> withElements(CobolContainer<P> before, @Nullable List<P> elements) {
+		if (elements == null) {
+			return before.getPadding().withElements(emptyList());
+		}
+		return before.getPadding().withElements(CobolRightPadded.withElements(before.elements, elements));
+	}
 
-    @Override
-    public String toString() {
-        return "CobolContainer(before=" + before + ", elementCount=" + elements.size() + ')';
-    }
+	@Override
+	public String toString() {
+		return "CobolContainer(before=" + before + ", elementCount=" + elements.size() + ')';
+	}
 }

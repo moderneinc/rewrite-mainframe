@@ -45,2303 +45,2304 @@ import java.util.UUID;
  */
 public interface Db2 extends Tree {
 
-    @SuppressWarnings("unchecked")
-    @Override
-    default <R extends Tree, P> R accept(TreeVisitor<R, P> v, P p) {
-        return (R) acceptDb2(v.adapt(Db2Visitor.class), p);
-    }
-
-    default <P> @Nullable Db2 acceptDb2(Db2Visitor<P> v, P p) {
-        return v.defaultValue(this, p);
-    }
-
-    @Override
-    default <P> boolean isAcceptable(TreeVisitor<?, P> v, P p) {
-        return v.isAdaptableTo(Db2Visitor.class);
-    }
-
-    Space getPrefix();
-
-    <P extends Db2> P withPrefix(Space prefix);
-
-    /**
-     * A file of DDL, or the DDL of one {@code SYSIN} stream. Not a compilation unit: nothing here is
-     * compiled, and DDL is what the domain calls it.
-     */
-    @FieldDefaults(makeFinal = true, level = AccessLevel.PRIVATE)
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @AllArgsConstructor(access = AccessLevel.PRIVATE)
-    @RequiredArgsConstructor
-    class Ddl implements Db2, SourceFile {
-
-        @Nullable
-        @NonFinal
-        transient WeakReference<Padding> padding;
-
-        @With
-        @EqualsAndHashCode.Include
-        @Getter
-        UUID id;
-
-        @With
-        @Getter
-        Path sourcePath;
-
-        @With
-        @Nullable
-        @Getter
-        FileAttributes fileAttributes;
-
-        @With
-        @Getter
-        Space prefix;
-
-        @With
-        @Getter
-        Markers markers;
-
-        @Nullable // for backwards compatibility
-        @With(AccessLevel.PRIVATE)
-        @Getter
-        String charsetName;
-
-        @With
-        @Getter
-        boolean charsetBomMarked;
-
-        @With
-        @Nullable
-        @Getter
-        Checksum checksum;
-
-        @Override
-        public Charset getCharset() {
-            return charsetName == null ? StandardCharsets.UTF_8 : Charset.forName(charsetName);
-        }
-
-        @SuppressWarnings("unchecked")
-        @Override
-        public SourceFile withCharset(Charset charset) {
-            return withCharsetName(charset.name());
-        }
-
-        /**
-         * Each statement with the space before its terminator. Whether it has one at all is the
-         * {@code Semicolon} or {@code AtSign} marker on the padding, the way Groovy records an optional
-         * semicolon.
-         */
-        List<Db2RightPadded<Statement>> statements;
-
-        public List<Statement> getStatements() {
-            return Db2RightPadded.getElements(statements);
-        }
-
-        public Ddl withStatements(List<Statement> statements) {
-            return getPadding().withStatements(Db2RightPadded.withElements(this.statements, statements));
-        }
-
-        @With
-        @Getter
-        Space eof;
-
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitDdl(this, p);
-        }
-
-        @Override
-        public <P> TreeVisitor<?, PrintOutputCapture<P>> printer(Cursor cursor) {
-            return new Db2Printer<>();
-        }
-
-        public Padding getPadding() {
-            Padding p;
-            if (this.padding == null) {
-                p = new Padding(this);
-                this.padding = new WeakReference<>(p);
-            } else {
-                p = this.padding.get();
-                if (p == null || p.t != this) {
-                    p = new Padding(this);
-                    this.padding = new WeakReference<>(p);
-                }
-            }
-            return p;
-        }
-
-        @RequiredArgsConstructor
-        public static class Padding {
-            private final Ddl t;
-
-            public List<Db2RightPadded<Statement>> getStatements() {
-                return t.statements;
-            }
-
-            public Ddl withStatements(List<Db2RightPadded<Statement>> statements) {
-                return t.statements == statements ? t : new Ddl(t.padding, t.id, t.sourcePath,
-                        t.fileAttributes, t.prefix, t.markers, t.charsetName, t.charsetBomMarked,
-                        t.checksum, statements, t.eof);
-            }
-        }
-    }
-
-    /**
-     * A table and the columns a program's EXEC SQL names.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CreateTable implements Db2, Statement {
-
-        @EqualsAndHashCode.Include
-        UUID id;
-
-        Space prefix;
-        Markers markers;
+	@SuppressWarnings("unchecked")
+	@Override
+	default <R extends Tree, P> R accept(TreeVisitor<R, P> v, P p) {
+		return (R) acceptDb2(v.adapt(Db2Visitor.class), p);
+	}
+
+	default <P> @Nullable Db2 acceptDb2(Db2Visitor<P> v, P p) {
+		return v.defaultValue(this, p);
+	}
+
+	@Override
+	default <P> boolean isAcceptable(TreeVisitor<?, P> v, P p) {
+		return v.isAdaptableTo(Db2Visitor.class);
+	}
+
+	Space getPrefix();
+
+	<P extends Db2> P withPrefix(Space prefix);
+
+	/**
+	 * A file of DDL, or the DDL of one {@code SYSIN} stream. Not a compilation unit: nothing here is
+	 * compiled, and DDL is what the domain calls it.
+	 */
+	@FieldDefaults(makeFinal = true, level = AccessLevel.PRIVATE)
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@AllArgsConstructor(access = AccessLevel.PRIVATE)
+	@RequiredArgsConstructor
+	class Ddl implements Db2, SourceFile {
+
+		@Nullable
+		@NonFinal
+		transient WeakReference<Padding> padding;
+
+		@With
+		@EqualsAndHashCode.Include
+		@Getter
+		UUID id;
+
+		@With
+		@Getter
+		Path sourcePath;
+
+		@With
+		@Nullable
+		@Getter
+		FileAttributes fileAttributes;
+
+		@With
+		@Getter
+		Space prefix;
+
+		@With
+		@Getter
+		Markers markers;
+
+		@Nullable // for backwards compatibility
+		@With(AccessLevel.PRIVATE)
+		@Getter
+		String charsetName;
+
+		@With
+		@Getter
+		boolean charsetBomMarked;
+
+		@With
+		@Nullable
+		@Getter
+		Checksum checksum;
+
+		@Override
+		public Charset getCharset() {
+			return charsetName == null ? StandardCharsets.UTF_8 : Charset.forName(charsetName);
+		}
+
+		@SuppressWarnings("unchecked")
+		@Override
+		public SourceFile withCharset(Charset charset) {
+			return withCharsetName(charset.name());
+		}
+
+		/**
+		 * Each statement with the space before its terminator. Whether it has one at all is the
+		 * {@code Semicolon} or {@code AtSign} marker on the padding, the way Groovy records an optional
+		 * semicolon.
+		 */
+		List<Db2RightPadded<Statement>> statements;
+
+		public List<Statement> getStatements() {
+			return Db2RightPadded.getElements(statements);
+		}
+
+		public Ddl withStatements(List<Statement> statements) {
+			return getPadding().withStatements(Db2RightPadded.withElements(this.statements, statements));
+		}
+
+		@With
+		@Getter
+		Space eof;
+
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitDdl(this, p);
+		}
+
+		@Override
+		public <P> TreeVisitor<?, PrintOutputCapture<P>> printer(Cursor cursor) {
+			return new Db2Printer<>();
+		}
+
+		public Padding getPadding() {
+			Padding p;
+			if (this.padding == null) {
+				p = new Padding(this);
+				this.padding = new WeakReference<>(p);
+			}
+			else {
+				p = this.padding.get();
+				if (p == null || p.t != this) {
+					p = new Padding(this);
+					this.padding = new WeakReference<>(p);
+				}
+			}
+			return p;
+		}
+
+		@RequiredArgsConstructor
+		public static class Padding {
+			private final Ddl t;
+
+			public List<Db2RightPadded<Statement>> getStatements() {
+				return t.statements;
+			}
+
+			public Ddl withStatements(List<Db2RightPadded<Statement>> statements) {
+				return t.statements == statements ? t : new Ddl(t.padding, t.id, t.sourcePath,
+					t.fileAttributes, t.prefix, t.markers, t.charsetName, t.charsetBomMarked,
+					t.checksum, statements, t.eof);
+			}
+		}
+	}
+
+	/**
+	 * A table and the columns a program's EXEC SQL names.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CreateTable implements Db2, Statement {
+
+		@EqualsAndHashCode.Include
+		UUID id;
+
+		Space prefix;
+		Markers markers;
 
-        List<Keyword> keywords;
+		List<Keyword> keywords;
 
-        Name name;
-
-        TableContents contents;
+		Name name;
+
+		TableContents contents;
 
-        List<Db2> options;
-
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCreateTable(this, p);
-        }
-    }
-
-    /**
-     * An index, which is how a batch job reaches a table cheaply.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CreateIndex implements Db2, Statement {
+		List<Db2> options;
+
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCreateTable(this, p);
+		}
+	}
+
+	/**
+	 * An index, which is how a batch job reaches a table cheaply.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CreateIndex implements Db2, Statement {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<Keyword> keywords;
+		List<Keyword> keywords;
 
-        Name name;
+		Name name;
 
-        Keyword on;
+		Keyword on;
 
-        Name table;
-
-        /**
-         * Null for an index on an auxiliary table, which DB2 keys on the row its LOB belongs to.
-         */
-        @Nullable
-        Db2Container<IndexKey> keys;
-
-        List<Db2> options;
-
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCreateIndex(this, p);
-        }
-    }
+		Name table;
+
+		/**
+		 * Null for an index on an auxiliary table, which DB2 keys on the row its LOB belongs to.
+		 */
+		@Nullable
+		Db2Container<IndexKey> keys;
+
+		List<Db2> options;
+
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCreateIndex(this, p);
+		}
+	}
 
-    /**
-     * The physical space a table lives in.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CreateTablespace implements Db2, Statement {
+	/**
+	 * The physical space a table lives in.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CreateTablespace implements Db2, Statement {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<Keyword> keywords;
+		List<Keyword> keywords;
 
-        Name name;
+		Name name;
 
-        @Nullable
-        Keyword in;
+		@Nullable
+		Keyword in;
+
+		@Nullable
+		Name database;
 
-        @Nullable
-        Name database;
+		List<Db2> options;
 
-        List<Db2> options;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCreateTablespace(this, p);
+		}
+	}
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCreateTablespace(this, p);
-        }
-    }
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CreateDatabase implements Db2, Statement {
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CreateDatabase implements Db2, Statement {
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		Space prefix;
+		Markers markers;
 
-        Space prefix;
-        Markers markers;
+		List<Keyword> keywords;
 
-        List<Keyword> keywords;
+		Name name;
 
-        Name name;
+		List<Db2> options;
+
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCreateDatabase(this, p);
+		}
+	}
 
-        List<Db2> options;
+	/**
+	 * The volumes and catalog a tablespace is allocated from.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CreateStogroup implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCreateDatabase(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    /**
-     * The volumes and catalog a tablespace is allocated from.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CreateStogroup implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		List<Db2> options;
 
-        Name name;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCreateStogroup(this, p);
+		}
+	}
 
-        List<Db2> options;
+	/**
+	 * A query given a name, so its query names the tables it reads.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CreateView implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCreateStogroup(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    /**
-     * A query given a name, so its query names the tables it reads.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CreateView implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		@Nullable
+		Db2Container<Name> columns;
 
-        Name name;
+		Db2LeftPadded<Query> query;
 
-        @Nullable
-        Db2Container<Name> columns;
+		List<Db2> options;
 
-        Db2LeftPadded<Query> query;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCreateView(this, p);
+		}
+	}
 
-        List<Db2> options;
+	/**
+	 * Another name for a table or sequence. The keywords run on past the name: the {@code FOR}, and
+	 * the {@code TABLE} or {@code SEQUENCE} that may follow it, are written between the alias and
+	 * its target.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CreateAlias implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCreateView(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    /**
-     * Another name for a table or sequence. The keywords run on past the name: the {@code FOR}, and
-     * the {@code TABLE} or {@code SEQUENCE} that may follow it, are written between the alias and
-     * its target.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CreateAlias implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		Db2LeftPadded<Name> target;
 
-        Name name;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCreateAlias(this, p);
+		}
+	}
 
-        Db2LeftPadded<Name> target;
+	/**
+	 * A synonym, whose {@code FOR} is the last of its keywords and is written between the synonym and
+	 * its target.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CreateSynonym implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCreateAlias(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    /**
-     * A synonym, whose {@code FOR} is the last of its keywords and is written between the synonym and
-     * its target.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CreateSynonym implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		Db2LeftPadded<Name> target;
 
-        Name name;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCreateSynonym(this, p);
+		}
+	}
 
-        Db2LeftPadded<Name> target;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CreateSequence implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCreateSynonym(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CreateSequence implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		@Nullable
+		Db2LeftPadded<DataType> type;
 
-        Name name;
+		List<Db2> options;
 
-        @Nullable
-        Db2LeftPadded<DataType> type;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCreateSequence(this, p);
+		}
+	}
 
-        List<Db2> options;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CreateRole implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCreateSequence(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CreateRole implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCreateRole(this, p);
+		}
+	}
 
-        Name name;
+	/**
+	 * The table a LOB column's data actually lives in.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CreateAuxiliaryTable implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCreateRole(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    /**
-     * The table a LOB column's data actually lives in.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CreateAuxiliaryTable implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		List<Db2> options;
 
-        Name name;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCreateAuxiliaryTable(this, p);
+		}
+	}
 
-        List<Db2> options;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CreateType implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCreateAuxiliaryTable(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CreateType implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		Db2LeftPadded<DataType> type;
 
-        Name name;
+		List<Db2> options;
 
-        Db2LeftPadded<DataType> type;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCreateType(this, p);
+		}
+	}
 
-        List<Db2> options;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CreateVariable implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCreateType(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CreateVariable implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		DataType type;
 
-        Name name;
+		List<Db2> options;
 
-        DataType type;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCreateVariable(this, p);
+		}
+	}
 
-        List<Db2> options;
+	/**
+	 * What a user without the privilege sees instead of the value.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CreateMask implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCreateVariable(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    /**
-     * What a user without the privilege sees instead of the value.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CreateMask implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		Name table;
 
-        Name name;
+		List<Db2> options;
 
-        Name table;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCreateMask(this, p);
+		}
+	}
 
-        List<Db2> options;
+	/**
+	 * Which rows a user is allowed to see at all.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CreatePermission implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCreateMask(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    /**
-     * Which rows a user is allowed to see at all.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CreatePermission implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		Name table;
 
-        Name name;
+		List<Db2> options;
 
-        Name table;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCreatePermission(this, p);
+		}
+	}
 
-        List<Db2> options;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CreateTrustedContext implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCreatePermission(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CreateTrustedContext implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		List<Db2> options;
 
-        Name name;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCreateTrustedContext(this, p);
+		}
+	}
 
-        List<Db2> options;
+	/**
+	 * Application logic living in the database.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CreateTrigger implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCreateTrustedContext(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    /**
-     * Application logic living in the database.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CreateTrigger implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		List<Db2> events;
 
-        Name name;
+		Name table;
 
-        List<Db2> events;
+		List<Db2> options;
 
-        Name table;
+		@Nullable
+		Block body;
 
-        List<Db2> options;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCreateTrigger(this, p);
+		}
+	}
 
-        @Nullable
-        Block body;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CreateProcedure implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCreateTrigger(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CreateProcedure implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		@Nullable
+		Db2Container<Parameter> parameters;
 
-        Name name;
+		List<Db2> clauses;
 
-        @Nullable
-        Db2Container<Parameter> parameters;
+		@Nullable
+		Block body;
 
-        List<Db2> clauses;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCreateProcedure(this, p);
+		}
+	}
 
-        @Nullable
-        Block body;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CreateFunction implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCreateProcedure(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CreateFunction implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		@Nullable
+		Db2Container<Parameter> parameters;
 
-        Name name;
+		List<Db2> clauses;
 
-        @Nullable
-        Db2Container<Parameter> parameters;
+		@Nullable
+		Block body;
 
-        List<Db2> clauses;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCreateFunction(this, p);
+		}
+	}
 
-        @Nullable
-        Block body;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class DeclareGlobalTemporaryTable implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCreateFunction(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class DeclareGlobalTemporaryTable implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		TableContents contents;
 
-        Name name;
+		List<Db2> options;
 
-        TableContents contents;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitDeclareGlobalTemporaryTable(this, p);
+		}
+	}
 
-        List<Db2> options;
+	/**
+	 * CardDemo declares its foreign key here rather than in the CREATE TABLE.
+	 * <p>
+	 * A constraint written straight after the table, as CardDemo writes its key, is an action of its
+	 * own. One written after {@code ADD}, and a column added with or without {@code COLUMN}, is an
+	 * {@link Option} whose keywords are those words and whose value is the {@link Constraint} or
+	 * {@link ColumnDefinition} the {@code CREATE TABLE} would have held.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class AlterTable implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitDeclareGlobalTemporaryTable(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    /**
-     * CardDemo declares its foreign key here rather than in the CREATE TABLE.
-     * <p>
-     * A constraint written straight after the table, as CardDemo writes its key, is an action of its
-     * own. One written after {@code ADD}, and a column added with or without {@code COLUMN}, is an
-     * {@link Option} whose keywords are those words and whose value is the {@link Constraint} or
-     * {@link ColumnDefinition} the {@code CREATE TABLE} would have held.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class AlterTable implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		List<Db2> actions;
 
-        Name name;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitAlterTable(this, p);
+		}
+	}
 
-        List<Db2> actions;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class AlterTablespace implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitAlterTable(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class AlterTablespace implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		@Nullable
+		Keyword in;
 
-        Name name;
+		@Nullable
+		Name database;
 
-        @Nullable
-        Keyword in;
+		List<Db2> options;
 
-        @Nullable
-        Name database;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitAlterTablespace(this, p);
+		}
+	}
 
-        List<Db2> options;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class AlterIndex implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitAlterTablespace(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class AlterIndex implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		List<Db2> options;
 
-        Name name;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitAlterIndex(this, p);
+		}
+	}
 
-        List<Db2> options;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class AlterDatabase implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitAlterIndex(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class AlterDatabase implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		List<Db2> options;
 
-        Name name;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitAlterDatabase(this, p);
+		}
+	}
 
-        List<Db2> options;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class AlterStogroup implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitAlterDatabase(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class AlterStogroup implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		List<Db2> options;
 
-        Name name;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitAlterStogroup(this, p);
+		}
+	}
 
-        List<Db2> options;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class AlterSequence implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitAlterStogroup(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class AlterSequence implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		List<Db2> options;
 
-        Name name;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitAlterSequence(this, p);
+		}
+	}
 
-        List<Db2> options;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class AlterView implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitAlterSequence(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class AlterView implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		List<Db2> options;
 
-        Name name;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitAlterView(this, p);
+		}
+	}
 
-        List<Db2> options;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class AlterProcedure implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitAlterView(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class AlterProcedure implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		@Nullable
+		Db2Container<Parameter> parameters;
 
-        Name name;
+		List<Db2> clauses;
 
-        @Nullable
-        Db2Container<Parameter> parameters;
+		@Nullable
+		Block body;
 
-        List<Db2> clauses;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitAlterProcedure(this, p);
+		}
+	}
 
-        @Nullable
-        Block body;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class AlterFunction implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitAlterProcedure(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class AlterFunction implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		@Nullable
+		Db2Container<Parameter> parameters;
 
-        Name name;
+		List<Db2> clauses;
 
-        @Nullable
-        Db2Container<Parameter> parameters;
+		@Nullable
+		Block body;
 
-        List<Db2> clauses;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitAlterFunction(this, p);
+		}
+	}
 
-        @Nullable
-        Block body;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class AlterTrigger implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitAlterFunction(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class AlterTrigger implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		List<Db2> options;
 
-        Name name;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitAlterTrigger(this, p);
+		}
+	}
 
-        List<Db2> options;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class AlterMask implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitAlterTrigger(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class AlterMask implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		List<Db2> options;
 
-        Name name;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitAlterMask(this, p);
+		}
+	}
 
-        List<Db2> options;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class AlterPermission implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitAlterMask(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class AlterPermission implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		List<Db2> options;
 
-        Name name;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitAlterPermission(this, p);
+		}
+	}
 
-        List<Db2> options;
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class AlterTrustedContext implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitAlterPermission(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class AlterTrustedContext implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		List<Db2> options;
 
-        Name name;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitAlterTrustedContext(this, p);
+		}
+	}
 
-        List<Db2> options;
+	/**
+	 * DB2 documents one DROP over many object types, and the kind says which.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Drop implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitAlterTrustedContext(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    /**
-     * DB2 documents one DROP over many object types, and the kind says which.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Drop implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		List<Db2> options;
 
-        Name name;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitDrop(this, p);
+		}
+	}
 
-        List<Db2> options;
+	/**
+	 * A table or index given a new name, whose {@code TO} is the last of its keywords and is written
+	 * between the two names.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Rename implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitDrop(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    /**
-     * A table or index given a new name, whose {@code TO} is the last of its keywords and is written
-     * between the two names.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Rename implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name name;
 
-        List<Keyword> keywords;
+		Db2LeftPadded<Name> newName;
 
-        Name name;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitRename(this, p);
+		}
+	}
 
-        Db2LeftPadded<Name> newName;
+	/**
+	 * A description of an object, which the {@code IS} that ends the keywords sets apart from the
+	 * object's name. The target of {@code COMMENT ON COLUMN} is the column qualified by its table,
+	 * {@code CLM.POLICY.POLICY_NO}, so its simple name is the column's.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Comment implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitRename(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    /**
-     * A description of an object, which the {@code IS} that ends the keywords sets apart from the
-     * object's name. The target of {@code COMMENT ON COLUMN} is the column qualified by its table,
-     * {@code CLM.POLICY.POLICY_NO}, so its simple name is the column's.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Comment implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name target;
 
-        List<Keyword> keywords;
+		Db2LeftPadded<Word> text;
 
-        Name target;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitComment(this, p);
+		}
+	}
 
-        Db2LeftPadded<Word> text;
+	/**
+	 * A label, read the way a {@link Comment} is: the {@code IS} ends the keywords, and the target of
+	 * {@code LABEL ON COLUMN} is the column qualified by its table.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Label implements Db2, Statement {
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitComment(this, p);
-        }
-    }
+		@EqualsAndHashCode.Include
+		UUID id;
 
-    /**
-     * A label, read the way a {@link Comment} is: the {@code IS} ends the keywords, and the target of
-     * {@code LABEL ON COLUMN} is the column qualified by its table.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Label implements Db2, Statement {
+		Space prefix;
+		Markers markers;
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		List<Keyword> keywords;
 
-        Space prefix;
-        Markers markers;
+		Name target;
 
-        List<Keyword> keywords;
+		Db2LeftPadded<Word> text;
 
-        Name target;
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitLabel(this, p);
+		}
+	}
 
-        Db2LeftPadded<Word> text;
-
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitLabel(this, p);
-        }
-    }
-
-    /**
-     * Who may do what to which object. The keywords run on past the grantees: a {@code WITH GRANT
+	/**
+	 * Who may do what to which object. The keywords run on past the grantees: a {@code WITH GRANT
      * OPTION} or {@code WITH ADMIN OPTION} is written after them.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Grant implements Db2, Statement {
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Grant implements Db2, Statement {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<Keyword> keywords;
+		List<Keyword> keywords;
 
-        Db2Container<Db2> privileges;
+		Db2Container<Db2> privileges;
 
-        List<Keyword> on;
+		List<Keyword> on;
 
-        Db2Container<Name> objects;
+		Db2Container<Name> objects;
 
-        @Nullable
-        Keyword to;
+		@Nullable
+		Keyword to;
 
-        Db2Container<Db2> grantees;
+		Db2Container<Db2> grantees;
 
-        List<Db2> options;
+		List<Db2> options;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitGrant(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitGrant(this, p);
+		}
+	}
 
-    /**
-     * A grant taken back, read the way a {@link Grant} is. A {@code BY ALL}, and the {@code RESTRICT}
-     * or {@code CASCADE} after it, is written after the grantees.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Revoke implements Db2, Statement {
+	/**
+	 * A grant taken back, read the way a {@link Grant} is. A {@code BY ALL}, and the {@code RESTRICT}
+	 * or {@code CASCADE} after it, is written after the grantees.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Revoke implements Db2, Statement {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<Keyword> keywords;
+		List<Keyword> keywords;
 
-        Db2Container<Db2> privileges;
+		Db2Container<Db2> privileges;
 
-        List<Keyword> on;
+		List<Keyword> on;
 
-        Db2Container<Name> objects;
+		Db2Container<Name> objects;
 
-        @Nullable
-        Keyword to;
+		@Nullable
+		Keyword to;
 
-        Db2Container<Db2> grantees;
+		Db2Container<Db2> grantees;
 
-        List<Db2> options;
+		List<Db2> options;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitRevoke(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitRevoke(this, p);
+		}
+	}
 
-    /**
-     * A special register, of which CURRENT SQLID is the one a DDL script always sets.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Set implements Db2, Statement {
+	/**
+	 * A special register, of which CURRENT SQLID is the one a DDL script always sets.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Set implements Db2, Statement {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<Keyword> keywords;
+		List<Keyword> keywords;
 
-        Db2LeftPadded<Db2> value;
+		Db2LeftPadded<Db2> value;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitSet(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitSet(this, p);
+		}
+	}
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Commit implements Db2, Statement {
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Commit implements Db2, Statement {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<Keyword> keywords;
+		List<Keyword> keywords;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitCommit(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitCommit(this, p);
+		}
+	}
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Rollback implements Db2, Statement {
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Rollback implements Db2, Statement {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<Keyword> keywords;
+		List<Keyword> keywords;
 
-        @Nullable
-        Db2LeftPadded<Name> savepoint;
+		@Nullable
+		Db2LeftPadded<Name> savepoint;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitRollback(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitRollback(this, p);
+		}
+	}
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Savepoint implements Db2, Statement {
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Savepoint implements Db2, Statement {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<Keyword> keywords;
+		List<Keyword> keywords;
 
-        Name name;
+		Name name;
 
-        List<Db2> options;
+		List<Db2> options;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitSavepoint(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitSavepoint(this, p);
+		}
+	}
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class ReleaseSavepoint implements Db2, Statement {
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class ReleaseSavepoint implements Db2, Statement {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<Keyword> keywords;
+		List<Keyword> keywords;
 
-        Name name;
+		Name name;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitReleaseSavepoint(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitReleaseSavepoint(this, p);
+		}
+	}
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class LockTable implements Db2, Statement {
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class LockTable implements Db2, Statement {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<Keyword> keywords;
+		List<Keyword> keywords;
 
-        Name name;
+		Name name;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitLockTable(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitLockTable(this, p);
+		}
+	}
 
-    /**
-     * Seed data, which a DDL script carries as often as not. The {@code VALUES} written between the
-     * columns and the rows is the last of the keywords.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Insert implements Db2, Statement {
+	/**
+	 * Seed data, which a DDL script carries as often as not. The {@code VALUES} written between the
+	 * columns and the rows is the last of the keywords.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Insert implements Db2, Statement {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<Keyword> keywords;
+		List<Keyword> keywords;
 
-        Name table;
+		Name table;
 
-        @Nullable
-        Db2Container<Name> columns;
+		@Nullable
+		Db2Container<Name> columns;
 
-        Db2Container<Db2> values;
+		Db2Container<Db2> values;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitInsert(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitInsert(this, p);
+		}
+	}
 
-    /**
-     * A searched {@code UPDATE}. What follows the table, its correlation name, {@code SET} and
-     * {@code WHERE}, is kept as a query's words, so the tables its subqueries read are found as a
-     * query's are.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Update implements Db2, Statement {
+	/**
+	 * A searched {@code UPDATE}. What follows the table, its correlation name, {@code SET} and
+	 * {@code WHERE}, is kept as a query's words, so the tables its subqueries read are found as a
+	 * query's are.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Update implements Db2, Statement {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<Keyword> keywords;
+		List<Keyword> keywords;
 
-        Name table;
+		Name table;
 
-        Query clauses;
+		Query clauses;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitUpdate(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitUpdate(this, p);
+		}
+	}
 
-    /**
-     * A searched {@code DELETE}, whose correlation name and {@code WHERE} are kept as an
-     * {@code UPDATE}'s clauses are.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Delete implements Db2, Statement {
+	/**
+	 * A searched {@code DELETE}, whose correlation name and {@code WHERE} are kept as an
+	 * {@code UPDATE}'s clauses are.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Delete implements Db2, Statement {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<Keyword> keywords;
+		List<Keyword> keywords;
 
-        Name table;
+		Name table;
 
-        @Nullable
-        Query clauses;
+		@Nullable
+		Query clauses;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitDelete(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitDelete(this, p);
+		}
+	}
 
-    /**
-     * A statement with nothing in it. The terminator is the marker on its padding, so a bare terminator has no field at all.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Empty implements Db2, Statement {
+	/**
+	 * A statement with nothing in it. The terminator is the marker on its padding, so a bare terminator has no field at all.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Empty implements Db2, Statement {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitEmpty(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitEmpty(this, p);
+		}
+	}
 
-    /**
-     * A table defined by its columns.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class TableElements implements Db2, TableContents {
+	/**
+	 * A table defined by its columns.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class TableElements implements Db2, TableContents {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        Db2Container<Db2> elements;
+		Db2Container<Db2> elements;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitTableElements(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitTableElements(this, p);
+		}
+	}
 
-    /**
-     * A table defined by another table.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class TableLike implements Db2, TableContents {
+	/**
+	 * A table defined by another table.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class TableLike implements Db2, TableContents {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<Keyword> keywords;
+		List<Keyword> keywords;
 
-        Name table;
+		Name table;
 
-        List<Db2> options;
+		List<Db2> options;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitTableLike(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitTableLike(this, p);
+		}
+	}
 
-    /**
-     * A table defined by a query. The query is in a container because DB2 brackets it, and brackets belong to the container rather than to a node.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class TableAsQuery implements Db2, TableContents {
+	/**
+	 * A table defined by a query. The query is in a container because DB2 brackets it, and brackets belong to the container rather than to a node.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class TableAsQuery implements Db2, TableContents {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<Keyword> keywords;
+		List<Keyword> keywords;
 
-        Db2Container<Query> query;
+		Db2Container<Query> query;
 
-        List<Db2> options;
+		List<Db2> options;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitTableAsQuery(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitTableAsQuery(this, p);
+		}
+	}
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class ColumnDefinition implements Db2 {
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class ColumnDefinition implements Db2 {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        Name name;
+		Name name;
 
-        DataType type;
+		DataType type;
 
-        List<Db2> attributes;
+		List<Db2> attributes;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitColumnDefinition(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitColumnDefinition(this, p);
+		}
+	}
 
-    /**
-     * A table level key or check. The kind is a field, not words to match text against.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Constraint implements Db2 {
+	/**
+	 * A table level key or check. The kind is a field, not words to match text against.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Constraint implements Db2 {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        @Nullable
-        Keyword constraintKeyword;
+		@Nullable
+		Keyword constraintKeyword;
 
-        @Nullable
-        Name constraintName;
+		@Nullable
+		Name constraintName;
 
-        List<Keyword> keywords;
+		List<Keyword> keywords;
 
-        @Nullable
-        Name keyName;
+		@Nullable
+		Name keyName;
 
-        @Nullable
-        Db2Container<Name> columns;
+		@Nullable
+		Db2Container<Name> columns;
 
-        @Nullable
-        Keyword references;
+		@Nullable
+		Keyword references;
 
-        @Nullable
-        Name referencedTable;
+		@Nullable
+		Name referencedTable;
 
-        @Nullable
-        Db2Container<Name> referencedColumns;
+		@Nullable
+		Db2Container<Name> referencedColumns;
 
-        List<Db2> options;
+		List<Db2> options;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitConstraint(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitConstraint(this, p);
+		}
+	}
 
-    /**
-     * A column's type, and the length and scale it takes.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class DataType implements Db2 {
+	/**
+	 * A column's type, and the length and scale it takes.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class DataType implements Db2 {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        Name name;
+		Name name;
 
-        @Nullable
-        Db2Container<Word> arguments;
+		@Nullable
+		Db2Container<Word> arguments;
 
-        List<Db2> attributes;
+		List<Db2> attributes;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitDataType(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitDataType(this, p);
+		}
+	}
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class IndexKey implements Db2 {
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class IndexKey implements Db2 {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        Name name;
+		Name name;
 
-        @Nullable
-        Keyword direction;
+		@Nullable
+		Keyword direction;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitIndexKey(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitIndexKey(this, p);
+		}
+	}
 
-    /**
-     * DB2's option syntax is a keyword and what follows it. This is the one place a keyword is data, because which keyword it is varies.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Option implements Db2 {
+	/**
+	 * DB2's option syntax is a keyword and what follows it. This is the one place a keyword is data, because which keyword it is varies.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Option implements Db2 {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<Keyword> keywords;
+		List<Keyword> keywords;
 
-        List<Db2> values;
+		List<Db2> values;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitOption(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitOption(this, p);
+		}
+	}
 
-    /**
-     * A routine's parameter.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Parameter implements Db2 {
+	/**
+	 * A routine's parameter.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Parameter implements Db2 {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        @Nullable
-        Keyword mode;
+		@Nullable
+		Keyword mode;
 
-        @Nullable
-        Name name;
+		@Nullable
+		Name name;
 
-        DataType type;
+		DataType type;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitParameter(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitParameter(this, p);
+		}
+	}
 
-    /**
-     * A SELECT, kept as its words plus the names it reads, so a view says which tables feed it. A statement in its own right too: a catalog query is what a .sql file next to the DDL usually holds.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Query implements Db2, Statement {
+	/**
+	 * A SELECT, kept as its words plus the names it reads, so a view says which tables feed it. A statement in its own right too: a catalog query is what a .sql file next to the DDL usually holds.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Query implements Db2, Statement {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<Db2> parts;
+		List<Db2> parts;
 
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitQuery(this, p);
-        }
-    }
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitQuery(this, p);
+		}
+	}
 
-    /**
-     * A SQL PL body. Its nesting is modelled, so that an inner END cannot close the routine early. Each query in it is a {@link Query}, and the rest of its statements are words.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Block implements Db2 {
+	/**
+	 * A SQL PL body. Its nesting is modelled, so that an inner END cannot close the routine early. Each query in it is a {@link Query}, and the rest of its statements are words.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Block implements Db2 {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<Keyword> keywords;
+		List<Keyword> keywords;
 
-        List<Db2> body;
+		List<Db2> body;
 
-        @Nullable
-        Keyword end;
-
-        @Nullable
-        Name label;
-
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitBlock(this, p);
-        }
-    }
-
-    /**
-     * An identifier, qualified or not, or the placeholder a templated file writes.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Name implements Db2 {
-
-        @EqualsAndHashCode.Include
-        UUID id;
-
-        Space prefix;
-        Markers markers;
-
-        List<Word> parts;
-
-        public String getSimpleName() {
-            return undelimit(parts.get(parts.size() - 1).getText());
-        }
-
-        /**
-         * The schema, or null for an unqualified name. For a three part name this is still the part
-         * in front of the last, DB2's first part being a location rather than a schema.
-         */
-        public @Nullable String getQualifier() {
-            return parts.size() < 3 ? null : undelimit(parts.get(parts.size() - 3).getText());
-        }
-
-        /**
-         * The name as DB2 catalogues it, upper cased. Case matters because genapp writes
-         * {@code <DB2DBID>.customer} in the DDL and {@code CUSTOMER} in the COBOL that reads it.
-         */
-        public String getFullName() {
-            String qualifier = getQualifier();
-            return ((qualifier == null ? "" : qualifier + ".") + getSimpleName())
-                    .toUpperCase(Locale.ROOT);
-        }
-
-        private static String undelimit(String text) {
-            return text.length() > 1 && text.charAt(0) == '"' && text.endsWith("\"") ?
-                    text.substring(1, text.length() - 1).replace("\"\"", "\"") : text;
-        }
-
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitName(this, p);
-        }
-    }
-
-    /**
-     * One of DB2's own words. A node rather than a bare enum because the space in front of it is real - genapp writes CREATE   TABLESPACE - and typed rather than free text so that matching is on the enum. The text is kept alongside because DB2 is case insensitive: genapp writes `commit` where CardDemo writes `COMMIT`, and only the source says which.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Keyword implements Db2 {
-
-        @EqualsAndHashCode.Include
-        UUID id;
-
-        Space prefix;
-        Markers markers;
-
-        Type type;
-
-        String text;
-
-        /**
-         * Every word DB2 reserves or gives meaning to, taken from the lexer so the two cannot
-         * drift apart. The printer writes {@link #getKeyword()}, so no node carries the spelling.
-         */
-        public enum Type {
-            Absolute,
-            Access,
-            Action,
-            Add,
-            Admin,
-            After,
-            Alias,
-            All,
-            Allocate,
-            Allow,
-            Alter,
-            Always,
-            And,
-            Any,
-            Append,
-            Application,
-            As,
-            Asc,
-            Asensitive,
-            Associate,
-            Asutime,
-            At,
-            Atomic,
-            Attributes,
-            Audit,
-            Authentication,
-            Authid,
-            Aux,
-            Auxiliary,
-            Based,
-            Before,
-            Begin,
-            Between,
-            Bit,
-            Bufferpool,
-            By,
-            Cache,
-            Call,
-            Called,
-            Capture,
-            Cardinality,
-            Cascade,
-            Cascaded,
-            Case,
-            Cast,
-            Ccsid,
-            Change,
-            Changed,
-            Changes,
-            Char,
-            Character,
-            Check,
-            Clone,
-            Close,
-            Cluster,
-            Collection,
-            Collid,
-            Column,
-            Comment,
-            Commit,
-            Comparisons,
-            Compatibility,
-            Compress,
-            Concat,
-            Condition,
-            Connect,
-            Connection,
-            Constraint,
-            Contains,
-            Context,
-            Continue,
-            Control,
-            Copy,
-            Create,
-            Cube,
-            Current,
-            Cursor,
-            Cursors,
-            Cycle,
-            Data,
-            Database,
-            Dataclas,
-            Day,
-            Days,
-            Db2,
-            Db2sql,
-            Dbinfo,
-            Debug,
-            Declare,
-            Default,
-            Defer,
-            Define,
-            Definer,
-            Delete,
-            Desc,
-            Descriptor,
-            Deterministic,
-            Disable,
-            Disallow,
-            Distinct,
-            Do,
-            Double,
-            Drop,
-            Dssize,
-            Dynamic,
-            Each,
-            Editproc,
-            Else,
-            Elseif,
-            Enable,
-            Encoding,
-            End,
-            Ending,
-            Enforced,
-            Environment,
-            Erase,
-            Escape,
-            Every,
-            Except,
-            Exception,
-            Exclude,
-            Excluding,
-            Exclusive,
-            Exec,
-            Execute,
-            Exists,
-            Exit,
-            Explain,
-            External,
-            Fenced,
-            Fetch,
-            Fieldproc,
-            Final,
-            First,
-            For,
-            Foreign,
-            Free,
-            Freepage,
-            From,
-            Full,
-            Function,
-            Gbpcache,
-            Generate,
-            Generated,
-            Get,
-            Global,
-            Go,
-            Goto,
-            Grant,
-            Group,
-            Handler,
-            Hash,
-            Having,
-            HexString,
-            HiddenKw,
-            History,
-            Hold,
-            Hour,
-            Hours,
-            Id,
-            Identity,
-            If,
-            Immediate,
-            Implicitly,
-            In,
-            Include,
-            Including,
-            Inclusive,
-            Increment,
-            Index,
-            Indexbp,
-            Inherit,
-            Inline,
-            Inner,
-            Inout,
-            Input,
-            Insensitive,
-            Insert,
-            Instead,
-            Intersect,
-            Into,
-            Is,
-            Isobid,
-            Iterate,
-            Jar,
-            Join,
-            Key,
-            Keys,
-            Label,
-            Language,
-            Large,
-            Last,
-            LcCtype,
-            Leave,
-            Left,
-            Length,
-            Like,
-            Limit,
-            Load,
-            Lob,
-            Local,
-            Locale,
-            Locator,
-            Locators,
-            Lock,
-            Lockmax,
-            Locksize,
-            Log,
-            Logged,
-            Long,
-            Loop,
-            Main,
-            Maintained,
-            Mask,
-            Materialized,
-            Maxpartitions,
-            Maxrows,
-            Maxvalue,
-            Member,
-            Mgmtclas,
-            Microsecond,
-            Microseconds,
-            Minute,
-            Minutes,
-            Minvalue,
-            Mixed,
-            Mode,
-            Modifies,
-            Month,
-            Months,
-            Name,
-            New,
-            NewTable,
-            Next,
-            No,
-            None,
-            Not,
-            Null,
-            Nulls,
-            Numparts,
-            Obid,
-            Of,
-            Old,
-            OldTable,
-            On,
-            Only,
-            Open,
-            Optimization,
-            Optimize,
-            Option,
-            Options,
-            Or,
-            Order,
-            Organization,
-            Organize,
-            Out,
-            Outer,
-            Package,
-            Padded,
-            Page,
-            Pagenum,
-            Parameter,
-            Part,
-            Partition,
-            Partitioned,
-            Partitioning,
-            Path,
-            Pctfree,
-            Period,
-            Permission,
-            Piecesize,
-            Plan,
-            Precision,
-            Prepare,
-            Prevval,
-            Primary,
-            Priqty,
-            Privileges,
-            Procedure,
-            Program,
-            Psid,
-            Public,
-            Qualifier,
-            Query,
-            Queryno,
-            Random,
-            Range,
-            Reads,
-            References,
-            Referencing,
-            Refresh,
-            Regenerate,
-            Registers,
-            Relative,
-            Release,
-            Remove,
-            Rename,
-            Repeat,
-            Replace,
-            Reset,
-            Resident,
-            Resignal,
-            Restart,
-            Restrict,
-            Result,
-            Retain,
-            Return,
-            Returns,
-            Revoke,
-            Right,
-            Role,
-            Rollback,
-            Rollup,
-            Rotate,
-            RoundCeiling,
-            RoundDown,
-            RoundFloor,
-            RoundHalfDown,
-            RoundHalfEven,
-            RoundHalfUp,
-            RoundUp,
-            Row,
-            Rows,
-            Rowset,
-            Run,
-            Savepoint,
-            Sbcs,
-            Schema,
-            Scratchpad,
-            Second,
-            Seconds,
-            Secqty,
-            Secured,
-            Security,
-            Segsize,
-            Select,
-            Sensitive,
-            Sequence,
-            Set,
-            Sets,
-            Share,
-            Signal,
-            Simple,
-            Size,
-            Some,
-            Source,
-            Space,
-            Special,
-            Specific,
-            Sql,
-            Sqlid,
-            Standard,
-            Start,
-            Starting,
-            Statement,
-            Static,
-            Stay,
-            Stogroup,
-            Storclas,
-            Stores,
-            Style,
-            Sub,
-            Summary,
-            Synonym,
-            Sysfun,
-            Sysibm,
-            Sysproc,
-            System,
-            Table,
-            Tablespace,
-            Temporary,
-            Then,
-            Time,
-            Timestamp,
-            To,
-            Trackmod,
-            Transaction,
-            Trigger,
-            Truncate,
-            Trusted,
-            Type,
-            Undo,
-            Union,
-            Unique,
-            Unload,
-            Until,
-            Update,
-            Upon,
-            Usage,
-            Use,
-            User,
-            Using,
-            Validproc,
-            Value,
-            Values,
-            Varchar,
-            Vargraphic,
-            Variable,
-            Variant,
-            Varying,
-            Vcat,
-            Versioning,
-            View,
-            Volatile,
-            Volumes,
-            When,
-            Whenever,
-            Where,
-            While,
-            With,
-            Without,
-            Wlm,
-            Work,
-            Workfile,
-            Xmlcast,
-            Xmlexists,
-            Xmlnamespaces,
-            Xmlpattern,
-            Year,
-            Years,
-            Yes,
-            Zone;
-
-            /**
-             * DB2's own spelling, which is what a generated statement should be written with.
-             * A parsed one prints {@code Keyword.getText()} instead, to keep the file's own case.
-             */
-            public String getKeyword() {
-                // Type.Locale shadows java.util.Locale inside this enum.
-                return name().toUpperCase(java.util.Locale.ROOT);
-            }
-        }
-
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitKeyword(this, p);
-        }
-    }
-
-    /**
-     * One token, with what preceded it. An identifier is a {@link Name}, so the two are told apart
-     * by type rather than by looking at the text.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class Word implements Db2 {
-
-        @EqualsAndHashCode.Include
-        UUID id;
-
-        Space prefix;
-        Markers markers;
-        String text;
-
-        @Override
-        public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
-            return v.visitWord(this, p);
-        }
-    }
-
-    static <T> List<T> elementsOf(List<? extends Db2> elements, Class<T> type) {
-        List<T> of = new ArrayList<>(elements.size());
-        for (Db2 element : elements) {
-            if (type.isInstance(element)) {
-                of.add(type.cast(element));
-            }
-        }
-        return of;
-    }
-
-    /**
-     * Whether a keyword run holds this word. Reading a statement's shape means asking the typed
-     * keywords, never matching text.
-     */
-    static boolean has(List<Keyword> keywords, Keyword.Type type) {
-        for (Keyword keyword : keywords) {
-            if (keyword.getType() == type) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * The word a statement's keywords name it by — the object of a DROP, the kind of a constraint.
-     * The first keyword is the verb, so the one after it is what the statement is about.
-     */
-    static Keyword.@Nullable Type subjectOf(List<Keyword> keywords) {
-        return keywords.size() < 2 ? null : keywords.get(1).getType();
-    }
-
-    static String textOf(List<Word> words) {
-        StringBuilder text = new StringBuilder();
-        for (Word word : words) {
-            if (text.length() > 0) {
-                text.append(' ');
-            }
-            text.append(word.getText());
-        }
-        return text.toString().toUpperCase(Locale.ROOT);
-    }
+		@Nullable
+		Keyword end;
+
+		@Nullable
+		Name label;
+
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitBlock(this, p);
+		}
+	}
+
+	/**
+	 * An identifier, qualified or not, or the placeholder a templated file writes.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Name implements Db2 {
+
+		@EqualsAndHashCode.Include
+		UUID id;
+
+		Space prefix;
+		Markers markers;
+
+		List<Word> parts;
+
+		public String getSimpleName() {
+			return undelimit(parts.get(parts.size() - 1).getText());
+		}
+
+		/**
+		 * The schema, or null for an unqualified name. For a three part name this is still the part
+		 * in front of the last, DB2's first part being a location rather than a schema.
+		 */
+		public @Nullable String getQualifier() {
+			return parts.size() < 3 ? null : undelimit(parts.get(parts.size() - 3).getText());
+		}
+
+		/**
+		 * The name as DB2 catalogues it, upper cased. Case matters because genapp writes
+		 * {@code <DB2DBID>.customer} in the DDL and {@code CUSTOMER} in the COBOL that reads it.
+		 */
+		public String getFullName() {
+			String qualifier = getQualifier();
+			return ((qualifier == null ? "" : qualifier + ".") + getSimpleName())
+				.toUpperCase(Locale.ROOT);
+		}
+
+		private static String undelimit(String text) {
+			return text.length() > 1 && text.charAt(0) == '"' && text.endsWith("\"") ?
+				text.substring(1, text.length() - 1).replace("\"\"", "\"") : text;
+		}
+
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitName(this, p);
+		}
+	}
+
+	/**
+	 * One of DB2's own words. A node rather than a bare enum because the space in front of it is real - genapp writes CREATE   TABLESPACE - and typed rather than free text so that matching is on the enum. The text is kept alongside because DB2 is case insensitive: genapp writes `commit` where CardDemo writes `COMMIT`, and only the source says which.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Keyword implements Db2 {
+
+		@EqualsAndHashCode.Include
+		UUID id;
+
+		Space prefix;
+		Markers markers;
+
+		Type type;
+
+		String text;
+
+		/**
+		 * Every word DB2 reserves or gives meaning to, taken from the lexer so the two cannot
+		 * drift apart. The printer writes {@link #getKeyword()}, so no node carries the spelling.
+		 */
+		public enum Type {
+			Absolute,
+			Access,
+			Action,
+			Add,
+			Admin,
+			After,
+			Alias,
+			All,
+			Allocate,
+			Allow,
+			Alter,
+			Always,
+			And,
+			Any,
+			Append,
+			Application,
+			As,
+			Asc,
+			Asensitive,
+			Associate,
+			Asutime,
+			At,
+			Atomic,
+			Attributes,
+			Audit,
+			Authentication,
+			Authid,
+			Aux,
+			Auxiliary,
+			Based,
+			Before,
+			Begin,
+			Between,
+			Bit,
+			Bufferpool,
+			By,
+			Cache,
+			Call,
+			Called,
+			Capture,
+			Cardinality,
+			Cascade,
+			Cascaded,
+			Case,
+			Cast,
+			Ccsid,
+			Change,
+			Changed,
+			Changes,
+			Char,
+			Character,
+			Check,
+			Clone,
+			Close,
+			Cluster,
+			Collection,
+			Collid,
+			Column,
+			Comment,
+			Commit,
+			Comparisons,
+			Compatibility,
+			Compress,
+			Concat,
+			Condition,
+			Connect,
+			Connection,
+			Constraint,
+			Contains,
+			Context,
+			Continue,
+			Control,
+			Copy,
+			Create,
+			Cube,
+			Current,
+			Cursor,
+			Cursors,
+			Cycle,
+			Data,
+			Database,
+			Dataclas,
+			Day,
+			Days,
+			Db2,
+			Db2sql,
+			Dbinfo,
+			Debug,
+			Declare,
+			Default,
+			Defer,
+			Define,
+			Definer,
+			Delete,
+			Desc,
+			Descriptor,
+			Deterministic,
+			Disable,
+			Disallow,
+			Distinct,
+			Do,
+			Double,
+			Drop,
+			Dssize,
+			Dynamic,
+			Each,
+			Editproc,
+			Else,
+			Elseif,
+			Enable,
+			Encoding,
+			End,
+			Ending,
+			Enforced,
+			Environment,
+			Erase,
+			Escape,
+			Every,
+			Except,
+			Exception,
+			Exclude,
+			Excluding,
+			Exclusive,
+			Exec,
+			Execute,
+			Exists,
+			Exit,
+			Explain,
+			External,
+			Fenced,
+			Fetch,
+			Fieldproc,
+			Final,
+			First,
+			For,
+			Foreign,
+			Free,
+			Freepage,
+			From,
+			Full,
+			Function,
+			Gbpcache,
+			Generate,
+			Generated,
+			Get,
+			Global,
+			Go,
+			Goto,
+			Grant,
+			Group,
+			Handler,
+			Hash,
+			Having,
+			HexString,
+			HiddenKw,
+			History,
+			Hold,
+			Hour,
+			Hours,
+			Id,
+			Identity,
+			If,
+			Immediate,
+			Implicitly,
+			In,
+			Include,
+			Including,
+			Inclusive,
+			Increment,
+			Index,
+			Indexbp,
+			Inherit,
+			Inline,
+			Inner,
+			Inout,
+			Input,
+			Insensitive,
+			Insert,
+			Instead,
+			Intersect,
+			Into,
+			Is,
+			Isobid,
+			Iterate,
+			Jar,
+			Join,
+			Key,
+			Keys,
+			Label,
+			Language,
+			Large,
+			Last,
+			LcCtype,
+			Leave,
+			Left,
+			Length,
+			Like,
+			Limit,
+			Load,
+			Lob,
+			Local,
+			Locale,
+			Locator,
+			Locators,
+			Lock,
+			Lockmax,
+			Locksize,
+			Log,
+			Logged,
+			Long,
+			Loop,
+			Main,
+			Maintained,
+			Mask,
+			Materialized,
+			Maxpartitions,
+			Maxrows,
+			Maxvalue,
+			Member,
+			Mgmtclas,
+			Microsecond,
+			Microseconds,
+			Minute,
+			Minutes,
+			Minvalue,
+			Mixed,
+			Mode,
+			Modifies,
+			Month,
+			Months,
+			Name,
+			New,
+			NewTable,
+			Next,
+			No,
+			None,
+			Not,
+			Null,
+			Nulls,
+			Numparts,
+			Obid,
+			Of,
+			Old,
+			OldTable,
+			On,
+			Only,
+			Open,
+			Optimization,
+			Optimize,
+			Option,
+			Options,
+			Or,
+			Order,
+			Organization,
+			Organize,
+			Out,
+			Outer,
+			Package,
+			Padded,
+			Page,
+			Pagenum,
+			Parameter,
+			Part,
+			Partition,
+			Partitioned,
+			Partitioning,
+			Path,
+			Pctfree,
+			Period,
+			Permission,
+			Piecesize,
+			Plan,
+			Precision,
+			Prepare,
+			Prevval,
+			Primary,
+			Priqty,
+			Privileges,
+			Procedure,
+			Program,
+			Psid,
+			Public,
+			Qualifier,
+			Query,
+			Queryno,
+			Random,
+			Range,
+			Reads,
+			References,
+			Referencing,
+			Refresh,
+			Regenerate,
+			Registers,
+			Relative,
+			Release,
+			Remove,
+			Rename,
+			Repeat,
+			Replace,
+			Reset,
+			Resident,
+			Resignal,
+			Restart,
+			Restrict,
+			Result,
+			Retain,
+			Return,
+			Returns,
+			Revoke,
+			Right,
+			Role,
+			Rollback,
+			Rollup,
+			Rotate,
+			RoundCeiling,
+			RoundDown,
+			RoundFloor,
+			RoundHalfDown,
+			RoundHalfEven,
+			RoundHalfUp,
+			RoundUp,
+			Row,
+			Rows,
+			Rowset,
+			Run,
+			Savepoint,
+			Sbcs,
+			Schema,
+			Scratchpad,
+			Second,
+			Seconds,
+			Secqty,
+			Secured,
+			Security,
+			Segsize,
+			Select,
+			Sensitive,
+			Sequence,
+			Set,
+			Sets,
+			Share,
+			Signal,
+			Simple,
+			Size,
+			Some,
+			Source,
+			Space,
+			Special,
+			Specific,
+			Sql,
+			Sqlid,
+			Standard,
+			Start,
+			Starting,
+			Statement,
+			Static,
+			Stay,
+			Stogroup,
+			Storclas,
+			Stores,
+			Style,
+			Sub,
+			Summary,
+			Synonym,
+			Sysfun,
+			Sysibm,
+			Sysproc,
+			System,
+			Table,
+			Tablespace,
+			Temporary,
+			Then,
+			Time,
+			Timestamp,
+			To,
+			Trackmod,
+			Transaction,
+			Trigger,
+			Truncate,
+			Trusted,
+			Type,
+			Undo,
+			Union,
+			Unique,
+			Unload,
+			Until,
+			Update,
+			Upon,
+			Usage,
+			Use,
+			User,
+			Using,
+			Validproc,
+			Value,
+			Values,
+			Varchar,
+			Vargraphic,
+			Variable,
+			Variant,
+			Varying,
+			Vcat,
+			Versioning,
+			View,
+			Volatile,
+			Volumes,
+			When,
+			Whenever,
+			Where,
+			While,
+			With,
+			Without,
+			Wlm,
+			Work,
+			Workfile,
+			Xmlcast,
+			Xmlexists,
+			Xmlnamespaces,
+			Xmlpattern,
+			Year,
+			Years,
+			Yes,
+			Zone;
+
+			/**
+			  DB2's own spelling, which is what a generated statement should be written with.
+			  A parsed one prints {@code Keyword.getText()} instead, to keep the file's own case.
+			 */
+			public String getKeyword() {
+				// Type.Locale shadows java.util.Locale inside this enum.
+				return name().toUpperCase(java.util.Locale.ROOT);
+			}
+		}
+
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitKeyword(this, p);
+		}
+	}
+
+	/**
+	 * One token, with what preceded it. An identifier is a {@link Name}, so the two are told apart
+	 * by type rather than by looking at the text.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class Word implements Db2 {
+
+		@EqualsAndHashCode.Include
+		UUID id;
+
+		Space prefix;
+		Markers markers;
+		String text;
+
+		@Override
+		public <P> Db2 acceptDb2(Db2Visitor<P> v, P p) {
+			return v.visitWord(this, p);
+		}
+	}
+
+	static <T> List<T> elementsOf(List<? extends Db2> elements, Class<T> type) {
+		List<T> of = new ArrayList<>(elements.size());
+		for (Db2 element : elements) {
+			if (type.isInstance(element)) {
+				of.add(type.cast(element));
+			}
+		}
+		return of;
+	}
+
+	/**
+	 * Whether a keyword run holds this word. Reading a statement's shape means asking the typed
+	 * keywords, never matching text.
+	 */
+	static boolean has(List<Keyword> keywords, Keyword.Type type) {
+		for (Keyword keyword : keywords) {
+			if (keyword.getType() == type) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The word a statement's keywords name it by — the object of a DROP, the kind of a constraint.
+	 * The first keyword is the verb, so the one after it is what the statement is about.
+	 */
+	static Keyword.@Nullable Type subjectOf(List<Keyword> keywords) {
+		return keywords.size() < 2 ? null : keywords.get(1).getType();
+	}
+
+	static String textOf(List<Word> words) {
+		StringBuilder text = new StringBuilder();
+		for (Word word : words) {
+			if (text.length() > 0) {
+				text.append(' ');
+			}
+			text.append(word.getText());
+		}
+		return text.toString().toUpperCase(Locale.ROOT);
+	}
 }

@@ -19,23 +19,23 @@ import org.openrewrite.mainframe.db2.bind.tree.Bind;
 
 public class BindIsoVisitor<P> extends BindVisitor<P> {
 
-    @Override
-    public Bind.CompilationUnit visitCompilationUnit(Bind.CompilationUnit compilationUnit, P p) {
-        return (Bind.CompilationUnit) super.visitCompilationUnit(compilationUnit, p);
-    }
+	@Override
+	public Bind.CompilationUnit visitCompilationUnit(Bind.CompilationUnit compilationUnit, P p) {
+		return (Bind.CompilationUnit) super.visitCompilationUnit(compilationUnit, p);
+	}
 
-    @Override
-    public Bind.Command visitCommand(Bind.Command command, P p) {
-        return (Bind.Command) super.visitCommand(command, p);
-    }
+	@Override
+	public Bind.Command visitCommand(Bind.Command command, P p) {
+		return (Bind.Command) super.visitCommand(command, p);
+	}
 
-    @Override
-    public Bind.Operand visitOperand(Bind.Operand operand, P p) {
-        return (Bind.Operand) super.visitOperand(operand, p);
-    }
+	@Override
+	public Bind.Operand visitOperand(Bind.Operand operand, P p) {
+		return (Bind.Operand) super.visitOperand(operand, p);
+	}
 
-    @Override
-    public Bind.Word visitWord(Bind.Word word, P p) {
-        return (Bind.Word) super.visitWord(word, p);
-    }
+	@Override
+	public Bind.Word visitWord(Bind.Word word, P p) {
+		return (Bind.Word) super.visitWord(word, p);
+	}
 }

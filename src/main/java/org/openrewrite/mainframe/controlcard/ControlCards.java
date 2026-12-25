@@ -38,31 +38,31 @@ import java.util.function.Predicate;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ControlCards {
 
-    /**
-     * Whether a parser that reads decks satisfying {@code opensDeck} should take this file. The
-     * extension only narrows what is worth opening; the content decides.
-     */
-    public static boolean accept(Path path, List<String> extensions, Predicate<String> opensDeck) {
-        String name = path.getFileName().toString().toLowerCase();
-        for (String extension : extensions) {
-            if (name.endsWith(extension)) {
-                return Files.isRegularFile(path) && opensDeck.test(head(path));
-            }
-        }
-        return name.indexOf('.') < 0 && Files.isRegularFile(path) && opensDeck.test(head(path));
-    }
+	/**
+	 * Whether a parser that reads decks satisfying {@code opensDeck} should take this file. The
+	 * extension only narrows what is worth opening; the content decides.
+	 */
+	public static boolean accept(Path path, List<String> extensions, Predicate<String> opensDeck) {
+		String name = path.getFileName().toString().toLowerCase();
+		for (String extension : extensions) {
+			if (name.endsWith(extension)) {
+				return Files.isRegularFile(path) && opensDeck.test(head(path));
+			}
+		}
+		return name.indexOf('.') < 0 && Files.isRegularFile(path) && opensDeck.test(head(path));
+	}
 
-    /**
-     * The opening cards of a member. A deck is typed by its first statement, so there is no reason to
-     * read further, and a control card library holds members big enough that it matters.
-     */
-    public static String head(Path path) {
-        try (InputStream in = Files.newInputStream(path)) {
-            byte[] bytes = new byte[4096];
-            int read = in.read(bytes);
-            return read < 0 ? "" : new String(bytes, 0, read, StandardCharsets.ISO_8859_1);
-        } catch (IOException e) {
-            return "";
-        }
-    }
+	/**
+	 * The opening cards of a member. A deck is typed by its first statement, so there is no reason to
+	 * read further, and a control card library holds members big enough that it matters.
+	 */
+	public static String head(Path path) {
+		try (InputStream in = Files.newInputStream(path)) {
+			byte[] bytes = new byte[4096];
+			int read = in.read(bytes);
+			return read < 0 ? "" : new String(bytes, 0, read, StandardCharsets.ISO_8859_1);
+		} catch (IOException e) {
+			return "";
+		}
+	}
 }

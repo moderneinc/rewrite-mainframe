@@ -22,45 +22,45 @@ import static org.openrewrite.mainframe.jcl.tree.ParserAssertions.jcl;
 
 class UnknownTest implements RewriteTest {
 
-    @Test
-    void unknown() {
-        rewriteRun(
-          jcl(
-            """
-              //* %%RANGE 1 42
-                TRACE OFF
-                MAXCOMMAND 42
-                CALLMEM SET42
-                CALLMEM SET42
-                 SETOLOC %%MAXRC = 42
-              %%RANGE 1 42
-              CALLMEM ORDERJOB %%LIBRO LCOPYJCL ALL
-              %%DATTR FORCE C
-              %% RANGE 1 42
-              """
-          )
-        );
-    }
+	@Test
+	void unknown() {
+		rewriteRun(
+			jcl(
+				"""
+					//* %%RANGE 1 42
+					  TRACE OFF
+					  MAXCOMMAND 42
+					  CALLMEM SET42
+					  CALLMEM SET42
+					   SETOLOC %%MAXRC = 42
+					%%RANGE 1 42
+					CALLMEM ORDERJOB %%LIBRO LCOPYJCL ALL
+					%%DATTR FORCE C
+					%% RANGE 1 42
+					"""
+			)
+		);
+	}
 
-    @Test
-    void unknownWithCommentAreas() {
-        rewriteRun(
-          jcl(
-            """
-              *---------------------------------------------------------------------- commentArea
-                                                                                      commentArea
-                                                                                      'literal  '
-                TRACE OFF                                                             commentArea
-                MAXCOMMAND 42                                                         commentArea
-                CALLMEM SET42                                                         commentArea
-                CALLMEM SET42                                                         commentArea
-                 SETOLOC %%MAXRC = 42                                                 commentArea
-              %%RANGE 1 42                                                            commentArea
-              CALLMEM ORDERJOB %%LIBRO LCOPYJCL ALL                                   commentArea
-              %%DATTR FORCE C                                                         commentArea
-              %% RANGE 1 42                                                           commentArea
-              """
-          )
-        );
-    }
+	@Test
+	void unknownWithCommentAreas() {
+		rewriteRun(
+			jcl(
+				"""
+					*---------------------------------------------------------------------- commentArea
+					                                                                        commentArea
+					                                                                        'literal  '
+					  TRACE OFF                                                             commentArea
+					  MAXCOMMAND 42                                                         commentArea
+					  CALLMEM SET42                                                         commentArea
+					  CALLMEM SET42                                                         commentArea
+					   SETOLOC %%MAXRC = 42                                                 commentArea
+					%%RANGE 1 42                                                            commentArea
+					CALLMEM ORDERJOB %%LIBRO LCOPYJCL ALL                                   commentArea
+					%%DATTR FORCE C                                                         commentArea
+					%% RANGE 1 42                                                           commentArea
+					"""
+			)
+		);
+	}
 }

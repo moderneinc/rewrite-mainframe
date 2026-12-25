@@ -31,131 +31,131 @@ import java.util.Locale;
 @Value
 public class Column implements Trait<Db2.ColumnDefinition> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    public String getName() {
-        return getTree().getName().getSimpleName();
-    }
+	public String getName() {
+		return getTree().getName().getSimpleName();
+	}
 
-    /**
-     * The type without its length: {@code CHAR}, {@code VARCHAR}, {@code DECIMAL}, {@code DATE}.
-     */
-    public String getTypeName() {
-        return getTree().getType().getName().getSimpleName().toUpperCase(Locale.ROOT);
-    }
+	/**
+	 * The type without its length: {@code CHAR}, {@code VARCHAR}, {@code DECIMAL}, {@code DATE}.
+	 */
+	public String getTypeName() {
+		return getTree().getType().getName().getSimpleName().toUpperCase(Locale.ROOT);
+	}
 
-    /**
-     * The first parenthesised argument — a character count for the string types, with a LOB's
-     * {@code K}, {@code M} or {@code G} multiplied out, a precision for the numeric ones — or null for
-     * a type that takes none.
-     */
-    public @Nullable Integer getLength() {
-        return argument(0);
-    }
+	/**
+	 * The first parenthesised argument — a character count for the string types, with a LOB's
+	 * {@code K}, {@code M} or {@code G} multiplied out, a precision for the numeric ones — or null for
+	 * a type that takes none.
+	 */
+	public @Nullable Integer getLength() {
+		return argument(0);
+	}
 
-    /**
-     * The digits after the decimal point of a {@code DECIMAL} or {@code NUMERIC}, or null.
-     */
-    public @Nullable Integer getScale() {
-        return argument(1);
-    }
+	/**
+	 * The digits after the decimal point of a {@code DECIMAL} or {@code NUMERIC}, or null.
+	 */
+	public @Nullable Integer getScale() {
+		return argument(1);
+	}
 
-    /**
-     * Whether the column may hold no value. A primary key column may not, whether or not the DDL
-     * says {@code NOT NULL} — DB2 requires it and supplies it when it is left out.
-     */
-    public boolean isNullable() {
-        return !isNotNull() && !isPrimaryKey();
-    }
+	/**
+	 * Whether the column may hold no value. A primary key column may not, whether or not the DDL
+	 * says {@code NOT NULL} — DB2 requires it and supplies it when it is left out.
+	 */
+	public boolean isNullable() {
+		return !isNotNull() && !isPrimaryKey();
+	}
 
-    /**
-     * Whether the column says {@code NOT NULL} among its attributes.
-     */
-    private boolean isNotNull() {
-        for (Db2 attribute : getTree().getAttributes()) {
-            if (attribute instanceof Db2.Option &&
-                Db2.has(((Db2.Option) attribute).getKeywords(), Db2.Keyword.Type.Not) &&
-                Db2.has(((Db2.Option) attribute).getKeywords(), Db2.Keyword.Type.Null)) {
-                return true;
-            }
-        }
-        return false;
-    }
+	/**
+	 * Whether the column says {@code NOT NULL} among its attributes.
+	 */
+	private boolean isNotNull() {
+		for (Db2 attribute : getTree().getAttributes()) {
+			if (attribute instanceof Db2.Option &&
+				Db2.has(((Db2.Option) attribute).getKeywords(), Db2.Keyword.Type.Not) &&
+				Db2.has(((Db2.Option) attribute).getKeywords(), Db2.Keyword.Type.Null)) {
+				return true;
+			}
+		}
+		return false;
+	}
 
-    public boolean isPrimaryKey() {
-        Table table = getTable();
-        if (table == null) {
-            return false;
-        }
-        for (String key : table.getPrimaryKey()) {
-            if (key.equalsIgnoreCase(getName())) {
-                return true;
-            }
-        }
-        return false;
-    }
+	public boolean isPrimaryKey() {
+		Table table = getTable();
+		if (table == null) {
+			return false;
+		}
+		for (String key : table.getPrimaryKey()) {
+			if (key.equalsIgnoreCase(getName())) {
+				return true;
+			}
+		}
+		return false;
+	}
 
-    /**
-     * Where the column sits in the table, counting from one. This is the order a {@code SELECT *} and
-     * a host structure both take, so it is what aligns a column with the COBOL field receiving it.
-     */
-    public int getOrdinal() {
-        Table table = getTable();
-        if (table == null) {
-            return -1;
-        }
-        List<Db2.ColumnDefinition> columns =
-                Db2.elementsOf(Constraints.elementsOf(table.getTree()), Db2.ColumnDefinition.class);
-        for (int i = 0; i < columns.size(); i++) {
-            if (columns.get(i) == getTree()) {
-                return i + 1;
-            }
-        }
-        return -1;
-    }
+	/**
+	 * Where the column sits in the table, counting from one. This is the order a {@code SELECT *} and
+	 * a host structure both take, so it is what aligns a column with the COBOL field receiving it.
+	 */
+	public int getOrdinal() {
+		Table table = getTable();
+		if (table == null) {
+			return -1;
+		}
+		List<Db2.ColumnDefinition> columns =
+			Db2.elementsOf(Constraints.elementsOf(table.getTree()), Db2.ColumnDefinition.class);
+		for (int i = 0; i < columns.size(); i++) {
+			if (columns.get(i) == getTree()) {
+				return i + 1;
+			}
+		}
+		return -1;
+	}
 
-    public @Nullable Table getTable() {
-        return Constraints.enclosingTable(cursor);
-    }
+	public @Nullable Table getTable() {
+		return Constraints.enclosingTable(cursor);
+	}
 
-    private static int lengthOf(String argument) {
-        int digits = 0;
-        while (digits < argument.length() && Character.isDigit(argument.charAt(digits))) {
-            digits++;
-        }
-        long length = Long.parseLong(argument.substring(0, digits));
-        String unit = argument.substring(digits).trim().toUpperCase(Locale.ROOT);
-        long multiplier = "K".equals(unit) ? 1L << 10 : "M".equals(unit) ? 1L << 20 : "G".equals(unit) ? 1L << 30 : 1;
-        return (int) Math.min(length * multiplier, Integer.MAX_VALUE);
-    }
+	private static int lengthOf(String argument) {
+		int digits = 0;
+		while (digits < argument.length() && Character.isDigit(argument.charAt(digits))) {
+			digits++;
+		}
+		long length = Long.parseLong(argument.substring(0, digits));
+		String unit = argument.substring(digits).trim().toUpperCase(Locale.ROOT);
+		long multiplier = "K".equals(unit) ? 1L << 10 : "M".equals(unit) ? 1L << 20 : "G".equals(unit) ? 1L << 30 : 1;
+		return (int) Math.min(length * multiplier, Integer.MAX_VALUE);
+	}
 
-    private @Nullable Integer argument(int index) {
-        int seen = 0;
-        if (getTree().getType().getArguments() == null) {
-            return null;
-        }
-        for (Db2.Word argument : getTree().getType().getArguments().getElements()) {
-            String text = argument.getText();
-            if (!text.isEmpty() && Character.isDigit(text.charAt(0))) {
-                if (seen++ == index) {
-                    return lengthOf(text);
-                }
-            }
-        }
-        return null;
-    }
+	private @Nullable Integer argument(int index) {
+		int seen = 0;
+		if (getTree().getType().getArguments() == null) {
+			return null;
+		}
+		for (Db2.Word argument : getTree().getType().getArguments().getElements()) {
+			String text = argument.getText();
+			if (!text.isEmpty() && Character.isDigit(text.charAt(0))) {
+				if (seen++ == index) {
+					return lengthOf(text);
+				}
+			}
+		}
+		return null;
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<Column> {
+	public static class Matcher extends SimpleTraitMatcher<Column> {
 
-        @Override
-        protected @Nullable Column test(Cursor cursor) {
-            return cursor.getValue() instanceof Db2.ColumnDefinition ? new Column(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable Column test(Cursor cursor) {
+			return cursor.getValue() instanceof Db2.ColumnDefinition ? new Column(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        Table table = getTable();
-        return (table == null ? "" : table.getQualifiedName() + ".") + getName();
-    }
+	@Override
+	public String toString() {
+		Table table = getTable();
+		return (table == null ? "" : table.getQualifiedName() + ".") + getName();
+	}
 }

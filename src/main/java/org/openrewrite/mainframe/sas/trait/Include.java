@@ -38,80 +38,80 @@ import java.util.Locale;
 @Value
 public class Include implements Trait<PlainText> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The members the program includes, in the order it includes them.
-     */
-    public List<Reference> getReferences() {
-        List<Reference> references = new ArrayList<>();
-        for (Statements.Statement statement : Statements.in(getTree().getText())) {
-            if (statement.isKeyword("%INCLUDE") && statement.getWordText(1) != null) {
-                references.add(new Reference(source(statement), statement.getLine()));
-            }
-        }
-        return references;
-    }
+	/**
+	 * The members the program includes, in the order it includes them.
+	 */
+	public List<Reference> getReferences() {
+		List<Reference> references = new ArrayList<>();
+		for (Statements.Statement statement : Statements.in(getTree().getText())) {
+			if (statement.isKeyword("%INCLUDE") && statement.getWordText(1) != null) {
+				references.add(new Reference(source(statement), statement.getLine()));
+			}
+		}
+		return references;
+	}
 
-    /**
-     * What was written after the keyword, as written. Options after a {@code /} are the run's
-     * business and not the reference's.
-     */
-    private static @Nullable String source(Statements.Statement statement) {
-        String source = statement.getWordText(1);
-        return "/".equals(source) ? null : source;
-    }
+	/**
+	 * What was written after the keyword, as written. Options after a {@code /} are the run's
+	 * business and not the reference's.
+	 */
+	private static @Nullable String source(Statements.Statement statement) {
+		String source = statement.getWordText(1);
+		return "/".equals(source) ? null : source;
+	}
 
-    @Value
-    public static class Reference {
+	@Value
+	public static class Reference {
 
-        /**
-         * What the statement named, as written.
-         */
-        @Nullable
-        String source;
+		/**
+		 * What the statement named, as written.
+		 */
+		@Nullable
+		String source;
 
-        int line;
+		int line;
 
-        /**
-         * The DD the member is read from, or null for an include that names a member alone and leaves
-         * the DD to the {@code SASAUTOS} search order.
-         */
-        public @Nullable String getDdName() {
-            int paren = source == null ? -1 : source.indexOf('(');
-            return paren > 0 && source.endsWith(")") ?
-                    source.substring(0, paren).toUpperCase(Locale.ROOT) : null;
-        }
+		/**
+		 * The DD the member is read from, or null for an include that names a member alone and leaves
+		 * the DD to the {@code SASAUTOS} search order.
+		 */
+		public @Nullable String getDdName() {
+			int paren = source == null ? -1 : source.indexOf('(');
+			return paren > 0 && source.endsWith(")") ?
+				source.substring(0, paren).toUpperCase(Locale.ROOT) : null;
+		}
 
-        /**
-         * The member included, or null for one written as a quoted path.
-         */
-        public @Nullable String getMember() {
-            if (source == null || source.startsWith("'") || source.startsWith("\"")) {
-                return null;
-            }
-            int paren = source.indexOf('(');
-            String member = paren > 0 && source.endsWith(")") ?
-                    source.substring(paren + 1, source.length() - 1) : source;
-            return member.isEmpty() ? null : member.toUpperCase(Locale.ROOT);
-        }
+		/**
+		 * The member included, or null for one written as a quoted path.
+		 */
+		public @Nullable String getMember() {
+			if (source == null || source.startsWith("'") || source.startsWith("\"")) {
+				return null;
+			}
+			int paren = source.indexOf('(');
+			String member = paren > 0 && source.endsWith(")") ?
+				source.substring(paren + 1, source.length() - 1) : source;
+			return member.isEmpty() ? null : member.toUpperCase(Locale.ROOT);
+		}
 
-        @Override
-        public String toString() {
-            return "%INCLUDE " + source;
-        }
-    }
+		@Override
+		public String toString() {
+			return "%INCLUDE " + source;
+		}
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<Include> {
+	public static class Matcher extends SimpleTraitMatcher<Include> {
 
-        @Override
-        protected @Nullable Include test(Cursor cursor) {
-            return Statements.isProgram(cursor) ? new Include(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable Include test(Cursor cursor) {
+			return Statements.isProgram(cursor) ? new Include(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "%INCLUDE of " + getTree().getSourcePath();
-    }
+	@Override
+	public String toString() {
+		return "%INCLUDE of " + getTree().getSourcePath();
+	}
 }

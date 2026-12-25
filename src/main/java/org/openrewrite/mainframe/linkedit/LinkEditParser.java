@@ -47,129 +47,129 @@ import java.util.List;
 import java.util.stream.Stream;
 
 public class LinkEditParser implements Parser {
-    /**
-     * Compared case-insensitively.
-     */
-    public static final List<String> LINK_EDIT_FILE_EXTENSIONS = Arrays.asList(".lnk", ".lked");
+	/**
+	 * Compared case-insensitively.
+	 */
+	public static final List<String> LINK_EDIT_FILE_EXTENSIONS = Arrays.asList(".lnk", ".lked");
 
-    @Override
-    public Stream<SourceFile> parseInputs(Iterable<Input> sourceFiles, @Nullable Path relativeTo, ExecutionContext ctx) {
-        ParsingExecutionContextView pctx = ParsingExecutionContextView.view(ctx);
-        ParsingEventListener parsingListener = pctx.getParsingListener();
+	@Override
+	public Stream<SourceFile> parseInputs(Iterable<Input> sourceFiles, @Nullable Path relativeTo, ExecutionContext ctx) {
+		ParsingExecutionContextView pctx = ParsingExecutionContextView.view(ctx);
+		ParsingEventListener parsingListener = pctx.getParsingListener();
 
-        return acceptedInputs(sourceFiles)
-                .map(sourceFile -> {
-                    Timer.Builder timer = Timer.builder("rewrite.parse")
-                            .description("The time spent parsing a link-edit card file")
-                            .tag("file.type", "LinkEdit");
-                    Timer.Sample sample = Timer.start();
-                    Path path = sourceFile.getRelativePath(relativeTo);
-                    try {
-                        EncodingDetectingInputStream is = sourceFile.getSource(ctx);
-                        String sourceStr = is.readFully();
-                        // The grammar reads any deck of operator-and-operand cards, so a member named
-                        // .lnk that links nothing has to be refused before it.
-                        if (!sourceFile.isSynthetic() && !LinkEditLineReader.isLinkEditDeck(sourceStr)) {
-                            throw new WrongLanguageException(sourceFile.getPath(),
-                                    sourceFile.getPath() + " is not a link-edit deck: it has no INCLUDE, ENTRY, ALIAS or NAME statement.", null);
-                        }
-                        LinkEdit.CompilationUnit cu = parse(path, sourceFile.getFileAttributes(), sourceStr,
-                                is.getCharset(), is.isCharsetBomMarked(),
-                                new ForwardingErrorListener(sourceFile.getPath(), ctx), ctx);
+		return acceptedInputs(sourceFiles)
+			.map(sourceFile -> {
+				Timer.Builder timer = Timer.builder("rewrite.parse")
+					.description("The time spent parsing a link-edit card file")
+					.tag("file.type", "LinkEdit");
+				Timer.Sample sample = Timer.start();
+				Path path = sourceFile.getRelativePath(relativeTo);
+				try {
+					EncodingDetectingInputStream is = sourceFile.getSource(ctx);
+					String sourceStr = is.readFully();
+					// The grammar reads any deck of operator-and-operand cards, so a member named
+					// .lnk that links nothing has to be refused before it.
+					if (!sourceFile.isSynthetic() && !LinkEditLineReader.isLinkEditDeck(sourceStr)) {
+						throw new WrongLanguageException(sourceFile.getPath(),
+							sourceFile.getPath() + " is not a link-edit deck: it has no INCLUDE, ENTRY, ALIAS or NAME statement.", null);
+					}
+					LinkEdit.CompilationUnit cu = parse(path, sourceFile.getFileAttributes(), sourceStr,
+						is.getCharset(), is.isCharsetBomMarked(),
+						new ForwardingErrorListener(sourceFile.getPath(), ctx), ctx);
 
-                        sample.stop(MetricsHelper.successTags(timer).register(Metrics.globalRegistry));
-                        parsingListener.parsed(sourceFile, cu);
-                        return requirePrintEqualsInput(cu, sourceFile, relativeTo, ctx);
-                    } catch (Throwable t) {
-                        sample.stop(MetricsHelper.errorTags(timer, t).register(Metrics.globalRegistry));
-                        return ParseError.build(this, sourceFile, relativeTo, pctx, t);
-                    }
-                });
-    }
+					sample.stop(MetricsHelper.successTags(timer).register(Metrics.globalRegistry));
+					parsingListener.parsed(sourceFile, cu);
+					return requirePrintEqualsInput(cu, sourceFile, relativeTo, ctx);
+				} catch (Throwable t) {
+					sample.stop(MetricsHelper.errorTags(timer, t).register(Metrics.globalRegistry));
+					return ParseError.build(this, sourceFile, relativeTo, pctx, t);
+				}
+			});
+	}
 
-    /**
-     * Reads a deck that has no file of its own — the in-stream data of the DD the link-edit step reads
-     * its control statements from, which is held in the job's own LST and reaches here as the text it
-     * prints back to.
-     */
-    public static LinkEdit.CompilationUnit parse(Path sourcePath, String source) {
-        ExecutionContext ctx = new InMemoryExecutionContext();
-        return parse(sourcePath, null, source, StandardCharsets.UTF_8, false,
-                new ForwardingErrorListener(sourcePath, ctx), ctx);
-    }
+	/**
+	 * Reads a deck that has no file of its own — the in-stream data of the DD the link-edit step reads
+	 * its control statements from, which is held in the job's own LST and reaches here as the text it
+	 * prints back to.
+	 */
+	public static LinkEdit.CompilationUnit parse(Path sourcePath, String source) {
+		ExecutionContext ctx = new InMemoryExecutionContext();
+		return parse(sourcePath, null, source, StandardCharsets.UTF_8, false,
+			new ForwardingErrorListener(sourcePath, ctx), ctx);
+	}
 
-    private static LinkEdit.CompilationUnit parse(Path path, @Nullable FileAttributes fileAttributes, String source,
-                                                  Charset charset, boolean charsetBomMarked,
-                                                  ANTLRErrorListener errorListener, ExecutionContext ctx) {
-        CommonTokenStream tokens = new CommonTokenStream(new LinkEditLexer(
-                CharStreams.fromString(LinkEditLineReader.readLines(source))));
-        org.openrewrite.mainframe.linkedit.internal.grammar.LinkEditParser parser =
-                new org.openrewrite.mainframe.linkedit.internal.grammar.LinkEditParser(tokens);
+	private static LinkEdit.CompilationUnit parse(Path path, @Nullable FileAttributes fileAttributes, String source,
+		Charset charset, boolean charsetBomMarked,
+		ANTLRErrorListener errorListener, ExecutionContext ctx) {
+		CommonTokenStream tokens = new CommonTokenStream(new LinkEditLexer(
+			CharStreams.fromString(LinkEditLineReader.readLines(source))));
+		org.openrewrite.mainframe.linkedit.internal.grammar.LinkEditParser parser =
+			new org.openrewrite.mainframe.linkedit.internal.grammar.LinkEditParser(tokens);
 
-        parser.removeErrorListeners();
-        parser.addErrorListener(errorListener);
-        PredictionListener.addTo(parser, ctx);
+		parser.removeErrorListeners();
+		parser.addErrorListener(errorListener);
+		PredictionListener.addTo(parser, ctx);
 
-        return new LinkEditParserVisitor(
-                path,
-                fileAttributes,
-                source,
-                charset,
-                charsetBomMarked,
-                tokens
-        ).visitCompilationUnit(parser.compilationUnit());
-    }
+		return new LinkEditParserVisitor(
+			path,
+			fileAttributes,
+			source,
+			charset,
+			charsetBomMarked,
+			tokens
+		).visitCompilationUnit(parser.compilationUnit());
+	}
 
-    @Override
-    public boolean accept(Path path) {
-        String name = path.getFileName().toString().toLowerCase();
-        for (String extension : LINK_EDIT_FILE_EXTENSIONS) {
-            if (name.endsWith(extension)) {
-                return true;
-            }
-        }
-        // A LINKLIB member is a PDS member, so it reaches a repository with no extension at all and
-        // is known by nothing but its first control statement.
-        return name.indexOf('.') < 0 && Files.isRegularFile(path) &&
-               LinkEditLineReader.isLinkEditDeck(ControlCards.head(path));
-    }
+	@Override
+	public boolean accept(Path path) {
+		String name = path.getFileName().toString().toLowerCase();
+		for (String extension : LINK_EDIT_FILE_EXTENSIONS) {
+			if (name.endsWith(extension)) {
+				return true;
+			}
+		}
+		// A LINKLIB member is a PDS member, so it reaches a repository with no extension at all and
+		// is known by nothing but its first control statement.
+		return name.indexOf('.') < 0 && Files.isRegularFile(path) &&
+			LinkEditLineReader.isLinkEditDeck(ControlCards.head(path));
+	}
 
-    @Override
-    public Path sourcePathFromSourceText(Path prefix, String sourceCode) {
-        return prefix.resolve("file.lnk");
-    }
+	@Override
+	public Path sourcePathFromSourceText(Path prefix, String sourceCode) {
+		return prefix.resolve("file.lnk");
+	}
 
-    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-    private static class ForwardingErrorListener extends BaseErrorListener {
-        private final Path sourcePath;
-        private final ExecutionContext ctx;
+	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+	private static class ForwardingErrorListener extends BaseErrorListener {
+		private final Path sourcePath;
+		private final ExecutionContext ctx;
 
-        @Override
-        public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol,
-                                int line, int charPositionInLine, String msg, RecognitionException e) {
-            ctx.getOnError().accept(new LinkEditParsingException(sourcePath,
-                    String.format("Syntax error in %s at line %d:%d %s.", sourcePath, line, charPositionInLine, msg), e));
-        }
-    }
+		@Override
+		public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol,
+			int line, int charPositionInLine, String msg, RecognitionException e) {
+			ctx.getOnError().accept(new LinkEditParsingException(sourcePath,
+				String.format("Syntax error in %s at line %d:%d %s.", sourcePath, line, charPositionInLine, msg), e));
+		}
+	}
 
-    public static LinkEditParser.Builder builder() {
-        return new LinkEditParser.Builder();
-    }
+	public static LinkEditParser.Builder builder() {
+		return new LinkEditParser.Builder();
+	}
 
-    public static class Builder extends org.openrewrite.Parser.Builder {
+	public static class Builder extends org.openrewrite.Parser.Builder {
 
-        public Builder() {
-            super(LinkEdit.CompilationUnit.class);
-        }
+		public Builder() {
+			super(LinkEdit.CompilationUnit.class);
+		}
 
-        @Override
-        public LinkEditParser build() {
-            return new LinkEditParser();
-        }
+		@Override
+		public LinkEditParser build() {
+			return new LinkEditParser();
+		}
 
-        @Override
-        public String getDslName() {
-            return "linkEdit";
-        }
-    }
+		@Override
+		public String getDslName() {
+			return "linkEdit";
+		}
+	}
 }

@@ -35,77 +35,77 @@ import java.util.Locale;
 @Value
 public class Field implements Trait<Ims.MacroStatement> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    public String getName() {
-        List<String> name = Operands.listOf(getTree(), "NAME");
-        return name.isEmpty() ? "" : name.get(0);
-    }
+	public String getName() {
+		List<String> name = Operands.listOf(getTree(), "NAME");
+		return name.isEmpty() ? "" : name.get(0);
+	}
 
-    /**
-     * Whether this is the segment's key, from the {@code SEQ} of {@code NAME=(name,SEQ,U)}.
-     */
-    public boolean isSequence() {
-        List<String> name = Operands.listOf(getTree(), "NAME");
-        return name.size() > 1 && "SEQ".equalsIgnoreCase(name.get(1));
-    }
+	/**
+	 * Whether this is the segment's key, from the {@code SEQ} of {@code NAME=(name,SEQ,U)}.
+	 */
+	public boolean isSequence() {
+		List<String> name = Operands.listOf(getTree(), "NAME");
+		return name.size() > 1 && "SEQ".equalsIgnoreCase(name.get(1));
+	}
 
-    /**
-     * Whether two segments may carry the same key, from the {@code U} or {@code M} that follows
-     * {@code SEQ}. Only a sequence field says, so a field that is not one is not unique either.
-     */
-    public boolean isUnique() {
-        List<String> name = Operands.listOf(getTree(), "NAME");
-        return isSequence() && name.size() > 2 && "U".equalsIgnoreCase(name.get(2));
-    }
+	/**
+	 * Whether two segments may carry the same key, from the {@code U} or {@code M} that follows
+	 * {@code SEQ}. Only a sequence field says, so a field that is not one is not unique either.
+	 */
+	public boolean isUnique() {
+		List<String> name = Operands.listOf(getTree(), "NAME");
+		return isSequence() && name.size() > 2 && "U".equalsIgnoreCase(name.get(2));
+	}
 
-    public @Nullable Integer getBytes() {
-        return Operands.integerOf(getTree(), "BYTES");
-    }
+	public @Nullable Integer getBytes() {
+		return Operands.integerOf(getTree(), "BYTES");
+	}
 
-    /**
-     * The one-based byte of the segment the field starts at, from {@code START=}.
-     */
-    public @Nullable Integer getStart() {
-        return Operands.integerOf(getTree(), "START");
-    }
+	/**
+	 * The one-based byte of the segment the field starts at, from {@code START=}.
+	 */
+	public @Nullable Integer getStart() {
+		return Operands.integerOf(getTree(), "START");
+	}
 
-    /**
-     * How the bytes are held, from {@code TYPE=}: {@code C} character, {@code P} packed decimal,
-     * {@code X} hexadecimal.
-     */
-    public @Nullable String getType() {
-        return Operands.firstOf(getTree(), "TYPE");
-    }
+	/**
+	 * How the bytes are held, from {@code TYPE=}: {@code C} character, {@code P} packed decimal,
+	 * {@code X} hexadecimal.
+	 */
+	public @Nullable String getType() {
+		return Operands.firstOf(getTree(), "TYPE");
+	}
 
-    public @Nullable Segment getSegment() {
-        return Definitions.segmentOf(cursor);
-    }
+	public @Nullable Segment getSegment() {
+		return Definitions.segmentOf(cursor);
+	}
 
-    public @Nullable Database getDatabase() {
-        return Definitions.databaseOf(cursor);
-    }
+	public @Nullable Database getDatabase() {
+		return Definitions.databaseOf(cursor);
+	}
 
-    public int getLine() {
-        return Definitions.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Definitions.lineOf(cursor, getTree().getOperation());
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<Field> {
+	public static class Matcher extends SimpleTraitMatcher<Field> {
 
-        @Override
-        protected @Nullable Field test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (!(value instanceof Ims.MacroStatement)) {
-                return null;
-            }
-            Ims.MacroStatement statement = (Ims.MacroStatement) value;
-            return statement.isOperation("FIELD") && Operands.firstOf(statement, "NAME") != null ?
-                    new Field(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable Field test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (!(value instanceof Ims.MacroStatement)) {
+				return null;
+			}
+			Ims.MacroStatement statement = (Ims.MacroStatement) value;
+			return statement.isOperation("FIELD") && Operands.firstOf(statement, "NAME") != null ?
+				new Field(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "FIELD " + getName().toUpperCase(Locale.ROOT);
-    }
+	@Override
+	public String toString() {
+		return "FIELD " + getName().toUpperCase(Locale.ROOT);
+	}
 }

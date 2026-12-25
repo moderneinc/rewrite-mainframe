@@ -24,28 +24,28 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class SpaceTest {
 
-    @Test
-    void sharesOneInstancePerWhitespaceAcrossGarbageCollections() {
-        String whitespace = " ".repeat(37);
-        // A fresh string that nothing else holds, like the token text a parser hands in.
-        Space first = Space.build(new String(whitespace));
+	@Test
+	void sharesOneInstancePerWhitespaceAcrossGarbageCollections() {
+		String whitespace = " ".repeat(37);
+		// A fresh string that nothing else holds, like the token text a parser hands in.
+		Space first = Space.build(new String(whitespace));
 
-        WeakReference<Object> unreachable = new WeakReference<>(new Object());
-        for (int i = 0; i < 10 && unreachable.get() != null; i++) {
-        }
-        assumeTrue(unreachable.get() == null, "no collection cleared weak references");
+		WeakReference<Object> unreachable = new WeakReference<>(new Object());
+		for (int i = 0; i < 10 && unreachable.get() != null; i++) {
+		}
+		assumeTrue(unreachable.get() == null, "no collection cleared weak references");
 
-        assertThat(Space.build(new String(whitespace))).isSameAs(first);
-    }
+		assertThat(Space.build(new String(whitespace))).isSameAs(first);
+	}
 
-    @Test
-    void buildsARangeOfASourceAsTheSpaceOfItsText() {
-        String source = "MOVE  A   TO B";
-        Space interned = Space.build("  ");
+	@Test
+	void buildsARangeOfASourceAsTheSpaceOfItsText() {
+		String source = "MOVE  A   TO B";
+		Space interned = Space.build("  ");
 
-        assertThat(Space.build(source, 4, 6)).isSameAs(interned);
+		assertThat(Space.build(source, 4, 6)).isSameAs(interned);
 
-        assertThat(Space.build(source, 7, 10).getWhitespace()).isEqualTo("   ");
-        assertThat(Space.build(source, 4, 4)).isSameAs(Space.EMPTY);
-    }
+		assertThat(Space.build(source, 7, 10).getWhitespace()).isEqualTo("   ");
+		assertThat(Space.build(source, 4, 4)).isSameAs(Space.EMPTY);
+	}
 }

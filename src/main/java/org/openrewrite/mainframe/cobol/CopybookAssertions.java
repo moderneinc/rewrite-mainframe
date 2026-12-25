@@ -28,43 +28,43 @@ import java.util.function.Consumer;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class CopybookAssertions {
 
-    static void customizeExecutionContext(ExecutionContext ctx) {
-    }
+	static void customizeExecutionContext(ExecutionContext ctx) {
+	}
 
-    public static SourceSpecs copybook(@Nullable String before) {
-        return copybook(before, s -> {
-        });
-    }
+	public static SourceSpecs copybook(@Nullable String before) {
+		return copybook(before, s -> {
+		});
+	}
 
-    public static SourceSpecs copybook(@Nullable String before, Consumer<SourceSpec<CobolPreprocessor.Copybook>> spec) {
-        SourceSpec<CobolPreprocessor.Copybook> copybook = new SourceSpec<>(CobolPreprocessor.Copybook.class, null,
-                CopybookParser.builder(),
-                before,
-                SourceSpec.ValidateSource.noop,
-                CopybookAssertions::customizeExecutionContext);
-        acceptSpec(spec, copybook);
-        return copybook;
-    }
+	public static SourceSpecs copybook(@Nullable String before, Consumer<SourceSpec<CobolPreprocessor.Copybook>> spec) {
+		SourceSpec<CobolPreprocessor.Copybook> copybook = new SourceSpec<>(CobolPreprocessor.Copybook.class, null,
+			CopybookParser.builder(),
+			before,
+			SourceSpec.ValidateSource.noop,
+			CopybookAssertions::customizeExecutionContext);
+		acceptSpec(spec, copybook);
+		return copybook;
+	}
 
-    public static SourceSpecs copybook(@Nullable String before, @Nullable String after) {
-        return copybook(before, after, s -> {
-        });
-    }
+	public static SourceSpecs copybook(@Nullable String before, @Nullable String after) {
+		return copybook(before, after, s -> {
+		});
+	}
 
-    public static SourceSpecs copybook(@Nullable String before, @Nullable String after,
-                                       Consumer<SourceSpec<CobolPreprocessor.Copybook>> spec) {
-        SourceSpec<CobolPreprocessor.Copybook> copybook = new SourceSpec<>(CobolPreprocessor.Copybook.class, null,
-                CopybookParser.builder(),
-                before,
-                SourceSpec.ValidateSource.noop,
-                CopybookAssertions::customizeExecutionContext).after(s -> after);
-        acceptSpec(spec, copybook);
-        return copybook;
-    }
+	public static SourceSpecs copybook(@Nullable String before, @Nullable String after,
+		Consumer<SourceSpec<CobolPreprocessor.Copybook>> spec) {
+		SourceSpec<CobolPreprocessor.Copybook> copybook = new SourceSpec<>(CobolPreprocessor.Copybook.class, null,
+			CopybookParser.builder(),
+			before,
+			SourceSpec.ValidateSource.noop,
+			CopybookAssertions::customizeExecutionContext).after(s -> after);
+		acceptSpec(spec, copybook);
+		return copybook;
+	}
 
-    private static void acceptSpec(Consumer<SourceSpec<CobolPreprocessor.Copybook>> spec, SourceSpec<CobolPreprocessor.Copybook> cobol) {
-        Consumer<CobolPreprocessor.Copybook> userSuppliedAfterRecipe = cobol.getAfterRecipe();
-        cobol.afterRecipe(userSuppliedAfterRecipe::accept);
-        spec.accept(cobol);
-    }
+	private static void acceptSpec(Consumer<SourceSpec<CobolPreprocessor.Copybook>> spec, SourceSpec<CobolPreprocessor.Copybook> cobol) {
+		Consumer<CobolPreprocessor.Copybook> userSuppliedAfterRecipe = cobol.getAfterRecipe();
+		cobol.afterRecipe(userSuppliedAfterRecipe::accept);
+		spec.accept(cobol);
+	}
 }

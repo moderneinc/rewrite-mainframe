@@ -36,74 +36,74 @@ import java.util.Locale;
 @Value
 public class SensitiveSegment implements Trait<Ims.MacroStatement> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    public String getName() {
-        String name = Operands.firstOf(getTree(), "NAME");
-        return name == null ? "" : name;
-    }
+	public String getName() {
+		String name = Operands.firstOf(getTree(), "NAME");
+		return name == null ? "" : name;
+	}
 
-    /**
-     * Whether the segment is the root of the path, from {@code PARENT=0}.
-     */
-    public boolean isRoot() {
-        String parent = Operands.firstOf(getTree(), "PARENT");
-        return parent == null || "0".equals(parent);
-    }
+	/**
+	 * Whether the segment is the root of the path, from {@code PARENT=0}.
+	 */
+	public boolean isRoot() {
+		String parent = Operands.firstOf(getTree(), "PARENT");
+		return parent == null || "0".equals(parent);
+	}
 
-    /**
-     * The segment this one hangs under, or null for the root. A program may only see a segment whose
-     * parents it can see too, so these chain back to the root.
-     */
-    public @Nullable String getParentName() {
-        return isRoot() ? null : Operands.firstOf(getTree(), "PARENT");
-    }
+	/**
+	 * The segment this one hangs under, or null for the root. A program may only see a segment whose
+	 * parents it can see too, so these chain back to the root.
+	 */
+	public @Nullable String getParentName() {
+		return isRoot() ? null : Operands.firstOf(getTree(), "PARENT");
+	}
 
-    /**
-     * What the program may do to this segment, from {@code PROCOPT=}. Where it is left out the PCB's
-     * own applies.
-     */
-    public @Nullable String getProcessingOptions() {
-        return Operands.firstOf(getTree(), "PROCOPT");
-    }
+	/**
+	 * What the program may do to this segment, from {@code PROCOPT=}. Where it is left out the PCB's
+	 * own applies.
+	 */
+	public @Nullable String getProcessingOptions() {
+		return Operands.firstOf(getTree(), "PROCOPT");
+	}
 
-    /**
-     * The fields the program may see, in the order they build the I/O area. Empty for a segment the
-     * program sees whole, which is most of them.
-     */
-    public List<SensitiveField> getSensitiveFields() {
-        List<SensitiveField> fields = new ArrayList<>();
-        for (Statement statement : Definitions.withinSensitiveSegment(cursor)) {
-            new SensitiveField.Matcher().get(new Cursor(cursor.getParentOrThrow(), statement))
-                    .ifPresent(fields::add);
-        }
-        return fields;
-    }
+	/**
+	 * The fields the program may see, in the order they build the I/O area. Empty for a segment the
+	 * program sees whole, which is most of them.
+	 */
+	public List<SensitiveField> getSensitiveFields() {
+		List<SensitiveField> fields = new ArrayList<>();
+		for (Statement statement : Definitions.withinSensitiveSegment(cursor)) {
+			new SensitiveField.Matcher().get(new Cursor(cursor.getParentOrThrow(), statement))
+				.ifPresent(fields::add);
+		}
+		return fields;
+	}
 
-    public @Nullable Pcb getPcb() {
-        return Definitions.pcbOf(cursor);
-    }
+	public @Nullable Pcb getPcb() {
+		return Definitions.pcbOf(cursor);
+	}
 
-    public int getLine() {
-        return Definitions.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Definitions.lineOf(cursor, getTree().getOperation());
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<SensitiveSegment> {
+	public static class Matcher extends SimpleTraitMatcher<SensitiveSegment> {
 
-        @Override
-        protected @Nullable SensitiveSegment test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (!(value instanceof Ims.MacroStatement)) {
-                return null;
-            }
-            Ims.MacroStatement statement = (Ims.MacroStatement) value;
-            return statement.isOperation("SENSEG") && Operands.firstOf(statement, "NAME") != null ?
-                    new SensitiveSegment(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable SensitiveSegment test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (!(value instanceof Ims.MacroStatement)) {
+				return null;
+			}
+			Ims.MacroStatement statement = (Ims.MacroStatement) value;
+			return statement.isOperation("SENSEG") && Operands.firstOf(statement, "NAME") != null ?
+				new SensitiveSegment(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "SENSEG " + getName().toUpperCase(Locale.ROOT);
-    }
+	@Override
+	public String toString() {
+		return "SENSEG " + getName().toUpperCase(Locale.ROOT);
+	}
 }

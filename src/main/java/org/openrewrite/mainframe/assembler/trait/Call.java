@@ -46,199 +46,205 @@ import static java.util.Collections.emptyList;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class Call implements Trait<Assembler.Instruction> {
 
-    /**
-     * The {@code CALL} statement, or the load of the V-con that a branch turns into a call.
-     */
-    Cursor cursor;
+	/**
+	 * The {@code CALL} statement, or the load of the V-con that a branch turns into a call.
+	 */
+	Cursor cursor;
 
-    /**
-     * The name called.
-     */
-    String target;
+	/**
+	 * The name called.
+	 */
+	String target;
 
-    Kind kind;
+	Kind kind;
 
-    /**
-     * The arguments of a {@code CALL macro}, in order, as they were written: a name, or {@code (R11)}
-     * for an address already in a register. Empty for a call that passes its list some other way.
-     */
-    List<String> arguments;
+	/**
+	 * The arguments of a {@code CALL macro}, in order, as they were written: a name, or {@code (R11)}
+	 * for an address already in a register. Empty for a call that passes its list some other way.
+	 */
+	List<String> arguments;
 
-    /**
-     * The parameter list of an execute form call, from {@code MF=(E,list)}, or null.
-     */
-    @Nullable
-    String parameterList;
+	/**
+	 * The parameter list of an execute form call, from {@code MF=(E,list)}, or null.
+	 */
+	@Nullable
+	String parameterList;
 
-    /**
-     * Whether the last argument is flagged, which is what {@code VL} writes and what a called program
-     * counts its arguments by.
-     */
-    boolean variableLength;
+	/**
+	 * Whether the last argument is flagged, which is what {@code VL} writes and what a called program
+	 * counts its arguments by.
+	 */
+	boolean variableLength;
 
-    /**
-     * Whether the call reaches the DL/I language interface rather than a program of the estate. What
-     * such a call reached is a database, which {@link DliCall} reads.
-     */
-    public boolean isDli() {
-        return DliCall.isInterface(target);
-    }
+	/**
+	 * Whether the call reaches the DL/I language interface rather than a program of the estate. What
+	 * such a call reached is a database, which {@link DliCall} reads.
+	 */
+	public boolean isDli() {
+		return DliCall.isInterface(target);
+	}
 
-    public int getLine() {
-        return Statements.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Statements.lineOf(cursor, getTree().getOperation());
+	}
 
-    /**
-     * How the call was written.
-     */
-    public enum Kind {
-        /**
-         * The {@code CALL} macro, which expands to the load and the branch.
-         */
-        CALL_MACRO,
-        /**
-         * A V-type address constant loaded into R15 and branched to, which is what the macro would
-         * have generated and what a program writes when it wants the registers left alone.
-         */
-        V_CON,
-        /**
-         * {@code LINK}, which loads the program if it is not loaded, passes control to it and gets it
-         * back.
-         */
-        LINK,
-        /**
-         * {@code XCTL}, which passes control to the program for good: this one ends.
-         */
-        XCTL,
-        /**
-         * {@code ATTACH}, which starts the program as a task of its own.
-         */
-        ATTACH
-    }
+	/**
+	 * How the call was written.
+	 */
+	public enum Kind {
+		/**
+		 * The {@code CALL} macro, which expands to the load and the branch.
+		 */
+		CALL_MACRO,
+		/**
+		 * A V-type address constant loaded into R15 and branched to, which is what the macro would
+		 * have generated and what a program writes when it wants the registers left alone.
+		 */
+		V_CON,
+		/**
+		 * {@code LINK}, which loads the program if it is not loaded, passes control to it and gets it
+		 * back.
+		 */
+		LINK,
+		/**
+		 * {@code XCTL}, which passes control to the program for good: this one ends.
+		 */
+		XCTL,
+		/**
+		 * {@code ATTACH}, which starts the program as a task of its own.
+		 */
+		ATTACH
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<Call> {
+	public static class Matcher extends SimpleTraitMatcher<Call> {
 
-        @Override
-        protected @Nullable Call test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (!(value instanceof Assembler.Instruction)) {
-                return null;
-            }
-            Assembler.Instruction instruction = (Assembler.Instruction) value;
-            if (instruction.isOperation("CALL")) {
-                return fromMacro(cursor, instruction);
-            }
-            for (Kind kind : new Kind[]{Kind.LINK, Kind.XCTL, Kind.ATTACH}) {
-                if (instruction.isOperation(kind.name())) {
-                    return fromSupervisor(cursor, instruction, kind);
-                }
-            }
-            return fromAddressConstant(cursor, instruction);
-        }
-    }
+		@Override
+		protected @Nullable Call test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (!(value instanceof Assembler.Instruction)) {
+				return null;
+			}
+			Assembler.Instruction instruction = (Assembler.Instruction) value;
+			if (instruction.isOperation("CALL")) {
+				return fromMacro(cursor, instruction);
+			}
+			for (Kind kind : new Kind[] {Kind.LINK, Kind.XCTL, Kind.ATTACH}) {
+				if (instruction.isOperation(kind.name())) {
+					return fromSupervisor(cursor, instruction, kind);
+				}
+			}
+			return fromAddressConstant(cursor, instruction);
+		}
+	}
 
-    /**
-     * {@code LINK EP=CLMU040,PARAM=(A,B),VL=1}, or {@code EPLOC=} for the address of the eight bytes
-     * that hold the name, which the member declares as a constant: {@code PGMNAME DC CL8'CLMU040'}.
-     */
-    private static @Nullable Call fromSupervisor(Cursor cursor, Assembler.Instruction macro, Kind kind) {
-        String target = null;
-        List<String> arguments = emptyList();
-        String parameterList = null;
-        boolean variableLength = false;
-        for (Assembler.Operand operand : macro.getParameters()) {
-            if (operand.isKeyword("EP")) {
-                target = operand.getValue();
-            } else if (operand.isKeyword("EPLOC") && target == null) {
-                String name = Statements.constantOf(cursor, operand.getValue());
-                target = name == null ? null : name.trim();
-            } else if (operand.isKeyword("PARAM")) {
-                arguments = operand.getMembers();
-            } else if (operand.isKeyword("VL")) {
-                variableLength = "1".equals(operand.getValue());
-            } else if (operand.isKeyword("MF")) {
-                List<String> form = operand.getMembers();
-                parameterList = form.size() > 1 ? form.get(1) : null;
-            }
-        }
-        // EPLOC=(R2) addresses the name through a register, which nothing here can read.
-        return target == null || target.isEmpty() || target.startsWith("(") ? null :
-                new Call(cursor, target, kind, arguments, parameterList, variableLength);
-    }
+	/**
+	 * {@code LINK EP=CLMU040,PARAM=(A,B),VL=1}, or {@code EPLOC=} for the address of the eight bytes
+	 * that hold the name, which the member declares as a constant: {@code PGMNAME DC CL8'CLMU040'}.
+	 */
+	private static @Nullable Call fromSupervisor(Cursor cursor, Assembler.Instruction macro, Kind kind) {
+		String target = null;
+		List<String> arguments = emptyList();
+		String parameterList = null;
+		boolean variableLength = false;
+		for (Assembler.Operand operand : macro.getParameters()) {
+			if (operand.isKeyword("EP")) {
+				target = operand.getValue();
+			}
+			else if (operand.isKeyword("EPLOC") && target == null) {
+				String name = Statements.constantOf(cursor, operand.getValue());
+				target = name == null ? null : name.trim();
+			}
+			else if (operand.isKeyword("PARAM")) {
+				arguments = operand.getMembers();
+			}
+			else if (operand.isKeyword("VL")) {
+				variableLength = "1".equals(operand.getValue());
+			}
+			else if (operand.isKeyword("MF")) {
+				List<String> form = operand.getMembers();
+				parameterList = form.size() > 1 ? form.get(1) : null;
+			}
+		}
+		// EPLOC=(R2) addresses the name through a register, which nothing here can read.
+		return target == null || target.isEmpty() || target.startsWith("(") ? null :
+			new Call(cursor, target, kind, arguments, parameterList, variableLength);
+	}
 
-    private static @Nullable Call fromMacro(Cursor cursor, Assembler.Instruction call) {
-        List<Assembler.Operand> operands = call.getParameters();
-        String target = operands.isEmpty() ? null : operands.get(0).getText();
-        if (target == null || target.isEmpty() || target.startsWith("(")) {
-            return null;
-        }
-        List<String> arguments = emptyList();
-        String parameterList = null;
-        boolean variableLength = false;
-        for (Assembler.Operand operand : operands.subList(1, operands.size())) {
-            String text = operand.getText();
-            if (operand.isKeyword("MF")) {
-                List<String> form = operand.getMembers();
-                parameterList = form.size() > 1 ? form.get(1) : null;
-            } else if (text.startsWith("(") && text.endsWith(")")) {
-                arguments = operand.getMembers();
-            } else if ("VL".equalsIgnoreCase(text)) {
-                variableLength = true;
-            }
-        }
-        return new Call(cursor, target, Kind.CALL_MACRO, arguments, parameterList, variableLength);
-    }
+	private static @Nullable Call fromMacro(Cursor cursor, Assembler.Instruction call) {
+		List<Assembler.Operand> operands = call.getParameters();
+		String target = operands.isEmpty() ? null : operands.get(0).getText();
+		if (target == null || target.isEmpty() || target.startsWith("(")) {
+			return null;
+		}
+		List<String> arguments = emptyList();
+		String parameterList = null;
+		boolean variableLength = false;
+		for (Assembler.Operand operand : operands.subList(1, operands.size())) {
+			String text = operand.getText();
+			if (operand.isKeyword("MF")) {
+				List<String> form = operand.getMembers();
+				parameterList = form.size() > 1 ? form.get(1) : null;
+			}
+			else if (text.startsWith("(") && text.endsWith(")")) {
+				arguments = operand.getMembers();
+			}
+			else if ("VL".equalsIgnoreCase(text)) {
+				variableLength = true;
+			}
+		}
+		return new Call(cursor, target, Kind.CALL_MACRO, arguments, parameterList, variableLength);
+	}
 
-    /**
-     * The load half of a V-con call, which is a call only when a branch on R15 follows it.
-     */
-    private static @Nullable Call fromAddressConstant(Cursor cursor, Assembler.Instruction load) {
-        if (!load.isOperation("L") && !load.isOperation("LG") && !load.isOperation("LLGT")) {
-            return null;
-        }
-        if (!isRegister(load.getOperandText(0), 15) || !branchesOnRegister15(cursor)) {
-            return null;
-        }
-        String operand = load.getOperandText(1);
-        String target = Constants.addressOf(operand, 'V');
-        if (target == null && operand != null) {
-            target = Constants.addressOf(Statements.definitionOf(cursor, operand), 'V');
-        }
-        return target == null ? null :
-                new Call(cursor, target, Kind.V_CON, emptyList(), null, false);
-    }
+	/**
+	 * The load half of a V-con call, which is a call only when a branch on R15 follows it.
+	 */
+	private static @Nullable Call fromAddressConstant(Cursor cursor, Assembler.Instruction load) {
+		if (!load.isOperation("L") && !load.isOperation("LG") && !load.isOperation("LLGT")) {
+			return null;
+		}
+		if (!isRegister(load.getOperandText(0), 15) || !branchesOnRegister15(cursor)) {
+			return null;
+		}
+		String operand = load.getOperandText(1);
+		String target = Constants.addressOf(operand, 'V');
+		if (target == null && operand != null) {
+			target = Constants.addressOf(Statements.definitionOf(cursor, operand), 'V');
+		}
+		return target == null ? null :
+			new Call(cursor, target, Kind.V_CON, emptyList(), null, false);
+	}
 
-    /**
-     * Whether one of the next few statements branches on R15 and comes back, which is what turns the
-     * load into a call. The two are written a statement or two apart, with the parameter list being
-     * built between them.
-     */
-    private static boolean branchesOnRegister15(Cursor cursor) {
-        for (Assembler.Instruction instruction : Statements.next(cursor, 3)) {
-            String operation = instruction.getOperation().getUpperText();
-            if ("BALR".equals(operation) || "BASR".equals(operation) || "BASSM".equals(operation)) {
-                return isRegister(instruction.getOperandText(0), 14) &&
-                       isRegister(instruction.getOperandText(1), 15);
-            }
-        }
-        return false;
-    }
+	/**
+	 * Whether one of the next few statements branches on R15 and comes back, which is what turns the
+	 * load into a call. The two are written a statement or two apart, with the parameter list being
+	 * built between them.
+	 */
+	private static boolean branchesOnRegister15(Cursor cursor) {
+		for (Assembler.Instruction instruction : Statements.next(cursor, 3)) {
+			String operation = instruction.getOperation().getUpperText();
+			if ("BALR".equals(operation) || "BASR".equals(operation) || "BASSM".equals(operation)) {
+				return isRegister(instruction.getOperandText(0), 14) &&
+					isRegister(instruction.getOperandText(1), 15);
+			}
+		}
+		return false;
+	}
 
-    /**
-     * Whether an operand names a general register. The equates that give it a name are copied in from
-     * the macro library rather than written here, so the conventional spellings are taken as read.
-     */
-    private static boolean isRegister(@Nullable String operand, int register) {
-        if (operand == null) {
-            return false;
-        }
-        String text = operand.trim().toUpperCase(Locale.ROOT);
-        return text.equals(String.valueOf(register)) || text.equals("R" + register) ||
-               text.equals("GR" + register) || text.equals("REG" + register);
-    }
+	/**
+	 * Whether an operand names a general register. The equates that give it a name are copied in from
+	 * the macro library rather than written here, so the conventional spellings are taken as read.
+	 */
+	private static boolean isRegister(@Nullable String operand, int register) {
+		if (operand == null) {
+			return false;
+		}
+		String text = operand.trim().toUpperCase(Locale.ROOT);
+		return text.equals(String.valueOf(register)) || text.equals("R" + register) ||
+			text.equals("GR" + register) || text.equals("REG" + register);
+	}
 
-    @Override
-    public String toString() {
-        return "CALL " + target + " (" + kind + ")";
-    }
+	@Override
+	public String toString() {
+		return "CALL " + target + " (" + kind + ")";
+	}
 }

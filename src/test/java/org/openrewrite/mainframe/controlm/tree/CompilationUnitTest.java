@@ -28,475 +28,476 @@ import static org.openrewrite.mainframe.controlm.tree.ParserAssertions.controlM;
 
 class CompilationUnitTest implements RewriteTest {
 
-    @Test
-    void definitionLinesHoldingValues() {
-        rewriteRun(
-          controlM(
-            """
-              +---------------------------------- BROWSE -----------------------------------+
-              | MEMNAME CLMJ030         MEMLIB CLM.PROD.JCL                                 |
-              | SET VAR %%RUNDATE=%%$CALCDATE %%ODATE -1                                    |
-              | SET VAR %%LIBS=CLM.PROD.LOADLIB,CLM.PROD.PARMLIB,CLM.TEST.LOADLIB,CLMQA.LIBS|
-              | SET VAR                                                                     |
-              | CTB STEP AT START   NAME CLMRUL01   TYPE RULE                               |
-              |   ARGUMENTS MODE = FULL                                                     |
-              | CTB STEP AT         NAME            TYPE                                    |
-              | =========================================================================== |
-              | SCHEDULE RBC                                                                |
-              | =========================================================================== |
-              | IN       CLMNIGHT_CLMJ020_OK  ODAT                                          |
-              | CONTROL                                                                     |
-              | =========================================================================== |
-              | OUT      CLMNIGHT_CLMJ030_OK  ODAT +                                        |
-              | AUTO-ARCHIVE Y          SYSDB    Y      MAXDAYS      MAXRUNS                |
-              | =========================================================================== |
-              | APPL TYPE                                  APPL VER                         |
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                List<ControlM> lines = ((ControlM.DefinitionSection) cu.getSections().getFirst()).getLines();
-                assertThat(fieldsOf(lines.get(1))).containsExactly("SET VAR=%%RUNDATE=%%$CALCDATE %%ODATE -1");
-                // A value written up to the border is still a value of its own line.
-                assertThat(fieldsOf(lines.get(2)))
-                  .containsExactly("SET VAR=%%LIBS=CLM.PROD.LOADLIB,CLM.PROD.PARMLIB,CLM.TEST.LOADLIB,CLMQA.LIBS");
-                assertThat(fieldsOf(lines.get(3))).containsExactly("SET VAR");
-                assertThat(fieldsOf(lines.get(4))).containsExactly("CTB STEP", "AT=START", "NAME=CLMRUL01", "TYPE=RULE");
-                assertThat(fieldsOf(lines.get(5))).containsExactly("ARGUMENTS=MODE = FULL");
-                assertThat(fieldsOf(lines.get(6))).containsExactly("CTB STEP", "AT", "NAME", "TYPE");
-            })
-          )
-        );
-    }
+	@Test
+	void definitionLinesHoldingValues() {
+		rewriteRun(
+			controlM(
+				"""
+					+---------------------------------- BROWSE -----------------------------------+
+					| MEMNAME CLMJ030         MEMLIB CLM.PROD.JCL                                 |
+					| SET VAR %%RUNDATE=%%$CALCDATE %%ODATE -1                                    |
+					| SET VAR %%LIBS=CLM.PROD.LOADLIB,CLM.PROD.PARMLIB,CLM.TEST.LOADLIB,CLMQA.LIBS|
+					| SET VAR                                                                     |
+					| CTB STEP AT START   NAME CLMRUL01   TYPE RULE                               |
+					|   ARGUMENTS MODE = FULL                                                     |
+					| CTB STEP AT         NAME            TYPE                                    |
+					| =========================================================================== |
+					| SCHEDULE RBC                                                                |
+					| =========================================================================== |
+					| IN       CLMNIGHT_CLMJ020_OK  ODAT                                          |
+					| CONTROL                                                                     |
+					| =========================================================================== |
+					| OUT      CLMNIGHT_CLMJ030_OK  ODAT +                                        |
+					| AUTO-ARCHIVE Y          SYSDB    Y      MAXDAYS      MAXRUNS                |
+					| =========================================================================== |
+					| APPL TYPE                                  APPL VER                         |
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					List<ControlM> lines = ((ControlM.DefinitionSection) cu.getSections().getFirst()).getLines();
+					assertThat(fieldsOf(lines.get(1))).containsExactly("SET VAR=%%RUNDATE=%%$CALCDATE %%ODATE -1");
+					// A value written up to the border is still a value of its own line.
+					assertThat(fieldsOf(lines.get(2)))
+						.containsExactly("SET VAR=%%LIBS=CLM.PROD.LOADLIB,CLM.PROD.PARMLIB,CLM.TEST.LOADLIB,CLMQA.LIBS");
+					assertThat(fieldsOf(lines.get(3))).containsExactly("SET VAR");
+					assertThat(fieldsOf(lines.get(4))).containsExactly("CTB STEP", "AT=START", "NAME=CLMRUL01", "TYPE=RULE");
+					assertThat(fieldsOf(lines.get(5))).containsExactly("ARGUMENTS=MODE = FULL");
+					assertThat(fieldsOf(lines.get(6))).containsExactly("CTB STEP", "AT", "NAME", "TYPE");
+				})
+			)
+		);
+	}
 
-    @Test
-    void blankFile() {
-        rewriteRun(
-          controlM("")
-        );
-    }
+	@Test
+	void blankFile() {
+		rewriteRun(
+			controlM("")
+		);
+	}
 
-    @ParameterizedTest
-    @ValueSource(strings = {
-      "NAME",
-      "N%%",
-      "N..E",
-      "N??E",
-      "N**E",
-      "N--E",
-      "N&&E",
-      "(||)"
+	@ParameterizedTest
+	@ValueSource(strings = {
+		"NAME",
+		"N%%",
+		"N..E",
+		"N??E",
+		"N**E",
+		"N--E",
+		"N&&E",
+		"(||)"
+	})
+	void names(String input) {
+		rewriteRun(
+			controlM(
+				// Code is intentionally shifted since whitespace may exist before the characters.
+				"""
+					+---------------------------------- BROWSE -----------------------------------+
+					  | MEMNAME %s    MEMLIB   PRD.HELLO_WORLD.JCL                             |
+					  | OWNER   HELLO_WORLD    TASKTYPE JOB    PREVENT-NCT2 Y DFLT  N               |
+					  | APPL HELLO_WORLD                         GROUP HELLO_WORLD                  |
+					  | DESC PRINT HELLO WORLD                                                      |
+					  |                                                                             |
+					  | OVERLIB HELLO_WORLD                                       STAT CAL          |
+					  | SCHENV                         SYSTEM ID                  NJE NODE          |
+					  | SET VAR HELLO_WORLD=HELLO_WORLD                                             |
+					  | SET VAR                                                                     |
+					  | CTB STEP AT         NAME            TYPE                                    |
+					  | DOCMEM  HELLO_WORLD    DOCLIB   HELLO.WORLD.TEXT.JOB                        |
+					  | =========================================================================== |
+					  | SCHEDULE RBC                                                                |
+					  | RELATIONSHIP (AND/OR) O                                                     |
+					  | DAYS                                                          DCAL          |
+					  |                                                                    AND/OR   |
+					  |                                                                             |
+					  | WDAYS   0                                                     WCAL          |
+					  | MONTHS  1- Y 2- Y 3- Y 4- Y 5- Y 6- Y 7- Y 8- Y 9- Y 10- Y 11- Y 12- Y      |
+					  | DATES                                                                       |
+					  | CONFCAL          SHIFT       RETRO N MAXWAIT 70  D-CAT                      |
+					  | MINIMUM          PDS                                                        |
+					  | DEFINITION ACTIVE FROM          UNTIL                                       |
+					  | =========================================================================== |
+					  | IN       HELLO_WORLD    ODAT                                                |
+					  | CONTROL                                                                     |
+					  | RESOURCE INIT5                0001          UNICPAL              0001       |
+					  |          STOPALL              0001          DB2S                 0001       |
+					  |                                                                             |
+					  | FROM TIME         +     DAYS    UNTIL TIME      +     DAYS                  |
+					  | DUE OUT TIME      +     DAYS    PRIORITY NN  SAC    CONFIRM                 |
+					  | TIME ZONE:                                                                  |
+					  | =========================================================================== |
+					  | OUT      HELLO_WORLD    ODAT +                                              |
+					  | AUTO-ARCHIVE Y          SYSDB    Y      MAXDAYS      MAXRUNS                |
+					  | SYSOUT OP   (C,D,F,N,R)                                              FROM   |
+					  | MAXRERUN      RERUNMEM                                                      |
+					  | CAPTURE BY   (W - WORD / C - CHAR)                                          |
+					  | CYCLIC TYPE: C                                   INTERVAL         FROM      |
+					  | INTERVAL SEQUENCE: +         +         +         +         +                |
+					  | SPECIFIC TIMES:                                             TOLERANCE       |
+					  |                       +           +           +           +           +     |
+					  |                                                                             |
+					  | STEP RANGE         FR (PGM.PROC)          .          TO          .          |
+					  | ON PGMST ANYSTEP  PROCST          CODES <C0005                        A/O   |
+					  |   DO OK                                                                     |
+					  | ON PGMST ANYSTEP  PROCST          CODES NOTOK                         A/O   |
+					  |   DO IFRERUN  FROM $EXERR   .          TO          .              CONFIRM N |
+					  | ON PGMST ANYSTEP  PROCST          CODES OK                            A/O   |
+					  |   DO SYSOUT   OPT  C PRM C                                            FRM   |
+					  |   DO SYSOUT   OPT  R PRM                                              FRM   |
+					  |   DO                                                                        |
+					  | ON PGMST          PROCST          CODES                               A/O   |
+					  |   DO                                                                        |
+					  | ON SYSOUT                                          FROM     TO        A/O   |
+					  |   DO                                                                        |
+					  | ON VAR                                                                      |
+					  |   DO                                                                        |
+					  | SHOUT WHEN NOTOK    TIME       +     DAYS      TO U-MECO           URGN R   |
+					  |   MS %%JOBNAME ENDED NOTOK!   SUPPORT => H_247  -- J69                      |
+					  | SHOUT WHEN          TIME       +     DAYS      TO                  URGN     |
+					  |   MS                                                                        |
+					  | =========================================================================== |
+					  | APPL TYPE                                  APPL VER                         |
+					  | APPL FORM                                  CM   VER                         |
+					  | INSTREAM JCL: N                                                             |
+					  |                                                                             |
+					""".formatted(input)
+			)
+		);
+	}
+
+	@Test
+	void nullParameters() {
+		rewriteRun(
+			controlM(
+				"""
+					+---------------------------------- BROWSE -----------------------------------+
+					| MEMNAME                MEMLIB                                               |
+					| OWNER                  TASKTYPE         PREVENT-NCT2 DFLT                   |
+					| APPL                                    GROUP                               |
+					| DESC                                                                        |
+					|                                                                             |
+					| OVERLIB                                                   STAT CAL          |
+					| SCHENV                         SYSTEM ID                  NJE NODE          |
+					| SET VAR                                                                     |
+					| CTB STEP AT         NAME            TYPE                                    |
+					| DOCMEM                 DOCLIB                                               |
+					| =========================================================================== |
+					| SCHEDULE RBC                                                                |
+					| RELATIONSHIP (AND/OR) O                                                     |
+					| DAYS                                                          DCAL          |
+					|                                                                    AND/OR   |
+					|                                                                             |
+					| WDAYS   0                                                     WCAL          |
+					| MONTHS  1- Y 2- Y 3- Y 4- Y 5- Y 6- Y 7- Y 8- Y 9- Y 10- Y 11- Y 12- Y      |
+					| DATES                                                                       |
+					| CONFCAL          SHIFT       RETRO N MAXWAIT 70  D-CAT                      |
+					| MINIMUM          PDS                                                        |
+					| DEFINITION ACTIVE FROM          UNTIL                                       |
+					| =========================================================================== |
+					| IN                            ODAT                                          |
+					| CONTROL                                                                     |
+					| RESOURCE INIT5                0001          UNICPAL              0001       |
+					|          STOPALL              0001          DB2S                 0001       |
+					|                                                                             |
+					| FROM TIME         +     DAYS    UNTIL TIME      +     DAYS                  |
+					| DUE OUT TIME      +     DAYS    PRIORITY NN  SAC    CONFIRM                 |
+					| TIME ZONE:                                                                  |
+					| =========================================================================== |
+					| OUT                           ODAT                                          |
+					| AUTO-ARCHIVE Y          SYSDB    Y      MAXDAYS      MAXRUNS                |
+					| SYSOUT OP   (C,D,F,N,R)                                              FROM   |
+					| MAXRERUN      RERUNMEM                                                      |
+					| CAPTURE BY   (W - WORD / C - CHAR)                                          |
+					| CYCLIC TYPE: C                                   INTERVAL         FROM      |
+					| INTERVAL SEQUENCE: +         +         +         +         +                |
+					| SPECIFIC TIMES:                                             TOLERANCE       |
+					|                       +           +           +           +           +     |
+					|                                                                             |
+					| STEP RANGE         FR (PGM.PROC)          .          TO          .          |
+					| ON PGMST ANYSTEP  PROCST          CODES <C0005                        A/O   |
+					|   DO OK                                                                     |
+					| ON PGMST ANYSTEP  PROCST          CODES NOTOK                         A/O   |
+					|   DO IFRERUN  FROM $EXERR   .          TO          .              CONFIRM N |
+					| ON PGMST ANYSTEP  PROCST          CODES OK                            A/O   |
+					|   DO SYSOUT   OPT  C PRM C                                            FRM   |
+					|   DO SYSOUT   OPT  R PRM                                              FRM   |
+					|   DO                                                                        |
+					| ON PGMST          PROCST          CODES                               A/O   |
+					|   DO                                                                        |
+					| ON SYSOUT                                          FROM     TO        A/O   |
+					|   DO                                                                        |
+					| ON VAR                                                                      |
+					|   DO                                                                        |
+					| SHOUT WHEN NOTOK    TIME       +     DAYS      TO U-MECO           URGN R   |
+					|   MS %%JOBNAME ENDED NOTOK!   SUPPORT => H_247  -- J69                      |
+					| SHOUT WHEN          TIME       +     DAYS      TO                  URGN     |
+					|   MS                                                                        |
+					| =========================================================================== |
+					| APPL TYPE                                  APPL VER                         |
+					| APPL FORM                                  CM   VER                         |
+					| INSTREAM JCL: N                                                             |
+					|                                                                             |
+					"""
+			)
+		);
+	}
+
+	@Test
+	void multipleInAndOutNames() {
+		rewriteRun(
+			controlM(
+				"""
+					+---------------------------------- BROWSE -----------------------------------+
+					| MEMNAME                MEMLIB                                               |
+					| OWNER                  TASKTYPE         PREVENT-NCT2 DFLT                   |
+					| APPL                                    GROUP                               |
+					| DESC                                                                        |
+					|                                                                             |
+					| OVERLIB                                                   STAT CAL          |
+					| SCHENV                         SYSTEM ID                  NJE NODE          |
+					| SET VAR                                                                     |
+					| CTB STEP AT         NAME            TYPE                                    |
+					| DOCMEM                 DOCLIB                                               |
+					| =========================================================================== |
+					| SCHEDULE RBC                                                                |
+					| RELATIONSHIP (AND/OR) O                                                     |
+					| DAYS                                                          DCAL          |
+					|                                                                    AND/OR   |
+					|                                                                             |
+					| WDAYS   0                                                     WCAL          |
+					| MONTHS  1- Y 2- Y 3- Y 4- Y 5- Y 6- Y 7- Y 8- Y 9- Y 10- Y 11- Y 12- Y      |
+					| DATES                                                                       |
+					| CONFCAL          SHIFT       RETRO N MAXWAIT 70  D-CAT                      |
+					| MINIMUM          PDS                                                        |
+					| DEFINITION ACTIVE FROM          UNTIL                                       |
+					| =========================================================================== |
+					| IN         NAME ODAT NAME2 ****                                             |
+					|            NAME ODAT NAME2 ****                                             |
+					|            NAME ODAT NAME2 ****                                             |
+					|            NAME ODAT NAME2 ****                                             |
+					| CONTROL                                                                     |
+					| RESOURCE INIT5                0001          UNICPAL              0001       |
+					|          STOPALL              0001          DB2S                 0001       |
+					|                                                                             |
+					| FROM TIME         +     DAYS    UNTIL TIME      +     DAYS                  |
+					| DUE OUT TIME      +     DAYS    PRIORITY NN  SAC    CONFIRM                 |
+					| TIME ZONE:                                                                  |
+					| =========================================================================== |
+					| OUT        NAME ODAT NAME2 ****                                             |
+					|            NAME ODAT NAME2 ****                                             |
+					|            NAME ODAT NAME2 ****                                             |
+					|            NAME ODAT NAME2 ****                                             |
+					| AUTO-ARCHIVE Y          SYSDB    Y      MAXDAYS      MAXRUNS                |
+					| SYSOUT OP   (C,D,F,N,R)                                              FROM   |
+					| MAXRERUN      RERUNMEM                                                      |
+					| CAPTURE BY   (W - WORD / C - CHAR)                                          |
+					| CYCLIC TYPE: C                                   INTERVAL         FROM      |
+					| INTERVAL SEQUENCE: +         +         +         +         +                |
+					| SPECIFIC TIMES:                                             TOLERANCE       |
+					|                       +           +           +           +           +     |
+					|                                                                             |
+					| STEP RANGE         FR (PGM.PROC)          .          TO          .          |
+					| ON PGMST ANYSTEP  PROCST          CODES <C0005                        A/O   |
+					|   DO OK                                                                     |
+					| ON PGMST ANYSTEP  PROCST          CODES NOTOK                         A/O   |
+					|   DO IFRERUN  FROM $EXERR   .          TO          .              CONFIRM N |
+					| ON PGMST ANYSTEP  PROCST          CODES OK                            A/O   |
+					|   DO SYSOUT   OPT  C PRM C                                            FRM   |
+					|   DO SYSOUT   OPT  R PRM                                              FRM   |
+					|   DO                                                                        |
+					| ON PGMST          PROCST          CODES                               A/O   |
+					|   DO                                                                        |
+					| ON SYSOUT                                          FROM     TO        A/O   |
+					|   DO                                                                        |
+					| ON VAR                                                                      |
+					|   DO                                                                        |
+					| SHOUT WHEN NOTOK    TIME       +     DAYS      TO U-MECO           URGN R   |
+					|   MS %%JOBNAME ENDED NOTOK!   SUPPORT => H_247  -- J69                      |
+					| SHOUT WHEN          TIME       +     DAYS      TO                  URGN     |
+					|   MS                                                                        |
+					| =========================================================================== |
+					| APPL TYPE                                  APPL VER                         |
+					| APPL FORM                                  CM   VER                         |
+					| INSTREAM JCL: N                                                             |
+					|                                                                             |
+					"""
+			)
+		);
+	}
+
+	private static List<String> fieldsOf(ControlM line) {
+		var fields = new ArrayList<String>();
+		for (ControlM field : ((ControlM.Line) line).getParameters()) {
+			if (field instanceof ControlM.Parameter parameter) {
+				fields.add(parameter.getOption() + (parameter.getValue() == null ? "" : "=" + parameter.getValue().getText()));
+			}
+			else {
+				fields.add(((ControlM.Word) field).getText());
+			}
+		}
+		return fields;
+	}
+
+	@Test
+	void descWithKeywords() {
+		rewriteRun(
+			controlM(
+				"""
+					+---------------------------------- BROWSE -----------------------------------+
+					| MEMNAME                MEMLIB                                               |
+					| OWNER                  TASKTYPE         PREVENT-NCT2 DFLT                   |
+					| APPL                                    GROUP                               |
+					| DESC  MEMNAME MEMLIB OWNER TASKTYPE | | because it happens.                 |
+					|                                                                             |
+					| OVERLIB                                                   STAT CAL          |
+					| SCHENV                         SYSTEM ID                  NJE NODE          |
+					| SET VAR                                                                     |
+					| CTB STEP AT         NAME            TYPE                                    |
+					| DOCMEM                 DOCLIB                                               |
+					| =========================================================================== |
+					| SCHEDULE RBC                                                                |
+					| RELATIONSHIP (AND/OR) O                                                     |
+					| DAYS                                                          DCAL          |
+					|                                                                    AND/OR   |
+					|                                                                             |
+					| WDAYS   0                                                     WCAL          |
+					| MONTHS  1- Y 2- Y 3- Y 4- Y 5- Y 6- Y 7- Y 8- Y 9- Y 10- Y 11- Y 12- Y      |
+					| DATES                                                                       |
+					| CONFCAL          SHIFT       RETRO N MAXWAIT 70  D-CAT                      |
+					| MINIMUM          PDS                                                        |
+					| DEFINITION ACTIVE FROM          UNTIL                                       |
+					| =========================================================================== |
+					| IN                            ODAT                                          |
+					| CONTROL                                                                     |
+					| RESOURCE INIT5                0001          UNICPAL              0001       |
+					|          STOPALL              0001          DB2S                 0001       |
+					|                                                                             |
+					| FROM TIME         +     DAYS    UNTIL TIME      +     DAYS                  |
+					| DUE OUT TIME      +     DAYS    PRIORITY NN  SAC    CONFIRM                 |
+					| TIME ZONE:                                                                  |
+					| =========================================================================== |
+					| OUT                           ODAT                                          |
+					| AUTO-ARCHIVE Y          SYSDB    Y      MAXDAYS      MAXRUNS                |
+					| SYSOUT OP   (C,D,F,N,R)                                              FROM   |
+					| MAXRERUN      RERUNMEM                                                      |
+					| CAPTURE BY   (W - WORD / C - CHAR)                                          |
+					| CYCLIC TYPE: C                                   INTERVAL         FROM      |
+					| INTERVAL SEQUENCE: +         +         +         +         +                |
+					| SPECIFIC TIMES:                                             TOLERANCE       |
+					|                       +           +           +           +           +     |
+					|                                                                             |
+					| STEP RANGE         FR (PGM.PROC)          .          TO          .          |
+					| ON PGMST ANYSTEP  PROCST          CODES <C0005                        A/O   |
+					|   DO OK                                                                     |
+					| ON PGMST ANYSTEP  PROCST          CODES NOTOK                         A/O   |
+					|   DO IFRERUN  FROM $EXERR   .          TO          .              CONFIRM N |
+					| ON PGMST ANYSTEP  PROCST          CODES OK                            A/O   |
+					|   DO SYSOUT   OPT  C PRM C                                            FRM   |
+					|   DO SYSOUT   OPT  R PRM                                              FRM   |
+					|   DO                                                                        |
+					| ON PGMST          PROCST          CODES                               A/O   |
+					|   DO                                                                        |
+					| ON SYSOUT                                          FROM     TO        A/O   |
+					|   DO                                                                        |
+					| ON VAR                                                                      |
+					|   DO                                                                        |
+					| SHOUT WHEN NOTOK    TIME       +     DAYS      TO U-MECO           URGN R   |
+					|   MS %%JOBNAME ENDED NOTOK!   SUPPORT => H_247  -- J69                      |
+					| SHOUT WHEN          TIME       +     DAYS      TO                  URGN     |
+					|   MS                                                                        |
+					| =========================================================================== |
+					| APPL TYPE                                  APPL VER                         |
+					| APPL FORM                                  CM   VER                         |
+					| INSTREAM JCL: N                                                             |
+					|                                                                             |
+					"""
+			)
+		);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {
+		"ODAT  ",
+		"PREV  ",
+		"STAT  ",
+		"????  ",
+		"****  ",
+		"+123  ",
+		"-123  ",
+		"ODAT +",
+		"ODAT -",
     })
-    void names(String input) {
-        rewriteRun(
-          controlM(
-            // Code is intentionally shifted since whitespace may exist before the characters.
-            """
-              +---------------------------------- BROWSE -----------------------------------+
-                | MEMNAME %s    MEMLIB   PRD.HELLO_WORLD.JCL                             |
-                | OWNER   HELLO_WORLD    TASKTYPE JOB    PREVENT-NCT2 Y DFLT  N               |
-                | APPL HELLO_WORLD                         GROUP HELLO_WORLD                  |
-                | DESC PRINT HELLO WORLD                                                      |
-                |                                                                             |
-                | OVERLIB HELLO_WORLD                                       STAT CAL          |
-                | SCHENV                         SYSTEM ID                  NJE NODE          |
-                | SET VAR HELLO_WORLD=HELLO_WORLD                                             |
-                | SET VAR                                                                     |
-                | CTB STEP AT         NAME            TYPE                                    |
-                | DOCMEM  HELLO_WORLD    DOCLIB   HELLO.WORLD.TEXT.JOB                        |
-                | =========================================================================== |
-                | SCHEDULE RBC                                                                |
-                | RELATIONSHIP (AND/OR) O                                                     |
-                | DAYS                                                          DCAL          |
-                |                                                                    AND/OR   |
-                |                                                                             |
-                | WDAYS   0                                                     WCAL          |
-                | MONTHS  1- Y 2- Y 3- Y 4- Y 5- Y 6- Y 7- Y 8- Y 9- Y 10- Y 11- Y 12- Y      |
-                | DATES                                                                       |
-                | CONFCAL          SHIFT       RETRO N MAXWAIT 70  D-CAT                      |
-                | MINIMUM          PDS                                                        |
-                | DEFINITION ACTIVE FROM          UNTIL                                       |
-                | =========================================================================== |
-                | IN       HELLO_WORLD    ODAT                                                |
-                | CONTROL                                                                     |
-                | RESOURCE INIT5                0001          UNICPAL              0001       |
-                |          STOPALL              0001          DB2S                 0001       |
-                |                                                                             |
-                | FROM TIME         +     DAYS    UNTIL TIME      +     DAYS                  |
-                | DUE OUT TIME      +     DAYS    PRIORITY NN  SAC    CONFIRM                 |
-                | TIME ZONE:                                                                  |
-                | =========================================================================== |
-                | OUT      HELLO_WORLD    ODAT +                                              |
-                | AUTO-ARCHIVE Y          SYSDB    Y      MAXDAYS      MAXRUNS                |
-                | SYSOUT OP   (C,D,F,N,R)                                              FROM   |
-                | MAXRERUN      RERUNMEM                                                      |
-                | CAPTURE BY   (W - WORD / C - CHAR)                                          |
-                | CYCLIC TYPE: C                                   INTERVAL         FROM      |
-                | INTERVAL SEQUENCE: +         +         +         +         +                |
-                | SPECIFIC TIMES:                                             TOLERANCE       |
-                |                       +           +           +           +           +     |
-                |                                                                             |
-                | STEP RANGE         FR (PGM.PROC)          .          TO          .          |
-                | ON PGMST ANYSTEP  PROCST          CODES <C0005                        A/O   |
-                |   DO OK                                                                     |
-                | ON PGMST ANYSTEP  PROCST          CODES NOTOK                         A/O   |
-                |   DO IFRERUN  FROM $EXERR   .          TO          .              CONFIRM N |
-                | ON PGMST ANYSTEP  PROCST          CODES OK                            A/O   |
-                |   DO SYSOUT   OPT  C PRM C                                            FRM   |
-                |   DO SYSOUT   OPT  R PRM                                              FRM   |
-                |   DO                                                                        |
-                | ON PGMST          PROCST          CODES                               A/O   |
-                |   DO                                                                        |
-                | ON SYSOUT                                          FROM     TO        A/O   |
-                |   DO                                                                        |
-                | ON VAR                                                                      |
-                |   DO                                                                        |
-                | SHOUT WHEN NOTOK    TIME       +     DAYS      TO U-MECO           URGN R   |
-                |   MS %%JOBNAME ENDED NOTOK!   SUPPORT => H_247  -- J69                      |
-                | SHOUT WHEN          TIME       +     DAYS      TO                  URGN     |
-                |   MS                                                                        |
-                | =========================================================================== |
-                | APPL TYPE                                  APPL VER                         |
-                | APPL FORM                                  CM   VER                         |
-                | INSTREAM JCL: N                                                             |
-                |                                                                             |
-              """.formatted(input)
-          )
-        );
-    }
-
-    @Test
-    void nullParameters() {
-        rewriteRun(
-          controlM(
-            """
-              +---------------------------------- BROWSE -----------------------------------+
-              | MEMNAME                MEMLIB                                               |
-              | OWNER                  TASKTYPE         PREVENT-NCT2 DFLT                   |
-              | APPL                                    GROUP                               |
-              | DESC                                                                        |
-              |                                                                             |
-              | OVERLIB                                                   STAT CAL          |
-              | SCHENV                         SYSTEM ID                  NJE NODE          |
-              | SET VAR                                                                     |
-              | CTB STEP AT         NAME            TYPE                                    |
-              | DOCMEM                 DOCLIB                                               |
-              | =========================================================================== |
-              | SCHEDULE RBC                                                                |
-              | RELATIONSHIP (AND/OR) O                                                     |
-              | DAYS                                                          DCAL          |
-              |                                                                    AND/OR   |
-              |                                                                             |
-              | WDAYS   0                                                     WCAL          |
-              | MONTHS  1- Y 2- Y 3- Y 4- Y 5- Y 6- Y 7- Y 8- Y 9- Y 10- Y 11- Y 12- Y      |
-              | DATES                                                                       |
-              | CONFCAL          SHIFT       RETRO N MAXWAIT 70  D-CAT                      |
-              | MINIMUM          PDS                                                        |
-              | DEFINITION ACTIVE FROM          UNTIL                                       |
-              | =========================================================================== |
-              | IN                            ODAT                                          |
-              | CONTROL                                                                     |
-              | RESOURCE INIT5                0001          UNICPAL              0001       |
-              |          STOPALL              0001          DB2S                 0001       |
-              |                                                                             |
-              | FROM TIME         +     DAYS    UNTIL TIME      +     DAYS                  |
-              | DUE OUT TIME      +     DAYS    PRIORITY NN  SAC    CONFIRM                 |
-              | TIME ZONE:                                                                  |
-              | =========================================================================== |
-              | OUT                           ODAT                                          |
-              | AUTO-ARCHIVE Y          SYSDB    Y      MAXDAYS      MAXRUNS                |
-              | SYSOUT OP   (C,D,F,N,R)                                              FROM   |
-              | MAXRERUN      RERUNMEM                                                      |
-              | CAPTURE BY   (W - WORD / C - CHAR)                                          |
-              | CYCLIC TYPE: C                                   INTERVAL         FROM      |
-              | INTERVAL SEQUENCE: +         +         +         +         +                |
-              | SPECIFIC TIMES:                                             TOLERANCE       |
-              |                       +           +           +           +           +     |
-              |                                                                             |
-              | STEP RANGE         FR (PGM.PROC)          .          TO          .          |
-              | ON PGMST ANYSTEP  PROCST          CODES <C0005                        A/O   |
-              |   DO OK                                                                     |
-              | ON PGMST ANYSTEP  PROCST          CODES NOTOK                         A/O   |
-              |   DO IFRERUN  FROM $EXERR   .          TO          .              CONFIRM N |
-              | ON PGMST ANYSTEP  PROCST          CODES OK                            A/O   |
-              |   DO SYSOUT   OPT  C PRM C                                            FRM   |
-              |   DO SYSOUT   OPT  R PRM                                              FRM   |
-              |   DO                                                                        |
-              | ON PGMST          PROCST          CODES                               A/O   |
-              |   DO                                                                        |
-              | ON SYSOUT                                          FROM     TO        A/O   |
-              |   DO                                                                        |
-              | ON VAR                                                                      |
-              |   DO                                                                        |
-              | SHOUT WHEN NOTOK    TIME       +     DAYS      TO U-MECO           URGN R   |
-              |   MS %%JOBNAME ENDED NOTOK!   SUPPORT => H_247  -- J69                      |
-              | SHOUT WHEN          TIME       +     DAYS      TO                  URGN     |
-              |   MS                                                                        |
-              | =========================================================================== |
-              | APPL TYPE                                  APPL VER                         |
-              | APPL FORM                                  CM   VER                         |
-              | INSTREAM JCL: N                                                             |
-              |                                                                             |
-              """
-          )
-        );
-    }
-
-    @Test
-    void multipleInAndOutNames() {
-        rewriteRun(
-          controlM(
-            """
-              +---------------------------------- BROWSE -----------------------------------+
-              | MEMNAME                MEMLIB                                               |
-              | OWNER                  TASKTYPE         PREVENT-NCT2 DFLT                   |
-              | APPL                                    GROUP                               |
-              | DESC                                                                        |
-              |                                                                             |
-              | OVERLIB                                                   STAT CAL          |
-              | SCHENV                         SYSTEM ID                  NJE NODE          |
-              | SET VAR                                                                     |
-              | CTB STEP AT         NAME            TYPE                                    |
-              | DOCMEM                 DOCLIB                                               |
-              | =========================================================================== |
-              | SCHEDULE RBC                                                                |
-              | RELATIONSHIP (AND/OR) O                                                     |
-              | DAYS                                                          DCAL          |
-              |                                                                    AND/OR   |
-              |                                                                             |
-              | WDAYS   0                                                     WCAL          |
-              | MONTHS  1- Y 2- Y 3- Y 4- Y 5- Y 6- Y 7- Y 8- Y 9- Y 10- Y 11- Y 12- Y      |
-              | DATES                                                                       |
-              | CONFCAL          SHIFT       RETRO N MAXWAIT 70  D-CAT                      |
-              | MINIMUM          PDS                                                        |
-              | DEFINITION ACTIVE FROM          UNTIL                                       |
-              | =========================================================================== |
-              | IN         NAME ODAT NAME2 ****                                             |
-              |            NAME ODAT NAME2 ****                                             |
-              |            NAME ODAT NAME2 ****                                             |
-              |            NAME ODAT NAME2 ****                                             |
-              | CONTROL                                                                     |
-              | RESOURCE INIT5                0001          UNICPAL              0001       |
-              |          STOPALL              0001          DB2S                 0001       |
-              |                                                                             |
-              | FROM TIME         +     DAYS    UNTIL TIME      +     DAYS                  |
-              | DUE OUT TIME      +     DAYS    PRIORITY NN  SAC    CONFIRM                 |
-              | TIME ZONE:                                                                  |
-              | =========================================================================== |
-              | OUT        NAME ODAT NAME2 ****                                             |
-              |            NAME ODAT NAME2 ****                                             |
-              |            NAME ODAT NAME2 ****                                             |
-              |            NAME ODAT NAME2 ****                                             |
-              | AUTO-ARCHIVE Y          SYSDB    Y      MAXDAYS      MAXRUNS                |
-              | SYSOUT OP   (C,D,F,N,R)                                              FROM   |
-              | MAXRERUN      RERUNMEM                                                      |
-              | CAPTURE BY   (W - WORD / C - CHAR)                                          |
-              | CYCLIC TYPE: C                                   INTERVAL         FROM      |
-              | INTERVAL SEQUENCE: +         +         +         +         +                |
-              | SPECIFIC TIMES:                                             TOLERANCE       |
-              |                       +           +           +           +           +     |
-              |                                                                             |
-              | STEP RANGE         FR (PGM.PROC)          .          TO          .          |
-              | ON PGMST ANYSTEP  PROCST          CODES <C0005                        A/O   |
-              |   DO OK                                                                     |
-              | ON PGMST ANYSTEP  PROCST          CODES NOTOK                         A/O   |
-              |   DO IFRERUN  FROM $EXERR   .          TO          .              CONFIRM N |
-              | ON PGMST ANYSTEP  PROCST          CODES OK                            A/O   |
-              |   DO SYSOUT   OPT  C PRM C                                            FRM   |
-              |   DO SYSOUT   OPT  R PRM                                              FRM   |
-              |   DO                                                                        |
-              | ON PGMST          PROCST          CODES                               A/O   |
-              |   DO                                                                        |
-              | ON SYSOUT                                          FROM     TO        A/O   |
-              |   DO                                                                        |
-              | ON VAR                                                                      |
-              |   DO                                                                        |
-              | SHOUT WHEN NOTOK    TIME       +     DAYS      TO U-MECO           URGN R   |
-              |   MS %%JOBNAME ENDED NOTOK!   SUPPORT => H_247  -- J69                      |
-              | SHOUT WHEN          TIME       +     DAYS      TO                  URGN     |
-              |   MS                                                                        |
-              | =========================================================================== |
-              | APPL TYPE                                  APPL VER                         |
-              | APPL FORM                                  CM   VER                         |
-              | INSTREAM JCL: N                                                             |
-              |                                                                             |
-              """
-          )
-        );
-    }
-
-    private static List<String> fieldsOf(ControlM line) {
-        var fields = new ArrayList<String>();
-        for (ControlM field : ((ControlM.Line) line).getParameters()) {
-            if (field instanceof ControlM.Parameter parameter) {
-                fields.add(parameter.getOption() + (parameter.getValue() == null ? "" : "=" + parameter.getValue().getText()));
-            } else {
-                fields.add(((ControlM.Word) field).getText());
-            }
-        }
-        return fields;
-    }
-
-    @Test
-    void descWithKeywords() {
-        rewriteRun(
-          controlM(
-            """
-              +---------------------------------- BROWSE -----------------------------------+
-              | MEMNAME                MEMLIB                                               |
-              | OWNER                  TASKTYPE         PREVENT-NCT2 DFLT                   |
-              | APPL                                    GROUP                               |
-              | DESC  MEMNAME MEMLIB OWNER TASKTYPE | | because it happens.                 |
-              |                                                                             |
-              | OVERLIB                                                   STAT CAL          |
-              | SCHENV                         SYSTEM ID                  NJE NODE          |
-              | SET VAR                                                                     |
-              | CTB STEP AT         NAME            TYPE                                    |
-              | DOCMEM                 DOCLIB                                               |
-              | =========================================================================== |
-              | SCHEDULE RBC                                                                |
-              | RELATIONSHIP (AND/OR) O                                                     |
-              | DAYS                                                          DCAL          |
-              |                                                                    AND/OR   |
-              |                                                                             |
-              | WDAYS   0                                                     WCAL          |
-              | MONTHS  1- Y 2- Y 3- Y 4- Y 5- Y 6- Y 7- Y 8- Y 9- Y 10- Y 11- Y 12- Y      |
-              | DATES                                                                       |
-              | CONFCAL          SHIFT       RETRO N MAXWAIT 70  D-CAT                      |
-              | MINIMUM          PDS                                                        |
-              | DEFINITION ACTIVE FROM          UNTIL                                       |
-              | =========================================================================== |
-              | IN                            ODAT                                          |
-              | CONTROL                                                                     |
-              | RESOURCE INIT5                0001          UNICPAL              0001       |
-              |          STOPALL              0001          DB2S                 0001       |
-              |                                                                             |
-              | FROM TIME         +     DAYS    UNTIL TIME      +     DAYS                  |
-              | DUE OUT TIME      +     DAYS    PRIORITY NN  SAC    CONFIRM                 |
-              | TIME ZONE:                                                                  |
-              | =========================================================================== |
-              | OUT                           ODAT                                          |
-              | AUTO-ARCHIVE Y          SYSDB    Y      MAXDAYS      MAXRUNS                |
-              | SYSOUT OP   (C,D,F,N,R)                                              FROM   |
-              | MAXRERUN      RERUNMEM                                                      |
-              | CAPTURE BY   (W - WORD / C - CHAR)                                          |
-              | CYCLIC TYPE: C                                   INTERVAL         FROM      |
-              | INTERVAL SEQUENCE: +         +         +         +         +                |
-              | SPECIFIC TIMES:                                             TOLERANCE       |
-              |                       +           +           +           +           +     |
-              |                                                                             |
-              | STEP RANGE         FR (PGM.PROC)          .          TO          .          |
-              | ON PGMST ANYSTEP  PROCST          CODES <C0005                        A/O   |
-              |   DO OK                                                                     |
-              | ON PGMST ANYSTEP  PROCST          CODES NOTOK                         A/O   |
-              |   DO IFRERUN  FROM $EXERR   .          TO          .              CONFIRM N |
-              | ON PGMST ANYSTEP  PROCST          CODES OK                            A/O   |
-              |   DO SYSOUT   OPT  C PRM C                                            FRM   |
-              |   DO SYSOUT   OPT  R PRM                                              FRM   |
-              |   DO                                                                        |
-              | ON PGMST          PROCST          CODES                               A/O   |
-              |   DO                                                                        |
-              | ON SYSOUT                                          FROM     TO        A/O   |
-              |   DO                                                                        |
-              | ON VAR                                                                      |
-              |   DO                                                                        |
-              | SHOUT WHEN NOTOK    TIME       +     DAYS      TO U-MECO           URGN R   |
-              |   MS %%JOBNAME ENDED NOTOK!   SUPPORT => H_247  -- J69                      |
-              | SHOUT WHEN          TIME       +     DAYS      TO                  URGN     |
-              |   MS                                                                        |
-              | =========================================================================== |
-              | APPL TYPE                                  APPL VER                         |
-              | APPL FORM                                  CM   VER                         |
-              | INSTREAM JCL: N                                                             |
-              |                                                                             |
-              """
-          )
-        );
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {
-      "ODAT  ",
-      "PREV  ",
-      "STAT  ",
-      "????  ",
-      "****  ",
-      "+123  ",
-      "-123  ",
-      "ODAT +",
-      "ODAT -",
-    })
-    void outParams(String input) {
-        rewriteRun(
-          controlM(
-            """
-              +---------------------------------- BROWSE -----------------------------------+
-              | MEMNAME                MEMLIB                                               |
-              | OWNER                  TASKTYPE         PREVENT-NCT2 DFLT                   |
-              | APPL                                    GROUP                               |
-              | DESC                                                                        |
-              |                                                                             |
-              | OVERLIB                                                   STAT CAL          |
-              | SCHENV                         SYSTEM ID                  NJE NODE          |
-              | SET VAR                                                                     |
-              | CTB STEP AT         NAME            TYPE                                    |
-              | DOCMEM                 DOCLIB                                               |
-              | =========================================================================== |
-              | SCHEDULE RBC                                                                |
-              | RELATIONSHIP (AND/OR) O                                                     |
-              | DAYS                                                          DCAL          |
-              |                                                                    AND/OR   |
-              |                                                                             |
-              | WDAYS   0                                                     WCAL          |
-              | MONTHS  1- Y 2- Y 3- Y 4- Y 5- Y 6- Y 7- Y 8- Y 9- Y 10- Y 11- Y 12- Y      |
-              | DATES                                                                       |
-              | CONFCAL          SHIFT       RETRO N MAXWAIT 70  D-CAT                      |
-              | MINIMUM          PDS                                                        |
-              | DEFINITION ACTIVE FROM          UNTIL                                       |
-              | =========================================================================== |
-              | IN                            ODAT %s                                    |
-              | CONTROL                                                                     |
-              | RESOURCE INIT5                0001          UNICPAL              0001       |
-              |          STOPALL              0001          DB2S                 0001       |
-              |                                                                             |
-              | FROM TIME         +     DAYS    UNTIL TIME      +     DAYS                  |
-              | DUE OUT TIME      +     DAYS    PRIORITY NN  SAC    CONFIRM                 |
-              | TIME ZONE:                                                                  |
-              | =========================================================================== |
-              | OUT                           ODAT                                          |
-              | AUTO-ARCHIVE Y          SYSDB    Y      MAXDAYS      MAXRUNS                |
-              | SYSOUT OP   (C,D,F,N,R)                                              FROM   |
-              | MAXRERUN      RERUNMEM                                                      |
-              | CAPTURE BY   (W - WORD / C - CHAR)                                          |
-              | CYCLIC TYPE: C                                   INTERVAL         FROM      |
-              | INTERVAL SEQUENCE: +         +         +         +         +                |
-              | SPECIFIC TIMES:                                             TOLERANCE       |
-              |                       +           +           +           +           +     |
-              |                                                                             |
-              | STEP RANGE         FR (PGM.PROC)          .          TO          .          |
-              | ON PGMST ANYSTEP  PROCST          CODES <C0005                        A/O   |
-              |   DO OK                                                                     |
-              | ON PGMST ANYSTEP  PROCST          CODES NOTOK                         A/O   |
-              |   DO IFRERUN  FROM $EXERR   .          TO          .              CONFIRM N |
-              | ON PGMST ANYSTEP  PROCST          CODES OK                            A/O   |
-              |   DO SYSOUT   OPT  C PRM C                                            FRM   |
-              |   DO SYSOUT   OPT  R PRM                                              FRM   |
-              |   DO                                                                        |
-              | ON PGMST          PROCST          CODES                               A/O   |
-              |   DO                                                                        |
-              | ON SYSOUT                                          FROM     TO        A/O   |
-              |   DO                                                                        |
-              | ON VAR                                                                      |
-              |   DO                                                                        |
-              | SHOUT WHEN NOTOK    TIME       +     DAYS      TO U-MECO           URGN R   |
-              |   MS %%JOBNAME ENDED NOTOK!   SUPPORT => H_247  -- J69                      |
-              | SHOUT WHEN          TIME       +     DAYS      TO                  URGN     |
-              |   MS                                                                        |
-              | =========================================================================== |
-              | APPL TYPE                                  APPL VER                         |
-              | APPL FORM                                  CM   VER                         |
-              | INSTREAM JCL: N                                                             |
-              |                                                                             |
-              """.formatted(input)
-          )
-        );
-    }
+	void outParams(String input) {
+		rewriteRun(
+			controlM(
+				"""
+					+---------------------------------- BROWSE -----------------------------------+
+					| MEMNAME                MEMLIB                                               |
+					| OWNER                  TASKTYPE         PREVENT-NCT2 DFLT                   |
+					| APPL                                    GROUP                               |
+					| DESC                                                                        |
+					|                                                                             |
+					| OVERLIB                                                   STAT CAL          |
+					| SCHENV                         SYSTEM ID                  NJE NODE          |
+					| SET VAR                                                                     |
+					| CTB STEP AT         NAME            TYPE                                    |
+					| DOCMEM                 DOCLIB                                               |
+					| =========================================================================== |
+					| SCHEDULE RBC                                                                |
+					| RELATIONSHIP (AND/OR) O                                                     |
+					| DAYS                                                          DCAL          |
+					|                                                                    AND/OR   |
+					|                                                                             |
+					| WDAYS   0                                                     WCAL          |
+					| MONTHS  1- Y 2- Y 3- Y 4- Y 5- Y 6- Y 7- Y 8- Y 9- Y 10- Y 11- Y 12- Y      |
+					| DATES                                                                       |
+					| CONFCAL          SHIFT       RETRO N MAXWAIT 70  D-CAT                      |
+					| MINIMUM          PDS                                                        |
+					| DEFINITION ACTIVE FROM          UNTIL                                       |
+					| =========================================================================== |
+					| IN                            ODAT %s                                    |
+					| CONTROL                                                                     |
+					| RESOURCE INIT5                0001          UNICPAL              0001       |
+					|          STOPALL              0001          DB2S                 0001       |
+					|                                                                             |
+					| FROM TIME         +     DAYS    UNTIL TIME      +     DAYS                  |
+					| DUE OUT TIME      +     DAYS    PRIORITY NN  SAC    CONFIRM                 |
+					| TIME ZONE:                                                                  |
+					| =========================================================================== |
+					| OUT                           ODAT                                          |
+					| AUTO-ARCHIVE Y          SYSDB    Y      MAXDAYS      MAXRUNS                |
+					| SYSOUT OP   (C,D,F,N,R)                                              FROM   |
+					| MAXRERUN      RERUNMEM                                                      |
+					| CAPTURE BY   (W - WORD / C - CHAR)                                          |
+					| CYCLIC TYPE: C                                   INTERVAL         FROM      |
+					| INTERVAL SEQUENCE: +         +         +         +         +                |
+					| SPECIFIC TIMES:                                             TOLERANCE       |
+					|                       +           +           +           +           +     |
+					|                                                                             |
+					| STEP RANGE         FR (PGM.PROC)          .          TO          .          |
+					| ON PGMST ANYSTEP  PROCST          CODES <C0005                        A/O   |
+					|   DO OK                                                                     |
+					| ON PGMST ANYSTEP  PROCST          CODES NOTOK                         A/O   |
+					|   DO IFRERUN  FROM $EXERR   .          TO          .              CONFIRM N |
+					| ON PGMST ANYSTEP  PROCST          CODES OK                            A/O   |
+					|   DO SYSOUT   OPT  C PRM C                                            FRM   |
+					|   DO SYSOUT   OPT  R PRM                                              FRM   |
+					|   DO                                                                        |
+					| ON PGMST          PROCST          CODES                               A/O   |
+					|   DO                                                                        |
+					| ON SYSOUT                                          FROM     TO        A/O   |
+					|   DO                                                                        |
+					| ON VAR                                                                      |
+					|   DO                                                                        |
+					| SHOUT WHEN NOTOK    TIME       +     DAYS      TO U-MECO           URGN R   |
+					|   MS %%JOBNAME ENDED NOTOK!   SUPPORT => H_247  -- J69                      |
+					| SHOUT WHEN          TIME       +     DAYS      TO                  URGN     |
+					|   MS                                                                        |
+					| =========================================================================== |
+					| APPL TYPE                                  APPL VER                         |
+					| APPL FORM                                  CM   VER                         |
+					| INSTREAM JCL: N                                                             |
+					|                                                                             |
+					""".formatted(input)
+			)
+		);
+	}
 }

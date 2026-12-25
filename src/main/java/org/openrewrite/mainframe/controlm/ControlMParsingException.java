@@ -23,8 +23,8 @@ public class ControlMParsingException extends Exception {
 	@Getter
 	private final Path sourcePath;
 
-    public ControlMParsingException(Path sourcePath, String message, Throwable t) {
-        super(message, t);
-        this.sourcePath = sourcePath;
-    }
+	public ControlMParsingException(Path sourcePath, String message, Throwable t) {
+		super(message, t);
+		this.sourcePath = sourcePath;
+	}
 }

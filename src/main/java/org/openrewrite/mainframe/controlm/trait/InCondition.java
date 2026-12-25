@@ -32,68 +32,68 @@ import org.openrewrite.trait.Trait;
 @Value
 public class InCondition implements Trait<ControlM> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    public String getName() {
-        ControlM.Element element = element();
-        if (element != null) {
-            String name = element.getAttributeText("NAME");
-            return name == null ? "" : name;
-        }
-        ControlM.Word name = ((ControlM.Input.NameParameter) cursor.getValue()).getName();
-        return name == null ? "" : withoutLogic(name.getText());
-    }
+	public String getName() {
+		ControlM.Element element = element();
+		if (element != null) {
+			String name = element.getAttributeText("NAME");
+			return name == null ? "" : name;
+		}
+		ControlM.Word name = ((ControlM.Input.NameParameter) cursor.getValue()).getName();
+		return name == null ? "" : withoutLogic(name.getText());
+	}
 
-    /**
-     * The panel writes an OR, a NOT and the opening parenthesis of a group in front of the name, and
-     * the closing parenthesis after it. None of them is part of the name.
-     */
-    private static String withoutLogic(String written) {
-        int start = 0;
-        int end = written.length();
-        while (start < end && "(|\u00AC\\".indexOf(written.charAt(start)) >= 0) {
-            start++;
-        }
-        while (end > start && written.charAt(end - 1) == ')') {
-            end--;
-        }
-        return written.substring(start, end);
-    }
+	/**
+	 * The panel writes an OR, a NOT and the opening parenthesis of a group in front of the name, and
+	 * the closing parenthesis after it. None of them is part of the name.
+	 */
+	private static String withoutLogic(String written) {
+		int start = 0;
+		int end = written.length();
+		while (start < end && "(|\u00AC\\".indexOf(written.charAt(start)) >= 0) {
+			start++;
+		}
+		while (end > start && written.charAt(end - 1) == ')') {
+			end--;
+		}
+		return written.substring(start, end);
+	}
 
-    /**
-     * The run the condition has to have been added on: {@code ODAT} for today's, {@code PREV} for the
-     * one before, which is how a job waits on the work of the night before.
-     */
-    public @Nullable String getDate() {
-        ControlM.Element element = element();
-        if (element != null) {
-            return element.getAttributeText("ODATE");
-        }
-        ControlM.Parameter date = ((ControlM.Input.NameParameter) cursor.getValue()).getDate();
-        return date == null ? null : date.getOption();
-    }
+	/**
+	 * The run the condition has to have been added on: {@code ODAT} for today's, {@code PREV} for the
+	 * one before, which is how a job waits on the work of the night before.
+	 */
+	public @Nullable String getDate() {
+		ControlM.Element element = element();
+		if (element != null) {
+			return element.getAttributeText("ODATE");
+		}
+		ControlM.Parameter date = ((ControlM.Input.NameParameter) cursor.getValue()).getDate();
+		return date == null ? null : date.getOption();
+	}
 
-    private ControlM.@Nullable Element element() {
-        Object value = cursor.getValue();
-        return value instanceof ControlM.Element ? (ControlM.Element) value : null;
-    }
+	private ControlM.@Nullable Element element() {
+		Object value = cursor.getValue();
+		return value instanceof ControlM.Element ? (ControlM.Element) value : null;
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<InCondition> {
+	public static class Matcher extends SimpleTraitMatcher<InCondition> {
 
-        @Override
-        protected @Nullable InCondition test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (value instanceof ControlM.Element && ((ControlM.Element) value).isName("INCOND")) {
-                return new InCondition(cursor);
-            }
-            // A name parameter with no name is a date the panel wrote on its own, which names nothing.
-            return value instanceof ControlM.Input.NameParameter &&
-                   ((ControlM.Input.NameParameter) value).getName() != null ? new InCondition(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable InCondition test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (value instanceof ControlM.Element && ((ControlM.Element) value).isName("INCOND")) {
+				return new InCondition(cursor);
+			}
+			// A name parameter with no name is a date the panel wrote on its own, which names nothing.
+			return value instanceof ControlM.Input.NameParameter &&
+				((ControlM.Input.NameParameter) value).getName() != null ? new InCondition(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "IN " + getName() + (getDate() == null ? "" : " " + getDate());
-    }
+	@Override
+	public String toString() {
+		return "IN " + getName() + (getDate() == null ? "" : " " + getDate());
+	}
 }

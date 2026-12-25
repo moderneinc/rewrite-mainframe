@@ -36,31 +36,31 @@ import java.util.List;
 @Value
 public class InStreamLinkEditDeck {
 
-    /**
-     * The DD the deck was written under: {@code SYSLIN}, which the binder reads its object modules and
-     * control statements from, or the {@code SYSIN} that a compile-and-link procedure concatenates to
-     * it.
-     */
-    String ddName;
+	/**
+	 * The DD the deck was written under: {@code SYSLIN}, which the binder reads its object modules and
+	 * control statements from, or the {@code SYSIN} that a compile-and-link procedure concatenates to
+	 * it.
+	 */
+	String ddName;
 
-    /**
-     * The one-based line of the job the deck's first card is written on.
-     */
-    int line;
+	/**
+	 * The one-based line of the job the deck's first card is written on.
+	 */
+	int line;
 
-    LinkEdit.CompilationUnit deck;
+	LinkEdit.CompilationUnit deck;
 
-    public static List<InStreamLinkEditDeck> of(Jcl.CompilationUnit cu) {
-        List<InStreamLinkEditDeck> decks = new ArrayList<>();
-        for (InStreamCards cards : InStreamCards.of(cu)) {
-            // A DD name reads without the procedure step an override names, so //LKED.SYSIN is the
-            // same DD as //SYSIN.
-            if (("SYSLIN".equalsIgnoreCase(cards.getDdName()) || "SYSIN".equalsIgnoreCase(cards.getDdName())) &&
-                LinkEditLineReader.isLinkEditDeck(cards.getText())) {
-                decks.add(new InStreamLinkEditDeck(cards.getDdName(), cards.getLine(),
-                        LinkEditParser.parse(cu.getSourcePath(), cards.getText())));
-            }
-        }
-        return decks;
-    }
+	public static List<InStreamLinkEditDeck> of(Jcl.CompilationUnit cu) {
+		List<InStreamLinkEditDeck> decks = new ArrayList<>();
+		for (InStreamCards cards : InStreamCards.of(cu)) {
+			// A DD name reads without the procedure step an override names, so //LKED.SYSIN is the
+			// same DD as //SYSIN.
+			if (("SYSLIN".equalsIgnoreCase(cards.getDdName()) || "SYSIN".equalsIgnoreCase(cards.getDdName())) &&
+				LinkEditLineReader.isLinkEditDeck(cards.getText())) {
+				decks.add(new InStreamLinkEditDeck(cards.getDdName(), cards.getLine(),
+					LinkEditParser.parse(cu.getSourcePath(), cards.getText())));
+			}
+		}
+		return decks;
+	}
 }

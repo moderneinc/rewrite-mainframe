@@ -39,98 +39,98 @@ import static java.util.stream.Collectors.toList;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class PreprocessorAssertions {
 
-    static void customizeExecutionContext(ExecutionContext ctx) {
-    }
+	static void customizeExecutionContext(ExecutionContext ctx) {
+	}
 
-    public static SourceSpecs cobolPreprocess(@Nullable String before) {
-        return cobolPreprocess(before, s -> {
-        });
-    }
+	public static SourceSpecs cobolPreprocess(@Nullable String before) {
+		return cobolPreprocess(before, s -> {
+		});
+	}
 
-    public static SourceSpecs cobolPreprocess(@Nullable String before, Consumer<SourceSpec<CobolPreprocessor.CompilationUnit>> spec) {
-        SourceSpec<CobolPreprocessor.CompilationUnit> cobol = new SourceSpec<>(
-                CobolPreprocessor.CompilationUnit.class, null,
-                CobolPreprocessorParser.builder(),
-                before,
-                SourceSpec.ValidateSource.noop,
-                PreprocessorAssertions::customizeExecutionContext);
-        acceptPreprocessorSpec(spec, cobol);
-        return cobol;
-    }
+	public static SourceSpecs cobolPreprocess(@Nullable String before, Consumer<SourceSpec<CobolPreprocessor.CompilationUnit>> spec) {
+		SourceSpec<CobolPreprocessor.CompilationUnit> cobol = new SourceSpec<>(
+			CobolPreprocessor.CompilationUnit.class, null,
+			CobolPreprocessorParser.builder(),
+			before,
+			SourceSpec.ValidateSource.noop,
+			PreprocessorAssertions::customizeExecutionContext);
+		acceptPreprocessorSpec(spec, cobol);
+		return cobol;
+	}
 
-    public static SourceSpecs cobolPreprocess(@Nullable String before, @Nullable String after) {
-        return cobolPreprocess(before, after, s -> {
-        });
-    }
+	public static SourceSpecs cobolPreprocess(@Nullable String before, @Nullable String after) {
+		return cobolPreprocess(before, after, s -> {
+		});
+	}
 
-    public static SourceSpecs cobolPreprocess(@Nullable String before, @Nullable String after,
-                                              Consumer<SourceSpec<CobolPreprocessor.CompilationUnit>> spec) {
-        SourceSpec<CobolPreprocessor.CompilationUnit> cobol = new SourceSpec<>(CobolPreprocessor.CompilationUnit.class, null,
-                CobolPreprocessorParser.builder(),
-                before,
-                SourceSpec.ValidateSource.noop,
-                PreprocessorAssertions::customizeExecutionContext).after(s -> after);
-        acceptPreprocessorSpec(spec, cobol);
-        return cobol;
-    }
+	public static SourceSpecs cobolPreprocess(@Nullable String before, @Nullable String after,
+		Consumer<SourceSpec<CobolPreprocessor.CompilationUnit>> spec) {
+		SourceSpec<CobolPreprocessor.CompilationUnit> cobol = new SourceSpec<>(CobolPreprocessor.CompilationUnit.class, null,
+			CobolPreprocessorParser.builder(),
+			before,
+			SourceSpec.ValidateSource.noop,
+			PreprocessorAssertions::customizeExecutionContext).after(s -> after);
+		acceptPreprocessorSpec(spec, cobol);
+		return cobol;
+	}
 
-    public static SourceSpecs cobolPreprocessorCopy(@Nullable String before) {
-        return cobolPreprocessorCopy(before, s -> {
-        });
-    }
+	public static SourceSpecs cobolPreprocessorCopy(@Nullable String before) {
+		return cobolPreprocessorCopy(before, s -> {
+		});
+	}
 
-    public static SourceSpecs cobolPreprocessorCopy(@Nullable String before, Consumer<SourceSpec<CobolPreprocessor.CompilationUnit>> spec) {
-        List<SourceFile> copybooks = getCopybookSources();
+	public static SourceSpecs cobolPreprocessorCopy(@Nullable String before, Consumer<SourceSpec<CobolPreprocessor.CompilationUnit>> spec) {
+		List<SourceFile> copybooks = getCopybookSources();
 
-        SourceSpec<CobolPreprocessor.CompilationUnit> cobol = new SourceSpec<>(CobolPreprocessor.CompilationUnit.class, null,
-                CobolPreprocessorParser.builder()
-                        .copybooks(copybooks),
-                before,
-                SourceSpec.ValidateSource.noop,
-                PreprocessorAssertions::customizeExecutionContext);
-        acceptPreprocessorSpec(spec, cobol);
-        return cobol;
-    }
+		SourceSpec<CobolPreprocessor.CompilationUnit> cobol = new SourceSpec<>(CobolPreprocessor.CompilationUnit.class, null,
+			CobolPreprocessorParser.builder()
+				.copybooks(copybooks),
+			before,
+			SourceSpec.ValidateSource.noop,
+			PreprocessorAssertions::customizeExecutionContext);
+		acceptPreprocessorSpec(spec, cobol);
+		return cobol;
+	}
 
-    public static SourceSpecs cobolPreprocessorCopy(@Nullable String before, @Nullable String after) {
-        return cobolPreprocessorCopy(before, after, s -> {
-        });
-    }
+	public static SourceSpecs cobolPreprocessorCopy(@Nullable String before, @Nullable String after) {
+		return cobolPreprocessorCopy(before, after, s -> {
+		});
+	}
 
-    public static SourceSpecs cobolPreprocessorCopy(@Nullable String before, @Nullable String after,
-                                                    Consumer<SourceSpec<CobolPreprocessor.CompilationUnit>> spec) {
-        List<SourceFile> copybooks = getCopybookSources();
+	public static SourceSpecs cobolPreprocessorCopy(@Nullable String before, @Nullable String after,
+		Consumer<SourceSpec<CobolPreprocessor.CompilationUnit>> spec) {
+		List<SourceFile> copybooks = getCopybookSources();
 
-        SourceSpec<CobolPreprocessor.CompilationUnit> cobol = new SourceSpec<>(CobolPreprocessor.CompilationUnit.class, null,
-                CobolPreprocessorParser.builder()
-                        .copybooks(copybooks),
-                before,
-                SourceSpec.ValidateSource.noop,
-                PreprocessorAssertions::customizeExecutionContext).after(s -> after);
-        acceptPreprocessorSpec(spec, cobol);
-        return cobol;
-    }
+		SourceSpec<CobolPreprocessor.CompilationUnit> cobol = new SourceSpec<>(CobolPreprocessor.CompilationUnit.class, null,
+			CobolPreprocessorParser.builder()
+				.copybooks(copybooks),
+			before,
+			SourceSpec.ValidateSource.noop,
+			PreprocessorAssertions::customizeExecutionContext).after(s -> after);
+		acceptPreprocessorSpec(spec, cobol);
+		return cobol;
+	}
 
-    private static void acceptPreprocessorSpec(Consumer<SourceSpec<CobolPreprocessor.CompilationUnit>> spec, SourceSpec<CobolPreprocessor.CompilationUnit> cobol) {
-        Consumer<CobolPreprocessor.CompilationUnit> userSuppliedAfterRecipe = cobol.getAfterRecipe();
-        cobol.afterRecipe(userSuppliedAfterRecipe::accept);
-        spec.accept(cobol);
-    }
+	private static void acceptPreprocessorSpec(Consumer<SourceSpec<CobolPreprocessor.CompilationUnit>> spec, SourceSpec<CobolPreprocessor.CompilationUnit> cobol) {
+		Consumer<CobolPreprocessor.CompilationUnit> userSuppliedAfterRecipe = cobol.getAfterRecipe();
+		cobol.afterRecipe(userSuppliedAfterRecipe::accept);
+		spec.accept(cobol);
+	}
 
-    private static List<SourceFile> getCopybookSources() {
-        try(ScanResult scan = new ClassGraph().scan()) {
-            List<Parser.Input> copyInputs = scan.getResourcesWithExtension("cpy").stream()
-                    .map(res -> new Parser.Input(Paths.get(res.getPath()), () -> {
-                        try {
-                            return new ByteArrayInputStream(res.getContentAsString().getBytes());
-                        } catch (IOException e) {
-                            throw new RuntimeException(e);
-                        }
-                    }))
-                    .collect(toList());
-            return CopybookParser.builder().build()
-                    .parseInputs(copyInputs, null, new InMemoryExecutionContext())
-                    .collect(toList());
-        }
-    }
+	private static List<SourceFile> getCopybookSources() {
+		try (ScanResult scan = new ClassGraph().scan()) {
+			List<Parser.Input> copyInputs = scan.getResourcesWithExtension("cpy").stream()
+				.map(res -> new Parser.Input(Paths.get(res.getPath()), () -> {
+					try {
+						return new ByteArrayInputStream(res.getContentAsString().getBytes());
+					} catch (IOException e) {
+						throw new RuntimeException(e);
+					}
+				}))
+				.collect(toList());
+			return CopybookParser.builder().build()
+				.parseInputs(copyInputs, null, new InMemoryExecutionContext())
+				.collect(toList());
+		}
+	}
 }

@@ -32,32 +32,32 @@ import java.util.concurrent.atomic.AtomicReference;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Names {
 
-    /**
-     * The first word of {@code tree}, which for a data reference is the name itself and for a
-     * qualified reference like {@code BALANCE OF ACCOUNT} is the qualified name. Null when the
-     * subtree holds no word.
-     */
-    public static @Nullable String of(@Nullable Cobol tree) {
-        if (tree == null) {
-            return null;
-        }
-        if (tree instanceof Cobol.Word) {
-            return ((Cobol.Word) tree).getWord();
-        }
-        return new CobolIsoVisitor<AtomicReference<String>>() {
-            @Override
-            public Cobol.Word visitWord(Cobol.Word word, AtomicReference<String> first) {
-                first.compareAndSet(null, word.getWord());
-                return word;
-            }
-        }.reduce(tree, new AtomicReference<>()).get();
-    }
+	/**
+	 * The first word of {@code tree}, which for a data reference is the name itself and for a
+	 * qualified reference like {@code BALANCE OF ACCOUNT} is the qualified name. Null when the
+	 * subtree holds no word.
+	 */
+	public static @Nullable String of(@Nullable Cobol tree) {
+		if (tree == null) {
+			return null;
+		}
+		if (tree instanceof Cobol.Word) {
+			return ((Cobol.Word) tree).getWord();
+		}
+		return new CobolIsoVisitor<AtomicReference<String>>() {
+			@Override
+			public Cobol.Word visitWord(Cobol.Word word, AtomicReference<String> first) {
+				first.compareAndSet(null, word.getWord());
+				return word;
+			}
+		}.reduce(tree, new AtomicReference<>()).get();
+	}
 
-    /**
-     * As {@link #of}, upper cased. COBOL names are not case sensitive but source is written both ways.
-     */
-    public static @Nullable String upperOf(@Nullable Cobol tree) {
-        String name = of(tree);
-        return name == null ? null : name.toUpperCase(Locale.ROOT);
-    }
+	/**
+	 * As {@link #of}, upper cased. COBOL names are not case sensitive but source is written both ways.
+	 */
+	public static @Nullable String upperOf(@Nullable Cobol tree) {
+		String name = of(tree);
+		return name == null ? null : name.toUpperCase(Locale.ROOT);
+	}
 }

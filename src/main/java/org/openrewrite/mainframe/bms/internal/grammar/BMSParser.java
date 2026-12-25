@@ -15,6 +15,7 @@
  */
 // Generated from src/main/antlr-bms/BMSParser.g4 by ANTLR 4.13.2
 package org.openrewrite.mainframe.bms.internal.grammar;
+
 import org.antlr.v4.runtime.atn.*;
 import org.antlr.v4.runtime.dfa.DFA;
 import org.antlr.v4.runtime.*;
@@ -26,24 +27,27 @@ import java.util.ArrayList;
 
 @SuppressWarnings({"all", "warnings", "unchecked", "unused", "cast", "CheckReturnValue", "this-escape"})
 public class BMSParser extends Parser {
-	static { RuntimeMetaData.checkVersion("4.13.2", RuntimeMetaData.VERSION); }
+	static {
+		RuntimeMetaData.checkVersion("4.13.2", RuntimeMetaData.VERSION);
+	}
 
 	protected static final DFA[] _decisionToDFA;
 	protected static final PredictionContextCache _sharedContextCache =
 		new PredictionContextCache();
 	public static final int
-		UTF_8_BOM=1, WS=2, EOL=3, BMS_NAMED=4, BMS_STATEMENT=5, BMS_CONTINUATION=6, 
-		COMMENT=7, UNKNOWN=8, STRINGLITERAL=9, TEXT=10, BMS_CA_START=11, BMS_STRINGLITERAL=12, 
-		BMS_TEXT=13, COMMENT_CA_START=14, COMMENT_TEXT=15, UNKNOWN_WS=16, UNKNOWN_CA_START=17, 
-		UNKNOWN_STRINGLITERAL=18, UNKNOWN_TEXT=19;
+		UTF_8_BOM = 1, WS = 2, EOL = 3, BMS_NAMED = 4, BMS_STATEMENT = 5, BMS_CONTINUATION = 6,
+		COMMENT = 7, UNKNOWN = 8, STRINGLITERAL = 9, TEXT = 10, BMS_CA_START = 11, BMS_STRINGLITERAL = 12,
+		BMS_TEXT = 13, COMMENT_CA_START = 14, COMMENT_TEXT = 15, UNKNOWN_WS = 16, UNKNOWN_CA_START = 17,
+		UNKNOWN_STRINGLITERAL = 18, UNKNOWN_TEXT = 19;
 	public static final int
-		RULE_compilationUnit = 0, RULE_statement = 1, RULE_bms = 2, RULE_bmsWord = 3, 
-		RULE_bmsSequenceArea = 4, RULE_comment = 5, RULE_commentWord = 6, RULE_commentSequenceArea = 7, 
+		RULE_compilationUnit = 0, RULE_statement = 1, RULE_bms = 2, RULE_bmsWord = 3,
+		RULE_bmsSequenceArea = 4, RULE_comment = 5, RULE_commentWord = 6, RULE_commentSequenceArea = 7,
 		RULE_unknown = 8, RULE_unknownWord = 9, RULE_unknownSequenceArea = 10;
+
 	private static String[] makeRuleNames() {
 		return new String[] {
-			"compilationUnit", "statement", "bms", "bmsWord", "bmsSequenceArea", 
-			"comment", "commentWord", "commentSequenceArea", "unknown", "unknownWord", 
+			"compilationUnit", "statement", "bms", "bmsWord", "bmsSequenceArea",
+			"comment", "commentWord", "commentSequenceArea", "unknown", "unknownWord",
 			"unknownSequenceArea"
 		};
 	}
@@ -55,11 +59,12 @@ public class BMSParser extends Parser {
 		};
 	}
 	private static final String[] _LITERAL_NAMES = makeLiteralNames();
+
 	private static String[] makeSymbolicNames() {
 		return new String[] {
-			null, "UTF_8_BOM", "WS", "EOL", "BMS_NAMED", "BMS_STATEMENT", "BMS_CONTINUATION", 
-			"COMMENT", "UNKNOWN", "STRINGLITERAL", "TEXT", "BMS_CA_START", "BMS_STRINGLITERAL", 
-			"BMS_TEXT", "COMMENT_CA_START", "COMMENT_TEXT", "UNKNOWN_WS", "UNKNOWN_CA_START", 
+			null, "UTF_8_BOM", "WS", "EOL", "BMS_NAMED", "BMS_STATEMENT", "BMS_CONTINUATION",
+			"COMMENT", "UNKNOWN", "STRINGLITERAL", "TEXT", "BMS_CA_START", "BMS_STRINGLITERAL",
+			"BMS_TEXT", "COMMENT_CA_START", "COMMENT_TEXT", "UNKNOWN_WS", "UNKNOWN_CA_START",
 			"UNKNOWN_STRINGLITERAL", "UNKNOWN_TEXT"
 		};
 	}
@@ -71,6 +76,7 @@ public class BMSParser extends Parser {
 	 */
 	@Deprecated
 	public static final String[] tokenNames;
+
 	static {
 		tokenNames = new String[_SYMBOLIC_NAMES.length];
 		for (int i = 0; i < tokenNames.length; i++) {
@@ -98,46 +104,65 @@ public class BMSParser extends Parser {
 	}
 
 	@Override
-	public String getGrammarFileName() { return "BMSParser.g4"; }
+	public String getGrammarFileName() {
+		return "BMSParser.g4";
+	}
 
 	@Override
-	public String[] getRuleNames() { return ruleNames; }
+	public String[] getRuleNames() {
+		return ruleNames;
+	}
 
 	@Override
-	public String getSerializedATN() { return _serializedATN; }
+	public String getSerializedATN() {
+		return _serializedATN;
+	}
 
 	@Override
-	public ATN getATN() { return _ATN; }
+	public ATN getATN() {
+		return _ATN;
+	}
 
 	public BMSParser(TokenStream input) {
 		super(input);
-		_interp = new ParserATNSimulator(this,_ATN,_decisionToDFA,_sharedContextCache);
+		_interp = new ParserATNSimulator(this, _ATN, _decisionToDFA, _sharedContextCache);
 	}
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class CompilationUnitContext extends ParserRuleContext {
-		public TerminalNode EOF() { return getToken(BMSParser.EOF, 0); }
+		public TerminalNode EOF() {
+			return getToken(BMSParser.EOF, 0);
+		}
+
 		public List<StatementContext> statement() {
 			return getRuleContexts(StatementContext.class);
 		}
+
 		public StatementContext statement(int i) {
-			return getRuleContext(StatementContext.class,i);
+			return getRuleContext(StatementContext.class, i);
 		}
+
 		public CompilationUnitContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_compilationUnit; }
+
+		@Override public int getRuleIndex() {
+			return RULE_compilationUnit;
+		}
+
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).enterCompilationUnit(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).enterCompilationUnit(this);
 		}
+
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).exitCompilationUnit(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).exitCompilationUnit(this);
 		}
+
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof BMSParserVisitor ) return ((BMSParserVisitor<? extends T>)visitor).visitCompilationUnit(this);
+			if (visitor instanceof BMSParserVisitor) return ((BMSParserVisitor<? extends T>) visitor).visitCompilationUnit(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -149,22 +174,22 @@ public class BMSParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(25);
-			_errHandler.sync(this);
-			_la = _input.LA(1);
-			while ((((_la) & ~0x3f) == 0 && ((1L << _la) & 962560L) != 0)) {
-				{
-				{
-				setState(22);
-				statement();
-				}
-				}
-				setState(27);
+				setState(25);
 				_errHandler.sync(this);
 				_la = _input.LA(1);
-			}
-			setState(28);
-			match(EOF);
+				while ((((_la) & ~0x3f) == 0 && ((1L << _la) & 962560L) != 0)) {
+					{
+						{
+							setState(22);
+							statement();
+						}
+					}
+					setState(27);
+					_errHandler.sync(this);
+					_la = _input.LA(1);
+				}
+				setState(28);
+				match(EOF);
 			}
 		}
 		catch (RecognitionException re) {
@@ -181,29 +206,38 @@ public class BMSParser extends Parser {
 	@SuppressWarnings("CheckReturnValue")
 	public static class StatementContext extends ParserRuleContext {
 		public BmsContext bms() {
-			return getRuleContext(BmsContext.class,0);
+			return getRuleContext(BmsContext.class, 0);
 		}
+
 		public CommentContext comment() {
-			return getRuleContext(CommentContext.class,0);
+			return getRuleContext(CommentContext.class, 0);
 		}
+
 		public UnknownContext unknown() {
-			return getRuleContext(UnknownContext.class,0);
+			return getRuleContext(UnknownContext.class, 0);
 		}
+
 		public StatementContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_statement; }
+
+		@Override public int getRuleIndex() {
+			return RULE_statement;
+		}
+
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).enterStatement(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).enterStatement(this);
 		}
+
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).exitStatement(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).exitStatement(this);
 		}
+
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof BMSParserVisitor ) return ((BMSParserVisitor<? extends T>)visitor).visitStatement(this);
+			if (visitor instanceof BMSParserVisitor) return ((BMSParserVisitor<? extends T>) visitor).visitStatement(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -215,32 +249,32 @@ public class BMSParser extends Parser {
 			setState(33);
 			_errHandler.sync(this);
 			switch (_input.LA(1)) {
-			case BMS_STRINGLITERAL:
-			case BMS_TEXT:
-				enterOuterAlt(_localctx, 1);
+				case BMS_STRINGLITERAL:
+				case BMS_TEXT:
+					enterOuterAlt(_localctx, 1);
 				{
-				setState(30);
-				bms();
+					setState(30);
+					bms();
 				}
-				break;
-			case COMMENT_TEXT:
-				enterOuterAlt(_localctx, 2);
+					break;
+				case COMMENT_TEXT:
+					enterOuterAlt(_localctx, 2);
 				{
-				setState(31);
-				comment();
+					setState(31);
+					comment();
 				}
-				break;
-			case UNKNOWN_CA_START:
-			case UNKNOWN_STRINGLITERAL:
-			case UNKNOWN_TEXT:
-				enterOuterAlt(_localctx, 3);
+					break;
+				case UNKNOWN_CA_START:
+				case UNKNOWN_STRINGLITERAL:
+				case UNKNOWN_TEXT:
+					enterOuterAlt(_localctx, 3);
 				{
-				setState(32);
-				unknown();
+					setState(32);
+					unknown();
 				}
-				break;
-			default:
-				throw new NoViableAltException(this);
+					break;
+				default:
+					throw new NoViableAltException(this);
 			}
 		}
 		catch (RecognitionException re) {
@@ -257,23 +291,30 @@ public class BMSParser extends Parser {
 	@SuppressWarnings("CheckReturnValue")
 	public static class BmsContext extends ParserRuleContext {
 		public BmsWordContext bmsWord() {
-			return getRuleContext(BmsWordContext.class,0);
+			return getRuleContext(BmsWordContext.class, 0);
 		}
+
 		public BmsContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_bms; }
+
+		@Override public int getRuleIndex() {
+			return RULE_bms;
+		}
+
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).enterBms(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).enterBms(this);
 		}
+
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).exitBms(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).exitBms(this);
 		}
+
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof BMSParserVisitor ) return ((BMSParserVisitor<? extends T>)visitor).visitBms(this);
+			if (visitor instanceof BMSParserVisitor) return ((BMSParserVisitor<? extends T>) visitor).visitBms(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -284,8 +325,8 @@ public class BMSParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(35);
-			bmsWord();
+				setState(35);
+				bmsWord();
 			}
 		}
 		catch (RecognitionException re) {
@@ -301,26 +342,39 @@ public class BMSParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class BmsWordContext extends ParserRuleContext {
-		public TerminalNode BMS_TEXT() { return getToken(BMSParser.BMS_TEXT, 0); }
-		public TerminalNode BMS_STRINGLITERAL() { return getToken(BMSParser.BMS_STRINGLITERAL, 0); }
-		public BmsSequenceAreaContext bmsSequenceArea() {
-			return getRuleContext(BmsSequenceAreaContext.class,0);
+		public TerminalNode BMS_TEXT() {
+			return getToken(BMSParser.BMS_TEXT, 0);
 		}
+
+		public TerminalNode BMS_STRINGLITERAL() {
+			return getToken(BMSParser.BMS_STRINGLITERAL, 0);
+		}
+
+		public BmsSequenceAreaContext bmsSequenceArea() {
+			return getRuleContext(BmsSequenceAreaContext.class, 0);
+		}
+
 		public BmsWordContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_bmsWord; }
+
+		@Override public int getRuleIndex() {
+			return RULE_bmsWord;
+		}
+
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).enterBmsWord(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).enterBmsWord(this);
 		}
+
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).exitBmsWord(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).exitBmsWord(this);
 		}
+
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof BMSParserVisitor ) return ((BMSParserVisitor<? extends T>)visitor).visitBmsWord(this);
+			if (visitor instanceof BMSParserVisitor) return ((BMSParserVisitor<? extends T>) visitor).visitBmsWord(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -332,25 +386,25 @@ public class BMSParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(37);
-			_la = _input.LA(1);
-			if ( !(_la==BMS_STRINGLITERAL || _la==BMS_TEXT) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
-			setState(39);
-			_errHandler.sync(this);
-			_la = _input.LA(1);
-			if (_la==BMS_CA_START) {
-				{
-				setState(38);
-				bmsSequenceArea();
+				setState(37);
+				_la = _input.LA(1);
+				if (!(_la == BMS_STRINGLITERAL || _la == BMS_TEXT)) {
+					_errHandler.recoverInline(this);
 				}
-			}
+				else {
+					if (_input.LA(1) == Token.EOF) matchedEOF = true;
+					_errHandler.reportMatch(this);
+					consume();
+				}
+				setState(39);
+				_errHandler.sync(this);
+				_la = _input.LA(1);
+				if (_la == BMS_CA_START) {
+					{
+						setState(38);
+						bmsSequenceArea();
+					}
+				}
 
 			}
 		}
@@ -367,22 +421,31 @@ public class BMSParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class BmsSequenceAreaContext extends ParserRuleContext {
-		public TerminalNode BMS_CA_START() { return getToken(BMSParser.BMS_CA_START, 0); }
+		public TerminalNode BMS_CA_START() {
+			return getToken(BMSParser.BMS_CA_START, 0);
+		}
+
 		public BmsSequenceAreaContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_bmsSequenceArea; }
+
+		@Override public int getRuleIndex() {
+			return RULE_bmsSequenceArea;
+		}
+
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).enterBmsSequenceArea(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).enterBmsSequenceArea(this);
 		}
+
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).exitBmsSequenceArea(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).exitBmsSequenceArea(this);
 		}
+
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof BMSParserVisitor ) return ((BMSParserVisitor<? extends T>)visitor).visitBmsSequenceArea(this);
+			if (visitor instanceof BMSParserVisitor) return ((BMSParserVisitor<? extends T>) visitor).visitBmsSequenceArea(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -393,8 +456,8 @@ public class BMSParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(41);
-			match(BMS_CA_START);
+				setState(41);
+				match(BMS_CA_START);
 			}
 		}
 		catch (RecognitionException re) {
@@ -411,23 +474,30 @@ public class BMSParser extends Parser {
 	@SuppressWarnings("CheckReturnValue")
 	public static class CommentContext extends ParserRuleContext {
 		public CommentWordContext commentWord() {
-			return getRuleContext(CommentWordContext.class,0);
+			return getRuleContext(CommentWordContext.class, 0);
 		}
+
 		public CommentContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_comment; }
+
+		@Override public int getRuleIndex() {
+			return RULE_comment;
+		}
+
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).enterComment(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).enterComment(this);
 		}
+
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).exitComment(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).exitComment(this);
 		}
+
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof BMSParserVisitor ) return ((BMSParserVisitor<? extends T>)visitor).visitComment(this);
+			if (visitor instanceof BMSParserVisitor) return ((BMSParserVisitor<? extends T>) visitor).visitComment(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -438,8 +508,8 @@ public class BMSParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(43);
-			commentWord();
+				setState(43);
+				commentWord();
 			}
 		}
 		catch (RecognitionException re) {
@@ -455,25 +525,35 @@ public class BMSParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class CommentWordContext extends ParserRuleContext {
-		public TerminalNode COMMENT_TEXT() { return getToken(BMSParser.COMMENT_TEXT, 0); }
-		public CommentSequenceAreaContext commentSequenceArea() {
-			return getRuleContext(CommentSequenceAreaContext.class,0);
+		public TerminalNode COMMENT_TEXT() {
+			return getToken(BMSParser.COMMENT_TEXT, 0);
 		}
+
+		public CommentSequenceAreaContext commentSequenceArea() {
+			return getRuleContext(CommentSequenceAreaContext.class, 0);
+		}
+
 		public CommentWordContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_commentWord; }
+
+		@Override public int getRuleIndex() {
+			return RULE_commentWord;
+		}
+
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).enterCommentWord(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).enterCommentWord(this);
 		}
+
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).exitCommentWord(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).exitCommentWord(this);
 		}
+
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof BMSParserVisitor ) return ((BMSParserVisitor<? extends T>)visitor).visitCommentWord(this);
+			if (visitor instanceof BMSParserVisitor) return ((BMSParserVisitor<? extends T>) visitor).visitCommentWord(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -485,17 +565,17 @@ public class BMSParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(45);
-			match(COMMENT_TEXT);
-			setState(47);
-			_errHandler.sync(this);
-			_la = _input.LA(1);
-			if (_la==COMMENT_CA_START) {
-				{
-				setState(46);
-				commentSequenceArea();
+				setState(45);
+				match(COMMENT_TEXT);
+				setState(47);
+				_errHandler.sync(this);
+				_la = _input.LA(1);
+				if (_la == COMMENT_CA_START) {
+					{
+						setState(46);
+						commentSequenceArea();
+					}
 				}
-			}
 
 			}
 		}
@@ -512,22 +592,31 @@ public class BMSParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class CommentSequenceAreaContext extends ParserRuleContext {
-		public TerminalNode COMMENT_CA_START() { return getToken(BMSParser.COMMENT_CA_START, 0); }
+		public TerminalNode COMMENT_CA_START() {
+			return getToken(BMSParser.COMMENT_CA_START, 0);
+		}
+
 		public CommentSequenceAreaContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_commentSequenceArea; }
+
+		@Override public int getRuleIndex() {
+			return RULE_commentSequenceArea;
+		}
+
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).enterCommentSequenceArea(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).enterCommentSequenceArea(this);
 		}
+
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).exitCommentSequenceArea(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).exitCommentSequenceArea(this);
 		}
+
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof BMSParserVisitor ) return ((BMSParserVisitor<? extends T>)visitor).visitCommentSequenceArea(this);
+			if (visitor instanceof BMSParserVisitor) return ((BMSParserVisitor<? extends T>) visitor).visitCommentSequenceArea(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -538,8 +627,8 @@ public class BMSParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(49);
-			match(COMMENT_CA_START);
+				setState(49);
+				match(COMMENT_CA_START);
 			}
 		}
 		catch (RecognitionException re) {
@@ -556,23 +645,30 @@ public class BMSParser extends Parser {
 	@SuppressWarnings("CheckReturnValue")
 	public static class UnknownContext extends ParserRuleContext {
 		public UnknownWordContext unknownWord() {
-			return getRuleContext(UnknownWordContext.class,0);
+			return getRuleContext(UnknownWordContext.class, 0);
 		}
+
 		public UnknownContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_unknown; }
+
+		@Override public int getRuleIndex() {
+			return RULE_unknown;
+		}
+
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).enterUnknown(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).enterUnknown(this);
 		}
+
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).exitUnknown(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).exitUnknown(this);
 		}
+
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof BMSParserVisitor ) return ((BMSParserVisitor<? extends T>)visitor).visitUnknown(this);
+			if (visitor instanceof BMSParserVisitor) return ((BMSParserVisitor<? extends T>) visitor).visitUnknown(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -583,8 +679,8 @@ public class BMSParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(51);
-			unknownWord();
+				setState(51);
+				unknownWord();
 			}
 		}
 		catch (RecognitionException re) {
@@ -600,26 +696,39 @@ public class BMSParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class UnknownWordContext extends ParserRuleContext {
-		public TerminalNode UNKNOWN_TEXT() { return getToken(BMSParser.UNKNOWN_TEXT, 0); }
-		public TerminalNode UNKNOWN_STRINGLITERAL() { return getToken(BMSParser.UNKNOWN_STRINGLITERAL, 0); }
-		public UnknownSequenceAreaContext unknownSequenceArea() {
-			return getRuleContext(UnknownSequenceAreaContext.class,0);
+		public TerminalNode UNKNOWN_TEXT() {
+			return getToken(BMSParser.UNKNOWN_TEXT, 0);
 		}
+
+		public TerminalNode UNKNOWN_STRINGLITERAL() {
+			return getToken(BMSParser.UNKNOWN_STRINGLITERAL, 0);
+		}
+
+		public UnknownSequenceAreaContext unknownSequenceArea() {
+			return getRuleContext(UnknownSequenceAreaContext.class, 0);
+		}
+
 		public UnknownWordContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_unknownWord; }
+
+		@Override public int getRuleIndex() {
+			return RULE_unknownWord;
+		}
+
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).enterUnknownWord(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).enterUnknownWord(this);
 		}
+
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).exitUnknownWord(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).exitUnknownWord(this);
 		}
+
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof BMSParserVisitor ) return ((BMSParserVisitor<? extends T>)visitor).visitUnknownWord(this);
+			if (visitor instanceof BMSParserVisitor) return ((BMSParserVisitor<? extends T>) visitor).visitUnknownWord(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -632,41 +741,41 @@ public class BMSParser extends Parser {
 			setState(58);
 			_errHandler.sync(this);
 			switch (_input.LA(1)) {
-			case UNKNOWN_STRINGLITERAL:
-			case UNKNOWN_TEXT:
-				enterOuterAlt(_localctx, 1);
+				case UNKNOWN_STRINGLITERAL:
+				case UNKNOWN_TEXT:
+					enterOuterAlt(_localctx, 1);
 				{
-				setState(53);
-				_la = _input.LA(1);
-				if ( !(_la==UNKNOWN_STRINGLITERAL || _la==UNKNOWN_TEXT) ) {
-				_errHandler.recoverInline(this);
-				}
-				else {
-					if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-					_errHandler.reportMatch(this);
-					consume();
-				}
-				setState(55);
-				_errHandler.sync(this);
-				switch ( getInterpreter().adaptivePredict(_input,4,_ctx) ) {
-				case 1:
-					{
-					setState(54);
-					unknownSequenceArea();
+					setState(53);
+					_la = _input.LA(1);
+					if (!(_la == UNKNOWN_STRINGLITERAL || _la == UNKNOWN_TEXT)) {
+						_errHandler.recoverInline(this);
 					}
+					else {
+						if (_input.LA(1) == Token.EOF) matchedEOF = true;
+						_errHandler.reportMatch(this);
+						consume();
+					}
+					setState(55);
+					_errHandler.sync(this);
+					switch (getInterpreter().adaptivePredict(_input, 4, _ctx)) {
+						case 1:
+						{
+							setState(54);
+							unknownSequenceArea();
+						}
+							break;
+					}
+				}
 					break;
-				}
-				}
-				break;
-			case UNKNOWN_CA_START:
-				enterOuterAlt(_localctx, 2);
+				case UNKNOWN_CA_START:
+					enterOuterAlt(_localctx, 2);
 				{
-				setState(57);
-				unknownSequenceArea();
+					setState(57);
+					unknownSequenceArea();
 				}
-				break;
-			default:
-				throw new NoViableAltException(this);
+					break;
+				default:
+					throw new NoViableAltException(this);
 			}
 		}
 		catch (RecognitionException re) {
@@ -682,22 +791,31 @@ public class BMSParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class UnknownSequenceAreaContext extends ParserRuleContext {
-		public TerminalNode UNKNOWN_CA_START() { return getToken(BMSParser.UNKNOWN_CA_START, 0); }
+		public TerminalNode UNKNOWN_CA_START() {
+			return getToken(BMSParser.UNKNOWN_CA_START, 0);
+		}
+
 		public UnknownSequenceAreaContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_unknownSequenceArea; }
+
+		@Override public int getRuleIndex() {
+			return RULE_unknownSequenceArea;
+		}
+
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).enterUnknownSequenceArea(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).enterUnknownSequenceArea(this);
 		}
+
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof BMSParserListener ) ((BMSParserListener)listener).exitUnknownSequenceArea(this);
+			if (listener instanceof BMSParserListener) ((BMSParserListener) listener).exitUnknownSequenceArea(this);
 		}
+
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof BMSParserVisitor ) return ((BMSParserVisitor<? extends T>)visitor).visitUnknownSequenceArea(this);
+			if (visitor instanceof BMSParserVisitor) return ((BMSParserVisitor<? extends T>) visitor).visitUnknownSequenceArea(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -708,8 +826,8 @@ public class BMSParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(60);
-			match(UNKNOWN_CA_START);
+				setState(60);
+				match(UNKNOWN_CA_START);
 			}
 		}
 		catch (RecognitionException re) {
@@ -724,44 +842,45 @@ public class BMSParser extends Parser {
 	}
 
 	public static final String _serializedATN =
-		"\u0004\u0001\u0013?\u0002\u0000\u0007\u0000\u0002\u0001\u0007\u0001\u0002"+
-		"\u0002\u0007\u0002\u0002\u0003\u0007\u0003\u0002\u0004\u0007\u0004\u0002"+
-		"\u0005\u0007\u0005\u0002\u0006\u0007\u0006\u0002\u0007\u0007\u0007\u0002"+
-		"\b\u0007\b\u0002\t\u0007\t\u0002\n\u0007\n\u0001\u0000\u0005\u0000\u0018"+
-		"\b\u0000\n\u0000\f\u0000\u001b\t\u0000\u0001\u0000\u0001\u0000\u0001\u0001"+
-		"\u0001\u0001\u0001\u0001\u0003\u0001\"\b\u0001\u0001\u0002\u0001\u0002"+
-		"\u0001\u0003\u0001\u0003\u0003\u0003(\b\u0003\u0001\u0004\u0001\u0004"+
-		"\u0001\u0005\u0001\u0005\u0001\u0006\u0001\u0006\u0003\u00060\b\u0006"+
-		"\u0001\u0007\u0001\u0007\u0001\b\u0001\b\u0001\t\u0001\t\u0003\t8\b\t"+
-		"\u0001\t\u0003\t;\b\t\u0001\n\u0001\n\u0001\n\u0000\u0000\u000b\u0000"+
-		"\u0002\u0004\u0006\b\n\f\u000e\u0010\u0012\u0014\u0000\u0002\u0001\u0000"+
-		"\f\r\u0001\u0000\u0012\u0013:\u0000\u0019\u0001\u0000\u0000\u0000\u0002"+
-		"!\u0001\u0000\u0000\u0000\u0004#\u0001\u0000\u0000\u0000\u0006%\u0001"+
-		"\u0000\u0000\u0000\b)\u0001\u0000\u0000\u0000\n+\u0001\u0000\u0000\u0000"+
-		"\f-\u0001\u0000\u0000\u0000\u000e1\u0001\u0000\u0000\u0000\u00103\u0001"+
-		"\u0000\u0000\u0000\u0012:\u0001\u0000\u0000\u0000\u0014<\u0001\u0000\u0000"+
-		"\u0000\u0016\u0018\u0003\u0002\u0001\u0000\u0017\u0016\u0001\u0000\u0000"+
-		"\u0000\u0018\u001b\u0001\u0000\u0000\u0000\u0019\u0017\u0001\u0000\u0000"+
-		"\u0000\u0019\u001a\u0001\u0000\u0000\u0000\u001a\u001c\u0001\u0000\u0000"+
-		"\u0000\u001b\u0019\u0001\u0000\u0000\u0000\u001c\u001d\u0005\u0000\u0000"+
-		"\u0001\u001d\u0001\u0001\u0000\u0000\u0000\u001e\"\u0003\u0004\u0002\u0000"+
-		"\u001f\"\u0003\n\u0005\u0000 \"\u0003\u0010\b\u0000!\u001e\u0001\u0000"+
-		"\u0000\u0000!\u001f\u0001\u0000\u0000\u0000! \u0001\u0000\u0000\u0000"+
-		"\"\u0003\u0001\u0000\u0000\u0000#$\u0003\u0006\u0003\u0000$\u0005\u0001"+
-		"\u0000\u0000\u0000%\'\u0007\u0000\u0000\u0000&(\u0003\b\u0004\u0000\'"+
-		"&\u0001\u0000\u0000\u0000\'(\u0001\u0000\u0000\u0000(\u0007\u0001\u0000"+
-		"\u0000\u0000)*\u0005\u000b\u0000\u0000*\t\u0001\u0000\u0000\u0000+,\u0003"+
-		"\f\u0006\u0000,\u000b\u0001\u0000\u0000\u0000-/\u0005\u000f\u0000\u0000"+
-		".0\u0003\u000e\u0007\u0000/.\u0001\u0000\u0000\u0000/0\u0001\u0000\u0000"+
-		"\u00000\r\u0001\u0000\u0000\u000012\u0005\u000e\u0000\u00002\u000f\u0001"+
-		"\u0000\u0000\u000034\u0003\u0012\t\u00004\u0011\u0001\u0000\u0000\u0000"+
-		"57\u0007\u0001\u0000\u000068\u0003\u0014\n\u000076\u0001\u0000\u0000\u0000"+
-		"78\u0001\u0000\u0000\u00008;\u0001\u0000\u0000\u00009;\u0003\u0014\n\u0000"+
-		":5\u0001\u0000\u0000\u0000:9\u0001\u0000\u0000\u0000;\u0013\u0001\u0000"+
-		"\u0000\u0000<=\u0005\u0011\u0000\u0000=\u0015\u0001\u0000\u0000\u0000"+
-		"\u0006\u0019!\'/7:";
+		"\u0004\u0001\u0013?\u0002\u0000\u0007\u0000\u0002\u0001\u0007\u0001\u0002" +
+			"\u0002\u0007\u0002\u0002\u0003\u0007\u0003\u0002\u0004\u0007\u0004\u0002" +
+			"\u0005\u0007\u0005\u0002\u0006\u0007\u0006\u0002\u0007\u0007\u0007\u0002" +
+			"\b\u0007\b\u0002\t\u0007\t\u0002\n\u0007\n\u0001\u0000\u0005\u0000\u0018" +
+			"\b\u0000\n\u0000\f\u0000\u001b\t\u0000\u0001\u0000\u0001\u0000\u0001\u0001" +
+			"\u0001\u0001\u0001\u0001\u0003\u0001\"\b\u0001\u0001\u0002\u0001\u0002" +
+			"\u0001\u0003\u0001\u0003\u0003\u0003(\b\u0003\u0001\u0004\u0001\u0004" +
+			"\u0001\u0005\u0001\u0005\u0001\u0006\u0001\u0006\u0003\u00060\b\u0006" +
+			"\u0001\u0007\u0001\u0007\u0001\b\u0001\b\u0001\t\u0001\t\u0003\t8\b\t" +
+			"\u0001\t\u0003\t;\b\t\u0001\n\u0001\n\u0001\n\u0000\u0000\u000b\u0000" +
+			"\u0002\u0004\u0006\b\n\f\u000e\u0010\u0012\u0014\u0000\u0002\u0001\u0000" +
+			"\f\r\u0001\u0000\u0012\u0013:\u0000\u0019\u0001\u0000\u0000\u0000\u0002" +
+			"!\u0001\u0000\u0000\u0000\u0004#\u0001\u0000\u0000\u0000\u0006%\u0001" +
+			"\u0000\u0000\u0000\b)\u0001\u0000\u0000\u0000\n+\u0001\u0000\u0000\u0000" +
+			"\f-\u0001\u0000\u0000\u0000\u000e1\u0001\u0000\u0000\u0000\u00103\u0001" +
+			"\u0000\u0000\u0000\u0012:\u0001\u0000\u0000\u0000\u0014<\u0001\u0000\u0000" +
+			"\u0000\u0016\u0018\u0003\u0002\u0001\u0000\u0017\u0016\u0001\u0000\u0000" +
+			"\u0000\u0018\u001b\u0001\u0000\u0000\u0000\u0019\u0017\u0001\u0000\u0000" +
+			"\u0000\u0019\u001a\u0001\u0000\u0000\u0000\u001a\u001c\u0001\u0000\u0000" +
+			"\u0000\u001b\u0019\u0001\u0000\u0000\u0000\u001c\u001d\u0005\u0000\u0000" +
+			"\u0001\u001d\u0001\u0001\u0000\u0000\u0000\u001e\"\u0003\u0004\u0002\u0000" +
+			"\u001f\"\u0003\n\u0005\u0000 \"\u0003\u0010\b\u0000!\u001e\u0001\u0000" +
+			"\u0000\u0000!\u001f\u0001\u0000\u0000\u0000! \u0001\u0000\u0000\u0000" +
+			"\"\u0003\u0001\u0000\u0000\u0000#$\u0003\u0006\u0003\u0000$\u0005\u0001" +
+			"\u0000\u0000\u0000%\'\u0007\u0000\u0000\u0000&(\u0003\b\u0004\u0000\'" +
+			"&\u0001\u0000\u0000\u0000\'(\u0001\u0000\u0000\u0000(\u0007\u0001\u0000" +
+			"\u0000\u0000)*\u0005\u000b\u0000\u0000*\t\u0001\u0000\u0000\u0000+,\u0003" +
+			"\f\u0006\u0000,\u000b\u0001\u0000\u0000\u0000-/\u0005\u000f\u0000\u0000" +
+			".0\u0003\u000e\u0007\u0000/.\u0001\u0000\u0000\u0000/0\u0001\u0000\u0000" +
+			"\u00000\r\u0001\u0000\u0000\u000012\u0005\u000e\u0000\u00002\u000f\u0001" +
+			"\u0000\u0000\u000034\u0003\u0012\t\u00004\u0011\u0001\u0000\u0000\u0000" +
+			"57\u0007\u0001\u0000\u000068\u0003\u0014\n\u000076\u0001\u0000\u0000\u0000" +
+			"78\u0001\u0000\u0000\u00008;\u0001\u0000\u0000\u00009;\u0003\u0014\n\u0000" +
+			":5\u0001\u0000\u0000\u0000:9\u0001\u0000\u0000\u0000;\u0013\u0001\u0000" +
+			"\u0000\u0000<=\u0005\u0011\u0000\u0000=\u0015\u0001\u0000\u0000\u0000" +
+			"\u0006\u0019!\'/7:";
 	public static final ATN _ATN =
 		new ATNDeserializer().deserialize(_serializedATN.toCharArray());
+
 	static {
 		_decisionToDFA = new DFA[_ATN.getNumberOfDecisions()];
 		for (int i = 0; i < _ATN.getNumberOfDecisions(); i++) {

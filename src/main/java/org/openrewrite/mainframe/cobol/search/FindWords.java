@@ -26,14 +26,14 @@ import java.util.List;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class FindWords {
 
-    public static List<Cobol.Word> find(Cobol cobol) {
-        CobolIsoVisitor<List<Cobol.Word>> visitor = new CobolIsoVisitor<List<Cobol.Word>>() {
-            @Override
-            public Cobol.Word visitWord(Cobol.Word word, List<Cobol.Word> words) {
-                words.add(word);
-                return super.visitWord(word, words);
-            }
-        };
-        return visitor.reduce(cobol, new ArrayList<>());
-    }
+	public static List<Cobol.Word> find(Cobol cobol) {
+		CobolIsoVisitor<List<Cobol.Word>> visitor = new CobolIsoVisitor<List<Cobol.Word>>() {
+			@Override
+			public Cobol.Word visitWord(Cobol.Word word, List<Cobol.Word> words) {
+				words.add(word);
+				return super.visitWord(word, words);
+			}
+		};
+		return visitor.reduce(cobol, new ArrayList<>());
+	}
 }

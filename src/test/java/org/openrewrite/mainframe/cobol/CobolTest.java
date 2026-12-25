@@ -31,36 +31,36 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.test.RewriteTest.toRecipe;
 
 public abstract class CobolTest implements RewriteTest {
-    private volatile List<String> nistResourcePaths;
+	private volatile List<String> nistResourcePaths;
 
-    @Override
-    public void defaults(RecipeSpec spec) {
-        spec.recipe(toRecipe(() -> new CobolIsoVisitor<>() {
-            @Override
-            public Space visitSpace(Space space, Space.Location location, ExecutionContext ctx) {
-                String whitespace = space.getWhitespace().trim();
-                if (!(whitespace.isEmpty() || CobolDialect.ibmAnsi85().getSeparators().contains(whitespace + " "))) {
-                    return space.withWhitespace("(~~>${space.whitespace}<~~)");
-                }
-                return space;
-            }
-        }));
-    }
+	@Override
+	public void defaults(RecipeSpec spec) {
+		spec.recipe(toRecipe(() -> new CobolIsoVisitor<>() {
+			@Override
+			public Space visitSpace(Space space, Space.Location location, ExecutionContext ctx) {
+				String whitespace = space.getWhitespace().trim();
+				if (!(whitespace.isEmpty() || CobolDialect.ibmAnsi85().getSeparators().contains(whitespace + " "))) {
+					return space.withWhitespace("(~~>${space.whitespace}<~~)");
+				}
+				return space;
+			}
+		}));
+	}
 
-    private List<String> getNistResourcePaths() {
-        if (nistResourcePaths == null) {
-            try (ScanResult scanResult = new ClassGraph().acceptPaths("/gov/nist").scan()) {
-                nistResourcePaths = scanResult.getAllResources().getPaths();
-            }
-        }
-        return nistResourcePaths;
-    }
+	private List<String> getNistResourcePaths() {
+		if (nistResourcePaths == null) {
+			try (ScanResult scanResult = new ClassGraph().acceptPaths("/gov/nist").scan()) {
+				nistResourcePaths = scanResult.getAllResources().getPaths();
+			}
+		}
+		return nistResourcePaths;
+	}
 
-    public String getNistResource(String sourceName) {
-        Optional<String> source = getNistResourcePaths().stream()
-          .filter(it -> it.toLowerCase().endsWith(sourceName.toLowerCase()))
-          .findFirst();
-        assertThat(source).isPresent();
-        return StringUtils.readFully(getClass().getClassLoader().getResourceAsStream(source.get()));
-    }
+	public String getNistResource(String sourceName) {
+		Optional<String> source = getNistResourcePaths().stream()
+			.filter(it -> it.toLowerCase().endsWith(sourceName.toLowerCase()))
+			.findFirst();
+		assertThat(source).isPresent();
+		return StringUtils.readFully(getClass().getClassLoader().getResourceAsStream(source.get()));
+	}
 }

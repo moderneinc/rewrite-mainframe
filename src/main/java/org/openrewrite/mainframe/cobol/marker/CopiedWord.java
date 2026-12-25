@@ -32,10 +32,10 @@ import java.util.UUID;
 @With
 @Value
 public class CopiedWord implements Marker {
-    UUID id;
+	UUID id;
 
-    /**
-     * The copybook name as the {@code COPY} or {@code EXEC SQL INCLUDE} wrote it.
-     */
-    String copybook;
+	/**
+	 * The copybook name as the {@code COPY} or {@code EXEC SQL INCLUDE} wrote it.
+	 */
+	String copybook;
 }

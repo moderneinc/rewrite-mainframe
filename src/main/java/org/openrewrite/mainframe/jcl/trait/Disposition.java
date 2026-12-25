@@ -29,87 +29,87 @@ import java.util.Locale;
 @Value
 public class Disposition {
 
-    Status status;
+	Status status;
 
-    /**
-     * What becomes of the data set when the step ends normally: {@code KEEP}, {@code DELETE},
-     * {@code CATLG}, {@code UNCATLG}, {@code PASS}. Null when not given.
-     */
-    @Nullable
-    String normal;
+	/**
+	 * What becomes of the data set when the step ends normally: {@code KEEP}, {@code DELETE},
+	 * {@code CATLG}, {@code UNCATLG}, {@code PASS}. Null when not given.
+	 */
+	@Nullable
+	String normal;
 
-    /**
-     * What becomes of the data set when the step abends. Null when not given.
-     */
-    @Nullable
-    String abnormal;
+	/**
+	 * What becomes of the data set when the step abends. Null when not given.
+	 */
+	@Nullable
+	String abnormal;
 
-    public enum Status {
-        /**
-         * The step creates the data set.
-         */
-        NEW,
-        /**
-         * The step has exclusive use of an existing data set.
-         */
-        OLD,
-        /**
-         * The step shares an existing data set with other jobs, which is how a data set comes to be
-         * read by many steps at once.
-         */
-        SHR,
-        /**
-         * The step appends to an existing data set, or creates it if it does not exist.
-         */
-        MOD,
-        /**
-         * No status was given, in which case z/OS defaults to {@code NEW}. Recorded as its own value
-         * rather than silently defaulted, because a report that cannot tell an omission from a
-         * decision is not evidence.
-         */
-        UNSPECIFIED
-    }
+	public enum Status {
+		/**
+		 * The step creates the data set.
+		 */
+		NEW,
+		/**
+		 * The step has exclusive use of an existing data set.
+		 */
+		OLD,
+		/**
+		 * The step shares an existing data set with other jobs, which is how a data set comes to be
+		 * read by many steps at once.
+		 */
+		SHR,
+		/**
+		 * The step appends to an existing data set, or creates it if it does not exist.
+		 */
+		MOD,
+		/**
+		 * No status was given, in which case z/OS defaults to {@code NEW}. Recorded as its own value
+		 * rather than silently defaulted, because a report that cannot tell an omission from a
+		 * decision is not evidence.
+		 */
+		UNSPECIFIED
+	}
 
-    /**
-     * Whether the step reads the data set rather than producing it. {@code NEW} produces;
-     * {@code MOD} does both and is reported as producing, since that is the half that changes the
-     * data.
-     */
-    public boolean isInput() {
-        return status == Status.SHR || status == Status.OLD;
-    }
+	/**
+	 * Whether the step reads the data set rather than producing it. {@code NEW} produces;
+	 * {@code MOD} does both and is reported as producing, since that is the half that changes the
+	 * data.
+	 */
+	public boolean isInput() {
+		return status == Status.SHR || status == Status.OLD;
+	}
 
-    /**
-     * Reads a {@code DISP} operand, with or without its parentheses:
-     * {@code SHR}, {@code (NEW,CATLG,DELETE)}, {@code (,PASS)}.
-     */
-    public static Disposition parse(String operand) {
-        String value = operand.trim();
-        if (value.startsWith("(")) {
-            value = value.substring(1);
-        }
-        if (value.endsWith(")")) {
-            value = value.substring(0, value.length() - 1);
-        }
-        String[] parts = value.split(",", -1);
-        return new Disposition(
-                statusOf(parts[0].trim()),
-                parts.length > 1 && !parts[1].trim().isEmpty() ? parts[1].trim().toUpperCase(Locale.ROOT) : null,
-                parts.length > 2 && !parts[2].trim().isEmpty() ? parts[2].trim().toUpperCase(Locale.ROOT) : null);
-    }
+	/**
+	 * Reads a {@code DISP} operand, with or without its parentheses:
+	 * {@code SHR}, {@code (NEW,CATLG,DELETE)}, {@code (,PASS)}.
+	 */
+	public static Disposition parse(String operand) {
+		String value = operand.trim();
+		if (value.startsWith("(")) {
+			value = value.substring(1);
+		}
+		if (value.endsWith(")")) {
+			value = value.substring(0, value.length() - 1);
+		}
+		String[] parts = value.split(",", -1);
+		return new Disposition(
+			statusOf(parts[0].trim()),
+			parts.length > 1 && !parts[1].trim().isEmpty() ? parts[1].trim().toUpperCase(Locale.ROOT) : null,
+			parts.length > 2 && !parts[2].trim().isEmpty() ? parts[2].trim().toUpperCase(Locale.ROOT) : null);
+	}
 
-    private static Status statusOf(String status) {
-        switch (status.toUpperCase(Locale.ROOT)) {
-            case "NEW":
-                return Status.NEW;
-            case "OLD":
-                return Status.OLD;
-            case "SHR":
-                return Status.SHR;
-            case "MOD":
-                return Status.MOD;
-            default:
-                return Status.UNSPECIFIED;
-        }
-    }
+	private static Status statusOf(String status) {
+		switch (status.toUpperCase(Locale.ROOT)) {
+			case "NEW":
+				return Status.NEW;
+			case "OLD":
+				return Status.OLD;
+			case "SHR":
+				return Status.SHR;
+			case "MOD":
+				return Status.MOD;
+			default:
+				return Status.UNSPECIFIED;
+		}
+	}
 }

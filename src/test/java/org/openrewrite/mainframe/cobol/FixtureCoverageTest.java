@@ -61,128 +61,128 @@ import static org.assertj.core.api.Assertions.entry;
 @EnabledIfEnvironmentVariable(named = "JCL_CORPUS", matches = ".+")
 class FixtureCoverageTest {
 
-    @Test
-    void everyMemberOfMainframeFixturesIsReadByOneReaderOrNone() throws IOException {
-        Coverage coverage = coverage(Corpus.MAINFRAME_FIXTURES);
+	@Test
+	void everyMemberOfMainframeFixturesIsReadByOneReaderOrNone() throws IOException {
+		Coverage coverage = coverage(Corpus.MAINFRAME_FIXTURES);
 
-        assertThat(coverage.claimedTwice()).isEmpty();
-        assertThat(coverage.failures()).isEmpty();
-        // A reader that stops accepting the members written for it fails nothing else here.
-        assertThat(coverage.read().keySet()).containsExactlyInAnyOrderElementsOf(readers().keySet());
-        assertThat(coverage.unread()).containsExactly(
-          // The repository's own licence, which is not a member of any library.
-          entry("(none)", 1),
-          // The IEBGENER, DSN and parm cards of claims/ctlcard, beside the sort, IDCAMS, AMBLIST and
-          // Db2 utility decks that do have readers: a member opening with nothing recognisable stays
-          // plain.
-          entry(".ctl", 8),
-          entry(".md", 2));
-    }
+		assertThat(coverage.claimedTwice()).isEmpty();
+		assertThat(coverage.failures()).isEmpty();
+		// A reader that stops accepting the members written for it fails nothing else here.
+		assertThat(coverage.read().keySet()).containsExactlyInAnyOrderElementsOf(readers().keySet());
+		assertThat(coverage.unread()).containsExactly(
+			// The repository's own licence, which is not a member of any library.
+			entry("(none)", 1),
+			// The IEBGENER, DSN and parm cards of claims/ctlcard, beside the sort, IDCAMS, AMBLIST and
+			// Db2 utility decks that do have readers: a member opening with nothing recognisable stays
+			// plain.
+			entry(".ctl", 8),
+			entry(".md", 2));
+	}
 
-    @Test
-    void everyMemberOfTheEndevorFixturesIsReadByOneReaderOrNone() throws IOException {
-        Coverage coverage = coverage(Corpus.ENDEVOR_FIXTURES);
+	@Test
+	void everyMemberOfTheEndevorFixturesIsReadByOneReaderOrNone() throws IOException {
+		Coverage coverage = coverage(Corpus.ENDEVOR_FIXTURES);
 
-        assertThat(coverage.claimedTwice()).isEmpty();
-        assertThat(coverage.failures()).isEmpty();
-        assertThat(coverage.read()).containsExactly(entry("JCL", 18), entry("sort", 2));
-        // The licence, the README and the script that generates the rest.
-        assertThat(coverage.unread()).containsExactly(entry("(none)", 1), entry(".md", 1), entry(".py", 1));
-    }
+		assertThat(coverage.claimedTwice()).isEmpty();
+		assertThat(coverage.failures()).isEmpty();
+		assertThat(coverage.read()).containsExactly(entry("JCL", 18), entry("sort", 2));
+		// The licence, the README and the script that generates the rest.
+		assertThat(coverage.unread()).containsExactly(entry("(none)", 1), entry(".md", 1), entry(".py", 1));
+	}
 
-    private record Coverage(List<String> claimedTwice, List<String> failures, Map<String, Integer> read,
-                            Map<String, Integer> unread) {
-    }
+	private record Coverage(List<String> claimedTwice, List<String> failures, Map<String, Integer> read,
+	Map<String, Integer> unread) {
+	}
 
-    private static Coverage coverage(String name) throws IOException {
-        Path fixture = Corpus.fixture(Path.of(System.getenv("JCL_CORPUS")), name);
-        Map<String, Parser> readers = readers();
-        List<String> claimedTwice = new ArrayList<>();
-        List<String> failures = new ArrayList<>();
-        Map<String, Integer> read = new TreeMap<>();
-        Map<String, Integer> unread = new TreeMap<>();
-        for (Path member : members(fixture)) {
-            String path = fixture.relativize(member).toString();
-            List<String> claims = readers.entrySet().stream()
-              .filter(reader -> reader.getValue().accept(member))
-              .map(Map.Entry::getKey)
-              .collect(toList());
-            if (claims.isEmpty()) {
-                unread.merge(extension(member), 1, Integer::sum);
-                continue;
-            }
-            if (claims.size() > 1) {
-                claimedTwice.add(path + ": " + String.join(" and ", claims));
-                continue;
-            }
-            String reader = claims.getFirst();
-            read.merge(reader, 1, Integer::sum);
-            String failure = readBack(readers.get(reader), fixture, member);
-            if (failure != null) {
-                failures.add(path + " [" + reader + "]: " + failure);
-            }
-        }
+	private static Coverage coverage(String name) throws IOException {
+		Path fixture = Corpus.fixture(Path.of(System.getenv("JCL_CORPUS")), name);
+		Map<String, Parser> readers = readers();
+		List<String> claimedTwice = new ArrayList<>();
+		List<String> failures = new ArrayList<>();
+		Map<String, Integer> read = new TreeMap<>();
+		Map<String, Integer> unread = new TreeMap<>();
+		for (Path member : members(fixture)) {
+			String path = fixture.relativize(member).toString();
+			List<String> claims = readers.entrySet().stream()
+				.filter(reader -> reader.getValue().accept(member))
+				.map(Map.Entry::getKey)
+				.collect(toList());
+			if (claims.isEmpty()) {
+				unread.merge(extension(member), 1, Integer::sum);
+				continue;
+			}
+			if (claims.size() > 1) {
+				claimedTwice.add(path + ": " + String.join(" and ", claims));
+				continue;
+			}
+			String reader = claims.getFirst();
+			read.merge(reader, 1, Integer::sum);
+			String failure = readBack(readers.get(reader), fixture, member);
+			if (failure != null) {
+				failures.add(path + " [" + reader + "]: " + failure);
+			}
+		}
 
 		IO.println(name + " members read, by reader:");
-        read.forEach((reader, count) -> System.out.printf("  %-24s %3d%n", reader, count));
+		read.forEach((reader, count) -> System.out.printf("  %-24s %3d%n", reader, count));
 		IO.println("no reader:");
-        unread.forEach((extension, count) -> System.out.printf("  %-24s %3d%n", extension, count));
-        claimedTwice.forEach(member -> IO.println("  claimed twice: " + member));
-        failures.forEach(failure -> IO.println("  " + failure));
-        return new Coverage(claimedTwice, failures, read, unread);
-    }
+		unread.forEach((extension, count) -> System.out.printf("  %-24s %3d%n", extension, count));
+		claimedTwice.forEach(member -> IO.println("  claimed twice: " + member));
+		failures.forEach(failure -> IO.println("  " + failure));
+		return new Coverage(claimedTwice, failures, read, unread);
+	}
 
-    private static Map<String, Parser> readers() {
-        Map<String, Parser> readers = new LinkedHashMap<>();
-        readers.put("COBOL", CobolParser.builder().build());
-        readers.put("copybook", CopybookParser.builder().build());
-        readers.put("BMS", BmsParser.builder().build());
-        readers.put("JCL", JclParser.builder().build());
-        readers.put("Control-M", ControlMParser.builder().build());
-        readers.put("bind", BindParser.builder().build());
-        readers.put("sort", SortParser.builder().build());
-        readers.put("IDCAMS", IdcamsParser.builder().build());
-        readers.put("Db2 utility", UtilityParser.builder().build());
-        readers.put("link-edit", LinkEditParser.builder().build());
-        readers.put("DB2 DDL", Db2Parser.builder().build());
-        readers.put("IMS gen", ImsParser.builder().build());
-        readers.put("assembler", AssemblerParser.builder().build());
-        // The scripts, run books, SAS members and listings are one reader: what each of them is
-        // comes from its path rather than from having been parsed as its own language.
-        readers.put("text", Corpus.plainTextReader());
-        return readers;
-    }
+	private static Map<String, Parser> readers() {
+		Map<String, Parser> readers = new LinkedHashMap<>();
+		readers.put("COBOL", CobolParser.builder().build());
+		readers.put("copybook", CopybookParser.builder().build());
+		readers.put("BMS", BmsParser.builder().build());
+		readers.put("JCL", JclParser.builder().build());
+		readers.put("Control-M", ControlMParser.builder().build());
+		readers.put("bind", BindParser.builder().build());
+		readers.put("sort", SortParser.builder().build());
+		readers.put("IDCAMS", IdcamsParser.builder().build());
+		readers.put("Db2 utility", UtilityParser.builder().build());
+		readers.put("link-edit", LinkEditParser.builder().build());
+		readers.put("DB2 DDL", Db2Parser.builder().build());
+		readers.put("IMS gen", ImsParser.builder().build());
+		readers.put("assembler", AssemblerParser.builder().build());
+		// The scripts, run books, SAS members and listings are one reader: what each of them is
+		// comes from its path rather than from having been parsed as its own language.
+		readers.put("text", Corpus.plainTextReader());
+		return readers;
+	}
 
-    private static List<Path> members(Path fixture) throws IOException {
-        try (Stream<Path> paths = Files.walk(fixture)) {
-            return paths
-              .filter(Files::isRegularFile)
-              .filter(p -> Corpus.isSource(fixture.relativize(p)))
-              .sorted()
-              .collect(toList());
-        }
-    }
+	private static List<Path> members(Path fixture) throws IOException {
+		try (Stream<Path> paths = Files.walk(fixture)) {
+			return paths
+				.filter(Files::isRegularFile)
+				.filter(p -> Corpus.isSource(fixture.relativize(p)))
+				.sorted()
+				.collect(toList());
+		}
+	}
 
-    private static String extension(Path member) {
-        String name = member.getFileName().toString();
-        int dot = name.lastIndexOf('.');
-        return dot < 0 ? "(none)" : name.substring(dot);
-    }
+	private static String extension(Path member) {
+		String name = member.getFileName().toString();
+		int dot = name.lastIndexOf('.');
+		return dot < 0 ? "(none)" : name.substring(dot);
+	}
 
-    /**
-     * Why a member a reader took did not read, or null when it did.
-     */
-    private static @Nullable String readBack(Parser reader, Path fixture, Path member) throws IOException {
-        List<SourceFile> parsed = reader
-          .parseInputs(Corpus.inputs(singletonList(member)), fixture, new InMemoryExecutionContext())
-          .collect(toList());
-        if (parsed.size() != 1) {
-            return parsed.size() + " source files from one member";
-        }
-        if (parsed.getFirst() instanceof ParseError) {
-            return "did not parse";
-        }
-        return new String(Files.readAllBytes(member)).equals(parsed.getFirst().printAll()) ?
-          null : "did not print back";
-    }
+	/**
+	 * Why a member a reader took did not read, or null when it did.
+	 */
+	private static @Nullable String readBack(Parser reader, Path fixture, Path member) throws IOException {
+		List<SourceFile> parsed = reader
+			.parseInputs(Corpus.inputs(singletonList(member)), fixture, new InMemoryExecutionContext())
+			.collect(toList());
+		if (parsed.size() != 1) {
+			return parsed.size() + " source files from one member";
+		}
+		if (parsed.getFirst() instanceof ParseError) {
+			return "did not parse";
+		}
+		return new String(Files.readAllBytes(member)).equals(parsed.getFirst().printAll()) ?
+			null : "did not print back";
+	}
 }

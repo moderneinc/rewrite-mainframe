@@ -22,19 +22,19 @@ import org.openrewrite.test.RewriteTest;
 import static org.openrewrite.mainframe.jcl.tree.ParserAssertions.jcl;
 
 class CntlTest implements RewriteTest {
-    @ParameterizedTest
-    @ValueSource(
-      strings = {
-        "NAME CNTL",
-        "     CNTL",
-        "     CNTL                                                             commentArea",
+	@ParameterizedTest
+	@ValueSource(
+		strings = {
+			"NAME CNTL",
+			"     CNTL",
+			"     CNTL                                                             commentArea",
       }
-    )
-    void cntl(String input) {
-        rewriteRun(
-          jcl(
-            "//%s".formatted(input)
-          )
-        );
-    }
+	)
+	void cntl(String input) {
+		rewriteRun(
+			jcl(
+				"//%s".formatted(input)
+			)
+		);
+	}
 }

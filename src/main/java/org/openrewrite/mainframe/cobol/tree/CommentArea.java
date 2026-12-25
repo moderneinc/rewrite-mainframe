@@ -30,47 +30,47 @@ import static org.openrewrite.mainframe.cobol.internal.CobolSourcePrinter.COBOL_
 @With
 public class CommentArea implements ColumnArea {
 
-    Space prefix;
-    Markers markers;
-    String comment;
-    Space endOfLine;
-    boolean isAdded;
+	Space prefix;
+	Markers markers;
+	String comment;
+	Space endOfLine;
+	boolean isAdded;
 
-    @Override
-    public <P> void printColumnArea(CobolPreprocessorSourcePrinter<P> sourcePrinter, Cursor cursor, boolean printColumns, PrintOutputCapture<P> p) {
-        for (Marker marker : markers.getMarkers()) {
-            p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
-        }
+	@Override
+	public <P> void printColumnArea(CobolPreprocessorSourcePrinter<P> sourcePrinter, Cursor cursor, boolean printColumns, PrintOutputCapture<P> p) {
+		for (Marker marker : markers.getMarkers()) {
+			p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
+		}
 
-        sourcePrinter.visitSpace(prefix, Space.Location.COMMENT_AREA_PREFIX, p);
-        if (printColumns) {
-            int start = p.out.length();
-            p.append(comment);
-            sourcePrinter.commentPrinted(this, start, p.out.length());
-        }
-        sourcePrinter.visitSpace(endOfLine, Space.Location.COMMENT_AREA_EOL, p);
+		sourcePrinter.visitSpace(prefix, Space.Location.COMMENT_AREA_PREFIX, p);
+		if (printColumns) {
+			int start = p.out.length();
+			p.append(comment);
+			sourcePrinter.commentPrinted(this, start, p.out.length());
+		}
+		sourcePrinter.visitSpace(endOfLine, Space.Location.COMMENT_AREA_EOL, p);
 
-        for (Marker marker : markers.getMarkers()) {
-            p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
-        }
-    }
+		for (Marker marker : markers.getMarkers()) {
+			p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
+		}
+	}
 
-    @Override
-    public <P> void printColumnArea(CobolSourcePrinter<P> sourcePrinter, Cursor cursor, boolean printColumns, PrintOutputCapture<P> p) {
-        for (Marker marker : markers.getMarkers()) {
-            p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
-        }
+	@Override
+	public <P> void printColumnArea(CobolSourcePrinter<P> sourcePrinter, Cursor cursor, boolean printColumns, PrintOutputCapture<P> p) {
+		for (Marker marker : markers.getMarkers()) {
+			p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
+		}
 
-        sourcePrinter.visitSpace(prefix, Space.Location.COMMENT_AREA_PREFIX, p);
-        if (printColumns) {
-            int start = p.out.length();
-            p.append(comment);
-            sourcePrinter.commentPrinted(this, start, p.out.length());
-        }
-        sourcePrinter.visitSpace(endOfLine, Space.Location.COMMENT_AREA_EOL, p);
+		sourcePrinter.visitSpace(prefix, Space.Location.COMMENT_AREA_PREFIX, p);
+		if (printColumns) {
+			int start = p.out.length();
+			p.append(comment);
+			sourcePrinter.commentPrinted(this, start, p.out.length());
+		}
+		sourcePrinter.visitSpace(endOfLine, Space.Location.COMMENT_AREA_EOL, p);
 
-        for (Marker marker : markers.getMarkers()) {
-            p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
-        }
-    }
+		for (Marker marker : markers.getMarkers()) {
+			p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
+		}
+	}
 }

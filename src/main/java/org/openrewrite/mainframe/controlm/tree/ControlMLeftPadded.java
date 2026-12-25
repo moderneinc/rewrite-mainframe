@@ -31,41 +31,41 @@ import java.util.function.UnaryOperator;
 @With
 public class ControlMLeftPadded<T> {
 
-    Space before;
-    T element;
-    Markers markers;
+	Space before;
+	T element;
+	Markers markers;
 
-    public ControlMLeftPadded<T> map(UnaryOperator<T> map) {
-        return withElement(map.apply(element));
-    }
+	public ControlMLeftPadded<T> map(UnaryOperator<T> map) {
+		return withElement(map.apply(element));
+	}
 
 	@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 	public enum Location {
-        SET_VAR_INITIALIZER(Space.Location.SET_VAR_INITIALIZER);
+		SET_VAR_INITIALIZER(Space.Location.SET_VAR_INITIALIZER);
 
 		@Getter
 		private final Space.Location beforeLocation;
-    }
+	}
 
 	public static <T> @Nullable ControlMLeftPadded<T> withElement(@Nullable ControlMLeftPadded<T> before, @Nullable T element) {
-        if (before == null) {
-            if (element == null) {
-                return null;
-            }
-            return new ControlMLeftPadded<>(Space.EMPTY, element, Markers.EMPTY);
-        }
-        if (element == null) {
-            return null;
-        }
-        return before.withElement(element);
-    }
+		if (before == null) {
+			if (element == null) {
+				return null;
+			}
+			return new ControlMLeftPadded<>(Space.EMPTY, element, Markers.EMPTY);
+		}
+		if (element == null) {
+			return null;
+		}
+		return before.withElement(element);
+	}
 
-    @Override
-    public String toString() {
-        return "ControlMLeftPadded(before=" + before + ", element=" + element + ')';
-    }
+	@Override
+	public String toString() {
+		return "ControlMLeftPadded(before=" + before + ", element=" + element + ')';
+	}
 
-    public static <T> ControlMLeftPadded<T> build(T element) {
-        return new ControlMLeftPadded<>(Space.EMPTY, element, Markers.EMPTY);
-    }
+	public static <T> ControlMLeftPadded<T> build(T element) {
+		return new ControlMLeftPadded<>(Space.EMPTY, element, Markers.EMPTY);
+	}
 }

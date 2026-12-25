@@ -25,12 +25,12 @@ import java.util.UUID;
 @With
 @Value
 public class CopiedStatement implements Marker {
-    UUID id;
+	UUID id;
 
-    @Nullable
-    String sourceCopybook;
+	@Nullable
+	String sourceCopybook;
 
-    public String getSourceCopybook() {
-        return sourceCopybook == null ? "" : sourceCopybook;
-    }
+	public String getSourceCopybook() {
+		return sourceCopybook == null ? "" : sourceCopybook;
+	}
 }

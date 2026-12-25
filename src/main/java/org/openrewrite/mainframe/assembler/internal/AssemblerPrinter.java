@@ -28,109 +28,109 @@ import org.openrewrite.marker.Markers;
 import java.util.function.UnaryOperator;
 
 public class AssemblerPrinter<P> extends AssemblerVisitor<PrintOutputCapture<P>> {
-    public static final UnaryOperator<String> ASSEMBLER_MARKER_WRAPPER =
-            out -> "~~" + out + (out.isEmpty() ? "" : "~~") + ">";
+	public static final UnaryOperator<String> ASSEMBLER_MARKER_WRAPPER =
+		out -> "~~" + out + (out.isEmpty() ? "" : "~~") + ">";
 
-    @Override
-    public Assembler visitCompilationUnit(Assembler.CompilationUnit cu, PrintOutputCapture<P> p) {
-        beforeSyntax(cu, Space.Location.COMPILATION_UNIT_PREFIX, p);
-        visit(cu.getStatements(), p);
-        afterSyntax(cu, p);
-        visitSpace(cu.getEof(), Space.Location.COMPILATION_UNIT_EOF, p);
-        return cu;
-    }
+	@Override
+	public Assembler visitCompilationUnit(Assembler.CompilationUnit cu, PrintOutputCapture<P> p) {
+		beforeSyntax(cu, Space.Location.COMPILATION_UNIT_PREFIX, p);
+		visit(cu.getStatements(), p);
+		afterSyntax(cu, p);
+		visitSpace(cu.getEof(), Space.Location.COMPILATION_UNIT_EOF, p);
+		return cu;
+	}
 
-    @Override
-    public Assembler visitInstruction(Assembler.Instruction instruction, PrintOutputCapture<P> p) {
-        beforeSyntax(instruction, Space.Location.INSTRUCTION_PREFIX, p);
-        visit(instruction.getName(), p);
-        visit(instruction.getOperation(), p);
-        for (Assembler operand : instruction.getOperands()) {
-            visit(operand, p);
-        }
-        afterSyntax(instruction, p);
-        return instruction;
-    }
+	@Override
+	public Assembler visitInstruction(Assembler.Instruction instruction, PrintOutputCapture<P> p) {
+		beforeSyntax(instruction, Space.Location.INSTRUCTION_PREFIX, p);
+		visit(instruction.getName(), p);
+		visit(instruction.getOperation(), p);
+		for (Assembler operand : instruction.getOperands()) {
+			visit(operand, p);
+		}
+		afterSyntax(instruction, p);
+		return instruction;
+	}
 
-    @Override
-    public Assembler visitComment(Assembler.Comment comment, PrintOutputCapture<P> p) {
-        beforeSyntax(comment, Space.Location.COMMENT_PREFIX, p);
-        for (Assembler part : comment.getParts()) {
-            visit(part, p);
-        }
-        afterSyntax(comment, p);
-        return comment;
-    }
+	@Override
+	public Assembler visitComment(Assembler.Comment comment, PrintOutputCapture<P> p) {
+		beforeSyntax(comment, Space.Location.COMMENT_PREFIX, p);
+		for (Assembler part : comment.getParts()) {
+			visit(part, p);
+		}
+		afterSyntax(comment, p);
+		return comment;
+	}
 
-    @Override
-    public Assembler visitUnknown(Assembler.Unknown unknown, PrintOutputCapture<P> p) {
-        beforeSyntax(unknown, Space.Location.UNKNOWN_PREFIX, p);
-        visit(unknown.getWord(), p);
-        afterSyntax(unknown, p);
-        return unknown;
-    }
+	@Override
+	public Assembler visitUnknown(Assembler.Unknown unknown, PrintOutputCapture<P> p) {
+		beforeSyntax(unknown, Space.Location.UNKNOWN_PREFIX, p);
+		visit(unknown.getWord(), p);
+		afterSyntax(unknown, p);
+		return unknown;
+	}
 
-    @Override
-    public Assembler visitOperand(Assembler.Operand operand, PrintOutputCapture<P> p) {
-        beforeSyntax(operand, Space.Location.OPERAND_PREFIX, p);
-        for (Assembler part : operand.getParts()) {
-            visit(part, p);
-        }
-        afterSyntax(operand, p);
-        return operand;
-    }
+	@Override
+	public Assembler visitOperand(Assembler.Operand operand, PrintOutputCapture<P> p) {
+		beforeSyntax(operand, Space.Location.OPERAND_PREFIX, p);
+		for (Assembler part : operand.getParts()) {
+			visit(part, p);
+		}
+		afterSyntax(operand, p);
+		return operand;
+	}
 
-    @Override
-    public Assembler visitContinuation(Assembler.Continuation continuation, PrintOutputCapture<P> p) {
-        beforeSyntax(continuation, Space.Location.CONTINUATION_PREFIX, p);
-        p.append(continuation.getText());
-        afterSyntax(continuation, p);
-        return continuation;
-    }
+	@Override
+	public Assembler visitContinuation(Assembler.Continuation continuation, PrintOutputCapture<P> p) {
+		beforeSyntax(continuation, Space.Location.CONTINUATION_PREFIX, p);
+		p.append(continuation.getText());
+		afterSyntax(continuation, p);
+		return continuation;
+	}
 
-    @Override
-    public Assembler visitWord(Assembler.Word word, PrintOutputCapture<P> p) {
-        beforeSyntax(word, Space.Location.WORD_PREFIX, p);
-        p.append(word.getText());
-        afterSyntax(word, p);
-        return word;
-    }
+	@Override
+	public Assembler visitWord(Assembler.Word word, PrintOutputCapture<P> p) {
+		beforeSyntax(word, Space.Location.WORD_PREFIX, p);
+		p.append(word.getText());
+		afterSyntax(word, p);
+		return word;
+	}
 
-    @Override
-    public Space visitSpace(Space space, Space.Location location, PrintOutputCapture<P> p) {
-        p.append(space.getWhitespace());
-        return space;
-    }
+	@Override
+	public Space visitSpace(Space space, Space.Location location, PrintOutputCapture<P> p) {
+		p.append(space.getWhitespace());
+		return space;
+	}
 
-    protected void beforeSyntax(Assembler a, Space.Location loc, PrintOutputCapture<P> p) {
-        beforeSyntax(a.getPrefix(), a.getMarkers(), loc, p);
-    }
+	protected void beforeSyntax(Assembler a, Space.Location loc, PrintOutputCapture<P> p) {
+		beforeSyntax(a.getPrefix(), a.getMarkers(), loc, p);
+	}
 
-    protected void beforeSyntax(Space prefix, Markers markers, Space.@Nullable Location loc, PrintOutputCapture<P> p) {
-        for (Marker marker : markers.getMarkers()) {
-            p.out.append(p.getMarkerPrinter().beforePrefix(marker, new Cursor(getCursor(), marker), ASSEMBLER_MARKER_WRAPPER));
-        }
-        if (loc != null) {
-            visitSpace(prefix, loc, p);
-        }
-        visitMarkers(markers, p);
-        for (Marker marker : markers.getMarkers()) {
-            p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(getCursor(), marker), ASSEMBLER_MARKER_WRAPPER));
-        }
-    }
+	protected void beforeSyntax(Space prefix, Markers markers, Space.@Nullable Location loc, PrintOutputCapture<P> p) {
+		for (Marker marker : markers.getMarkers()) {
+			p.out.append(p.getMarkerPrinter().beforePrefix(marker, new Cursor(getCursor(), marker), ASSEMBLER_MARKER_WRAPPER));
+		}
+		if (loc != null) {
+			visitSpace(prefix, loc, p);
+		}
+		visitMarkers(markers, p);
+		for (Marker marker : markers.getMarkers()) {
+			p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(getCursor(), marker), ASSEMBLER_MARKER_WRAPPER));
+		}
+	}
 
-    protected void afterSyntax(Assembler a, PrintOutputCapture<P> p) {
-        afterSyntax(a.getMarkers(), p);
-    }
+	protected void afterSyntax(Assembler a, PrintOutputCapture<P> p) {
+		afterSyntax(a.getMarkers(), p);
+	}
 
-    protected void afterSyntax(Markers markers, PrintOutputCapture<P> p) {
-        for (Marker marker : markers.getMarkers()) {
-            if (marker instanceof SequenceArea) {
-                SequenceArea sequenceArea = (SequenceArea) marker;
-                visitSpace(sequenceArea.getPrefix(), Space.Location.SEQUENCE_AREA_PREFIX, p);
-                p.append(sequenceArea.getText());
-            }
-            p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(getCursor(), marker), ASSEMBLER_MARKER_WRAPPER));
-        }
-    }
+	protected void afterSyntax(Markers markers, PrintOutputCapture<P> p) {
+		for (Marker marker : markers.getMarkers()) {
+			if (marker instanceof SequenceArea) {
+				SequenceArea sequenceArea = (SequenceArea) marker;
+				visitSpace(sequenceArea.getPrefix(), Space.Location.SEQUENCE_AREA_PREFIX, p);
+				p.append(sequenceArea.getText());
+			}
+			p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(getCursor(), marker), ASSEMBLER_MARKER_WRAPPER));
+		}
+	}
 }

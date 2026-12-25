@@ -37,60 +37,60 @@ import java.util.function.UnaryOperator;
 @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
 @Data
 public class Db2RightPadded<T> {
-    @With
-    T element;
+	@With
+	T element;
 
-    @With
-    Space after;
+	@With
+	Space after;
 
-    @With
-    Markers markers;
+	@With
+	Markers markers;
 
-    public Db2RightPadded<T> map(UnaryOperator<T> map) {
-        return withElement(map.apply(element));
-    }
+	public Db2RightPadded<T> map(UnaryOperator<T> map) {
+		return withElement(map.apply(element));
+	}
 
-    public static <T> List<T> getElements(List<Db2RightPadded<T>> padded) {
-        List<T> elements = new ArrayList<>(padded.size());
-        for (Db2RightPadded<T> p : padded) {
-            elements.add(p.getElement());
-        }
-        return elements;
-    }
+	public static <T> List<T> getElements(List<Db2RightPadded<T>> padded) {
+		List<T> elements = new ArrayList<>(padded.size());
+		for (Db2RightPadded<T> p : padded) {
+			elements.add(p.getElement());
+		}
+		return elements;
+	}
 
-    /**
-     * Puts {@code elements} back behind the padding they had, keeping the space of any that stayed
-     * and giving a new one none.
-     */
-    public static <T> List<Db2RightPadded<T>> withElements(List<Db2RightPadded<T>> before, List<T> elements) {
-        if (elements.size() == before.size()) {
-            boolean changed = false;
-            for (int i = 0; i < before.size(); i++) {
-                if (before.get(i).getElement() != elements.get(i)) {
-                    changed = true;
-                    break;
-                }
-            }
-            if (!changed) {
-                return before;
-            }
-        }
+	/**
+	 * Puts {@code elements} back behind the padding they had, keeping the space of any that stayed
+	 * and giving a new one none.
+	 */
+	public static <T> List<Db2RightPadded<T>> withElements(List<Db2RightPadded<T>> before, List<T> elements) {
+		if (elements.size() == before.size()) {
+			boolean changed = false;
+			for (int i = 0; i < before.size(); i++) {
+				if (before.get(i).getElement() != elements.get(i)) {
+					changed = true;
+					break;
+				}
+			}
+			if (!changed) {
+				return before;
+			}
+		}
 
-        List<Db2RightPadded<T>> after = new ArrayList<>(elements.size());
-        for (int i = 0; i < elements.size(); i++) {
-            after.add(i < before.size() ?
-                    before.get(i).withElement(elements.get(i)) :
-                    build(elements.get(i)));
-        }
-        return after;
-    }
+		List<Db2RightPadded<T>> after = new ArrayList<>(elements.size());
+		for (int i = 0; i < elements.size(); i++) {
+			after.add(i < before.size() ?
+				before.get(i).withElement(elements.get(i)) :
+				build(elements.get(i)));
+		}
+		return after;
+	}
 
-    public static <T> Db2RightPadded<T> build(T element) {
-        return new Db2RightPadded<>(element, Space.EMPTY, Markers.EMPTY);
-    }
+	public static <T> Db2RightPadded<T> build(T element) {
+		return new Db2RightPadded<>(element, Space.EMPTY, Markers.EMPTY);
+	}
 
-    @Override
-    public String toString() {
-        return "Db2RightPadded(element=" + element.getClass().getSimpleName() + ", after=" + after + ')';
-    }
+	@Override
+	public String toString() {
+		return "Db2RightPadded(element=" + element.getClass().getSimpleName() + ", after=" + after + ')';
+	}
 }

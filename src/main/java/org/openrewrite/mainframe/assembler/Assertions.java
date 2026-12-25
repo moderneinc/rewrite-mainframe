@@ -28,45 +28,45 @@ import java.util.function.Consumer;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Assertions {
 
-    static void customizeExecutionContext(ExecutionContext ctx) {
-    }
+	static void customizeExecutionContext(ExecutionContext ctx) {
+	}
 
-    public static SourceSpecs assembler(@Nullable String before) {
-        return assembler(before, s -> {
-        });
-    }
+	public static SourceSpecs assembler(@Nullable String before) {
+		return assembler(before, s -> {
+		});
+	}
 
-    public static SourceSpecs assembler(@Nullable String before, Consumer<SourceSpec<Assembler.CompilationUnit>> spec) {
-        SourceSpec<Assembler.CompilationUnit> assembler = new SourceSpec<>(
-                Assembler.CompilationUnit.class, null, AssemblerParser.builder(), before,
-                SourceSpec.ValidateSource.noop,
-                Assertions::customizeExecutionContext);
-        acceptSpec(spec, assembler);
-        return assembler;
-    }
+	public static SourceSpecs assembler(@Nullable String before, Consumer<SourceSpec<Assembler.CompilationUnit>> spec) {
+		SourceSpec<Assembler.CompilationUnit> assembler = new SourceSpec<>(
+			Assembler.CompilationUnit.class, null, AssemblerParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			Assertions::customizeExecutionContext);
+		acceptSpec(spec, assembler);
+		return assembler;
+	}
 
-    public static SourceSpecs assembler(@Nullable String before, @Nullable String after) {
-        return assembler(before, after, s -> {
-        });
-    }
+	public static SourceSpecs assembler(@Nullable String before, @Nullable String after) {
+		return assembler(before, after, s -> {
+		});
+	}
 
-    public static SourceSpecs assembler(@Nullable String before, @Nullable String after,
-                                        Consumer<SourceSpec<Assembler.CompilationUnit>> spec) {
-        SourceSpec<Assembler.CompilationUnit> assembler = new SourceSpec<>(
-                Assembler.CompilationUnit.class, null, AssemblerParser.builder(), before,
-                SourceSpec.ValidateSource.noop,
-                Assertions::customizeExecutionContext).after(s -> after);
-        acceptSpec(spec, assembler);
-        return assembler;
-    }
+	public static SourceSpecs assembler(@Nullable String before, @Nullable String after,
+		Consumer<SourceSpec<Assembler.CompilationUnit>> spec) {
+		SourceSpec<Assembler.CompilationUnit> assembler = new SourceSpec<>(
+			Assembler.CompilationUnit.class, null, AssemblerParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			Assertions::customizeExecutionContext).after(s -> after);
+		acceptSpec(spec, assembler);
+		return assembler;
+	}
 
-    private static void acceptSpec(Consumer<SourceSpec<Assembler.CompilationUnit>> spec,
-                                   SourceSpec<Assembler.CompilationUnit> assembler) {
-        Consumer<Assembler.CompilationUnit> userSuppliedAfterRecipe = assembler.getAfterRecipe();
-        assembler.afterRecipe(userSuppliedAfterRecipe::accept);
-        // The columns are the syntax, so a source is taken exactly as it was written rather than with
-        // its common indentation taken off.
-        assembler.noTrim();
-        spec.accept(assembler);
-    }
+	private static void acceptSpec(Consumer<SourceSpec<Assembler.CompilationUnit>> spec,
+		SourceSpec<Assembler.CompilationUnit> assembler) {
+		Consumer<Assembler.CompilationUnit> userSuppliedAfterRecipe = assembler.getAfterRecipe();
+		assembler.afterRecipe(userSuppliedAfterRecipe::accept);
+		// The columns are the syntax, so a source is taken exactly as it was written rather than with
+		// its common indentation taken off.
+		assembler.noTrim();
+		spec.accept(assembler);
+	}
 }

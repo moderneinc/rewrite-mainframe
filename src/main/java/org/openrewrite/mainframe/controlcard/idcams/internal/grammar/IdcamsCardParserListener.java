@@ -15,6 +15,7 @@
  */
 // Generated from src/main/antlr-idcams/IdcamsCardParser.g4 by ANTLR 4.13.2
 package org.openrewrite.mainframe.controlcard.idcams.internal.grammar;
+
 import org.antlr.v4.runtime.tree.ParseTreeListener;
 
 /**
@@ -27,16 +28,19 @@ public interface IdcamsCardParserListener extends ParseTreeListener {
 	 * @param ctx the parse tree
 	 */
 	void enterCompilationUnit(IdcamsCardParser.CompilationUnitContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link IdcamsCardParser#compilationUnit}.
 	 * @param ctx the parse tree
 	 */
 	void exitCompilationUnit(IdcamsCardParser.CompilationUnitContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link IdcamsCardParser#word}.
 	 * @param ctx the parse tree
 	 */
 	void enterWord(IdcamsCardParser.WordContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link IdcamsCardParser#word}.
 	 * @param ctx the parse tree

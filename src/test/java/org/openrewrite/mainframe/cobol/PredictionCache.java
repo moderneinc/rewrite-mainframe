@@ -30,38 +30,38 @@ import java.util.Set;
  */
 final class PredictionCache {
 
-    private PredictionCache() {
-    }
+	private PredictionCache() {
+	}
 
-    static DFA[] shared(Parser grammar) {
-        return grammar.getInterpreter().decisionToDFA;
-    }
+	static DFA[] shared(Parser grammar) {
+		return grammar.getInterpreter().decisionToDFA;
+	}
 
-    static void clear(Parser grammar) {
-        DFA[] cache = shared(grammar);
-        for (int d = 0; d < cache.length; d++) {
-            cache[d] = new DFA(cache[d].atnStartState, d);
-        }
-    }
+	static void clear(Parser grammar) {
+		DFA[] cache = shared(grammar);
+		for (int d = 0; d < cache.length; d++) {
+			cache[d] = new DFA(cache[d].atnStartState, d);
+		}
+	}
 
-    /**
-     * The configurations in the state that equal another one once their predicates are compared as a set.
-     */
-    static int orderOnlyDuplicates(DFAState state) {
-        Set<String> distinct = new HashSet<>();
-        for (ATNConfig config : state.configs) {
-            distinct.add(config.state.stateNumber + "/" + config.alt + "/" + unordered(config.semanticContext));
-        }
-        return state.configs.size() - distinct.size();
-    }
+	/**
+	 * The configurations in the state that equal another one once their predicates are compared as a set.
+	 */
+	static int orderOnlyDuplicates(DFAState state) {
+		Set<String> distinct = new HashSet<>();
+		for (ATNConfig config : state.configs) {
+			distinct.add(config.state.stateNumber + "/" + config.alt + "/" + unordered(config.semanticContext));
+		}
+		return state.configs.size() - distinct.size();
+	}
 
-    private static String unordered(SemanticContext context) {
-        SemanticContext[] operands = context instanceof SemanticContext.AND and ? and.opnds :
-          context instanceof SemanticContext.OR or ? or.opnds : null;
-        if (operands == null) {
-            return context.toString();
-        }
-        return (context instanceof SemanticContext.AND ? "&&" : "||") +
-               Arrays.toString(Arrays.stream(operands).map(PredictionCache::unordered).sorted().toArray());
-    }
+	private static String unordered(SemanticContext context) {
+		SemanticContext[] operands = context instanceof SemanticContext.AND and ? and.opnds :
+			context instanceof SemanticContext.OR or ? or.opnds : null;
+		if (operands == null) {
+			return context.toString();
+		}
+		return (context instanceof SemanticContext.AND ? "&&" : "||") +
+			Arrays.toString(Arrays.stream(operands).map(PredictionCache::unordered).sorted().toArray());
+	}
 }

@@ -32,25 +32,31 @@ import org.openrewrite.marker.Markers;
 @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS, property = "@c")
 public interface CobolLine {
 
-    Markers getMarkers();
-    <C extends CobolLine> C withMarkers(Markers markers);
+	Markers getMarkers();
 
-    @Nullable
-    SequenceArea getSequenceArea();
-    <C extends CobolLine> C withSequenceArea(SequenceArea sequenceArea);
+	<C extends CobolLine> C withMarkers(Markers markers);
 
-    IndicatorArea getIndicatorArea();
-    <C extends CobolLine> C withIndicatorArea(IndicatorArea indicatorArea);
+	@Nullable
+	SequenceArea getSequenceArea();
 
-    String getContentArea();
+	<C extends CobolLine> C withSequenceArea(SequenceArea sequenceArea);
 
-    @Nullable
-    CommentArea getCommentArea();
-    <C extends CobolLine> C withCommentArea(CommentArea commentArea);
+	IndicatorArea getIndicatorArea();
 
-    boolean isCopiedSource();
-    <C extends CobolLine> C withCopiedSource(boolean isCopiedSource);
+	<C extends CobolLine> C withIndicatorArea(IndicatorArea indicatorArea);
 
-    <P> void printCobolLine(CobolPreprocessorSourcePrinter<P> sourcePrinter, Cursor cursor, PrintOutputCapture<P> p);
-    <P> void printCobolLine(CobolSourcePrinter<P> sourcePrinter, Cursor cursor, PrintOutputCapture<P> p);
+	String getContentArea();
+
+	@Nullable
+	CommentArea getCommentArea();
+
+	<C extends CobolLine> C withCommentArea(CommentArea commentArea);
+
+	boolean isCopiedSource();
+
+	<C extends CobolLine> C withCopiedSource(boolean isCopiedSource);
+
+	<P> void printCobolLine(CobolPreprocessorSourcePrinter<P> sourcePrinter, Cursor cursor, PrintOutputCapture<P> p);
+
+	<P> void printCobolLine(CobolSourcePrinter<P> sourcePrinter, Cursor cursor, PrintOutputCapture<P> p);
 }

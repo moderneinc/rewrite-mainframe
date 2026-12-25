@@ -40,96 +40,96 @@ import java.util.Set;
 @Value
 public class Calendar implements Trait<ControlM.Element> {
 
-    /**
-     * Thirty-one positions per month whether the month has them or not, so a position past the end of
-     * a month is written {@code N} and read as no day at all.
-     */
-    private static final int DAYS_PER_MONTH = 31;
+	/**
+	 * Thirty-one positions per month whether the month has them or not, so a position past the end of
+	 * a month is written {@code N} and read as no day at all.
+	 */
+	private static final int DAYS_PER_MONTH = 31;
 
-    Cursor cursor;
+	Cursor cursor;
 
-    public @Nullable String getName() {
-        return getTree().getAttributeText("NAME");
-    }
+	public @Nullable String getName() {
+		return getTree().getAttributeText("NAME");
+	}
 
-    /**
-     * {@code Regular} for a calendar of dates, {@code Periodic} for one whose days are named periods,
-     * {@code Rule Based} for one generated from a rule.
-     */
-    public @Nullable String getType() {
-        return getTree().getAttributeText("TYPE");
-    }
+	/**
+	 * {@code Regular} for a calendar of dates, {@code Periodic} for one whose days are named periods,
+	 * {@code Rule Based} for one generated from a rule.
+	 */
+	public @Nullable String getType() {
+		return getTree().getAttributeText("TYPE");
+	}
 
-    public @Nullable String getDataCenter() {
-        return getTree().getAttributeText("DATACENTER");
-    }
+	public @Nullable String getDataCenter() {
+		return getTree().getAttributeText("DATACENTER");
+	}
 
-    /**
-     * The years the export carries, in the order it wrote them.
-     */
-    public List<Integer> getYears() {
-        List<Integer> years = new ArrayList<>();
-        for (ControlM.Element year : getTree().getElements("YEAR")) {
-            Integer named = numberOf(year.getAttributeText("NAME"));
-            if (named != null) {
-                years.add(named);
-            }
-        }
-        return years;
-    }
+	/**
+	 * The years the export carries, in the order it wrote them.
+	 */
+	public List<Integer> getYears() {
+		List<Integer> years = new ArrayList<>();
+		for (ControlM.Element year : getTree().getElements("YEAR")) {
+			Integer named = numberOf(year.getAttributeText("NAME"));
+			if (named != null) {
+				years.add(named);
+			}
+		}
+		return years;
+	}
 
-    /**
-     * Every day of a year this calendar has, or empty for a year it does not carry.
-     */
-    public List<LocalDate> getDays(int year) {
-        List<LocalDate> days = new ArrayList<>();
-        for (ControlM.Element written : getTree().getElements("YEAR")) {
-            if (!Integer.valueOf(year).equals(numberOf(written.getAttributeText("NAME")))) {
-                continue;
-            }
-            String marks = written.getAttributeText("DAYS");
-            if (marks == null) {
-                continue;
-            }
-            for (int at = 0; at < marks.length(); at++) {
-                if (marks.charAt(at) != 'Y' && marks.charAt(at) != 'y') {
-                    continue;
-                }
-                try {
-                    days.add(LocalDate.of(year, at / DAYS_PER_MONTH + 1, at % DAYS_PER_MONTH + 1));
-                } catch (DateTimeException e) {
-                    // a position past the end of a short month, which a calendar may still mark
-                }
-            }
-        }
-        return days;
-    }
+	/**
+	 * Every day of a year this calendar has, or empty for a year it does not carry.
+	 */
+	public List<LocalDate> getDays(int year) {
+		List<LocalDate> days = new ArrayList<>();
+		for (ControlM.Element written : getTree().getElements("YEAR")) {
+			if (!Integer.valueOf(year).equals(numberOf(written.getAttributeText("NAME")))) {
+				continue;
+			}
+			String marks = written.getAttributeText("DAYS");
+			if (marks == null) {
+				continue;
+			}
+			for (int at = 0; at < marks.length(); at++) {
+				if (marks.charAt(at) != 'Y' && marks.charAt(at) != 'y') {
+					continue;
+				}
+				try {
+					days.add(LocalDate.of(year, at / DAYS_PER_MONTH + 1, at % DAYS_PER_MONTH + 1));
+				} catch (DateTimeException e) {
+					// a position past the end of a short month, which a calendar may still mark
+				}
+			}
+		}
+		return days;
+	}
 
-    public boolean contains(LocalDate day) {
-        Set<LocalDate> days = new LinkedHashSet<>(getDays(day.getYear()));
-        return days.contains(day);
-    }
+	public boolean contains(LocalDate day) {
+		Set<LocalDate> days = new LinkedHashSet<>(getDays(day.getYear()));
+		return days.contains(day);
+	}
 
-    private static @Nullable Integer numberOf(@Nullable String text) {
-        try {
-            return text == null ? null : Integer.valueOf(text.trim());
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
+	private static @Nullable Integer numberOf(@Nullable String text) {
+		try {
+			return text == null ? null : Integer.valueOf(text.trim());
+		} catch (NumberFormatException e) {
+			return null;
+		}
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<Calendar> {
+	public static class Matcher extends SimpleTraitMatcher<Calendar> {
 
-        @Override
-        protected @Nullable Calendar test(Cursor cursor) {
-            Object value = cursor.getValue();
-            return value instanceof ControlM.Element && ((ControlM.Element) value).isName("CALENDAR") ?
-                    new Calendar(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable Calendar test(Cursor cursor) {
+			Object value = cursor.getValue();
+			return value instanceof ControlM.Element && ((ControlM.Element) value).isName("CALENDAR") ?
+				new Calendar(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "CALENDAR " + getName();
-    }
+	@Override
+	public String toString() {
+		return "CALENDAR " + getName();
+	}
 }

@@ -39,90 +39,90 @@ import java.util.regex.Pattern;
 @Value
 public class FindWord extends Recipe {
 
-    @Option(displayName = "Term to search for",
-            description = "A word or regex pattern to find. By default the search term is case insensitive.",
-            example = "CM102M or cm1.*")
-    String searchTerm;
+	@Option(displayName = "Term to search for",
+		description = "A word or regex pattern to find. By default the search term is case insensitive.",
+		example = "CM102M or cm1.*")
+	String searchTerm;
 
-    @Nullable
-    @Option(displayName = "Only match exact word",
-            description = "Search for a word based on an exact match of the search term.",
-            example = "true")
-    Boolean exactMatch;
+	@Nullable
+	@Option(displayName = "Only match exact word",
+		description = "Search for a word based on an exact match of the search term.",
+		example = "true")
+	Boolean exactMatch;
 
-    transient WordSearchResult wordSearchResult = new WordSearchResult(this);
+	transient WordSearchResult wordSearchResult = new WordSearchResult(this);
 
-    String displayName = "Find matching words in the source code";
+	String displayName = "Find matching words in the source code";
 
-    String description = "Search for COBOL words based on a search term.";
+	String description = "Search for COBOL words based on a search term.";
 
-    @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return new SearchForWord(searchTerm, exactMatch, wordSearchResult);
-    }
+	@Override
+	public TreeVisitor<?, ExecutionContext> getVisitor() {
+		return new SearchForWord(searchTerm, exactMatch, wordSearchResult);
+	}
 
-    private static class SearchForWord extends NameVisitor<ExecutionContext> {
-        private final PreprocessorSearch preprocessorSearch;
-        private final String searchTerm;
-        private final WordSearchResult wordSearchResult;
+	private static class SearchForWord extends NameVisitor<ExecutionContext> {
+		private final PreprocessorSearch preprocessorSearch;
+		private final String searchTerm;
+		private final WordSearchResult wordSearchResult;
 
-        @Nullable
-        private final Pattern pattern;
+		@Nullable
+		private final Pattern pattern;
 
-        public SearchForWord(String searchTerm, @Nullable Boolean exactMatch, WordSearchResult wordSearchResult) {
-            this.searchTerm = searchTerm;
-            this.wordSearchResult = wordSearchResult;
-            pattern = Boolean.TRUE.equals(exactMatch) ? null : Pattern.compile(searchTerm.toLowerCase());
-            preprocessorSearch = new PreprocessorSearch();
-        }
+		public SearchForWord(String searchTerm, @Nullable Boolean exactMatch, WordSearchResult wordSearchResult) {
+			this.searchTerm = searchTerm;
+			this.wordSearchResult = wordSearchResult;
+			pattern = Boolean.TRUE.equals(exactMatch) ? null : Pattern.compile(searchTerm.toLowerCase());
+			preprocessorSearch = new PreprocessorSearch();
+		}
 
-        @Override
-        public Cobol.Word visitWord(Cobol.Word word, ExecutionContext ctx) {
-            Cobol.Word w = super.visitWord(word, ctx);
-            AtomicBoolean hasCopyStatement = new AtomicBoolean(false);
-            w = w.withPreprocessorStatements(ListUtils.map(w.getPreprocessorStatements(), it -> {
-                if (it instanceof CobolPreprocessor.CopyStatement && !hasCopyStatement.get()) {
-                    hasCopyStatement.set(true);
-                }
-                return preprocessorSearch.visit(it, ctx, getCursor().getParentOrThrow());
-            }));
+		@Override
+		public Cobol.Word visitWord(Cobol.Word word, ExecutionContext ctx) {
+			Cobol.Word w = super.visitWord(word, ctx);
+			AtomicBoolean hasCopyStatement = new AtomicBoolean(false);
+			w = w.withPreprocessorStatements(ListUtils.map(w.getPreprocessorStatements(), it -> {
+				if (it instanceof CobolPreprocessor.CopyStatement && !hasCopyStatement.get()) {
+					hasCopyStatement.set(true);
+				}
+				return preprocessorSearch.visit(it, ctx, getCursor().getParentOrThrow());
+			}));
 
-            if (hasCopyStatement.get() || w.getMarkers().findFirst(CopiedWord.class).isPresent()) {
-                return w;
-            }
+			if (hasCopyStatement.get() || w.getMarkers().findFirst(CopiedWord.class).isPresent()) {
+				return w;
+			}
 
-            if (w.getReplacement() != null) {
-                if (w.getReplacement().getType() == Replacement.Type.EQUAL || w.getReplacement().getType() == Replacement.Type.REDUCTIVE) {
-                    w = w.withReplacement(w.getReplacement().withOriginalWords(
-                            ListUtils.map(w.getReplacement().getOriginalWords(), it -> it.withOriginal(visitAndCast(it.getOriginal(), ctx)))));
-                }
-                return w;
-            }
+			if (w.getReplacement() != null) {
+				if (w.getReplacement().getType() == Replacement.Type.EQUAL || w.getReplacement().getType() == Replacement.Type.REDUCTIVE) {
+					w = w.withReplacement(w.getReplacement().withOriginalWords(
+						ListUtils.map(w.getReplacement().getOriginalWords(), it -> it.withOriginal(visitAndCast(it.getOriginal(), ctx)))));
+				}
+				return w;
+			}
 
-            if (matches(w.getWord())) {
-                wordSearchResult.insertRow(ctx, new WordSearchResult.Row(
-                        getCursor().firstEnclosingOrThrow(Cobol.CompilationUnit.class).getSourcePath().toString(),
-                        w.getWord()));
-                return SearchResult.found(word);
-            }
-            return w;
-        }
+			if (matches(w.getWord())) {
+				wordSearchResult.insertRow(ctx, new WordSearchResult.Row(
+					getCursor().firstEnclosingOrThrow(Cobol.CompilationUnit.class).getSourcePath().toString(),
+					w.getWord()));
+				return SearchResult.found(word);
+			}
+			return w;
+		}
 
-        private class PreprocessorSearch extends CobolPreprocessorIsoVisitor<ExecutionContext> {
-            @Override
-            public CobolPreprocessor.Word visitWord(CobolPreprocessor.Word word, ExecutionContext ctx) {
-                if (matches(word.getCobolWord().getWord())) {
-                    wordSearchResult.insertRow(ctx, new WordSearchResult.Row(
-                            getCursor().firstEnclosingOrThrow(Cobol.CompilationUnit.class).getSourcePath().toString(),
-                            word.getCobolWord().getWord()));
-                    return SearchResult.found(word);
-                }
-                return word;
-            }
-        }
+		private class PreprocessorSearch extends CobolPreprocessorIsoVisitor<ExecutionContext> {
+			@Override
+			public CobolPreprocessor.Word visitWord(CobolPreprocessor.Word word, ExecutionContext ctx) {
+				if (matches(word.getCobolWord().getWord())) {
+					wordSearchResult.insertRow(ctx, new WordSearchResult.Row(
+						getCursor().firstEnclosingOrThrow(Cobol.CompilationUnit.class).getSourcePath().toString(),
+						word.getCobolWord().getWord()));
+					return SearchResult.found(word);
+				}
+				return word;
+			}
+		}
 
-        private boolean matches(String word) {
-            return pattern != null && pattern.matcher(word.toLowerCase()).matches() || pattern == null && word.equals(searchTerm);
-        }
-    }
+		private boolean matches(String word) {
+			return pattern != null && pattern.matcher(word.toLowerCase()).matches() || pattern == null && word.equals(searchTerm);
+		}
+	}
 }

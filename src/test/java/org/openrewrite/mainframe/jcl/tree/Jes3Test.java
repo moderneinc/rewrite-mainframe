@@ -21,10 +21,10 @@ import org.openrewrite.test.RewriteTest;
 import static org.openrewrite.mainframe.jcl.tree.ParserAssertions.jcl;
 
 class Jes3Test implements RewriteTest {
-    @Test
-    void statement() {
-        rewriteRun(
-          jcl("//*FORMAT")
-        );
-    }
+	@Test
+	void statement() {
+		rewriteRun(
+			jcl("//*FORMAT")
+		);
+	}
 }

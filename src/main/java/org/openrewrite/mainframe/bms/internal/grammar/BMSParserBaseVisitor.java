@@ -15,6 +15,7 @@
  */
 // Generated from src/main/antlr-bms/BMSParser.g4 by ANTLR 4.13.2
 package org.openrewrite.mainframe.bms.internal.grammar;
+
 import org.antlr.v4.runtime.tree.AbstractParseTreeVisitor;
 
 /**
@@ -33,75 +34,107 @@ public class BMSParserBaseVisitor<T> extends AbstractParseTreeVisitor<T> impleme
 	 * <p>The default implementation returns the result of calling
 	 * {@link #visitChildren} on {@code ctx}.</p>
 	 */
-	@Override public T visitCompilationUnit(BMSParser.CompilationUnitContext ctx) { return visitChildren(ctx); }
+	@Override public T visitCompilationUnit(BMSParser.CompilationUnitContext ctx) {
+		return visitChildren(ctx);
+	}
+
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation returns the result of calling
 	 * {@link #visitChildren} on {@code ctx}.</p>
 	 */
-	@Override public T visitStatement(BMSParser.StatementContext ctx) { return visitChildren(ctx); }
+	@Override public T visitStatement(BMSParser.StatementContext ctx) {
+		return visitChildren(ctx);
+	}
+
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation returns the result of calling
 	 * {@link #visitChildren} on {@code ctx}.</p>
 	 */
-	@Override public T visitBms(BMSParser.BmsContext ctx) { return visitChildren(ctx); }
+	@Override public T visitBms(BMSParser.BmsContext ctx) {
+		return visitChildren(ctx);
+	}
+
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation returns the result of calling
 	 * {@link #visitChildren} on {@code ctx}.</p>
 	 */
-	@Override public T visitBmsWord(BMSParser.BmsWordContext ctx) { return visitChildren(ctx); }
+	@Override public T visitBmsWord(BMSParser.BmsWordContext ctx) {
+		return visitChildren(ctx);
+	}
+
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation returns the result of calling
 	 * {@link #visitChildren} on {@code ctx}.</p>
 	 */
-	@Override public T visitBmsSequenceArea(BMSParser.BmsSequenceAreaContext ctx) { return visitChildren(ctx); }
+	@Override public T visitBmsSequenceArea(BMSParser.BmsSequenceAreaContext ctx) {
+		return visitChildren(ctx);
+	}
+
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation returns the result of calling
 	 * {@link #visitChildren} on {@code ctx}.</p>
 	 */
-	@Override public T visitComment(BMSParser.CommentContext ctx) { return visitChildren(ctx); }
+	@Override public T visitComment(BMSParser.CommentContext ctx) {
+		return visitChildren(ctx);
+	}
+
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation returns the result of calling
 	 * {@link #visitChildren} on {@code ctx}.</p>
 	 */
-	@Override public T visitCommentWord(BMSParser.CommentWordContext ctx) { return visitChildren(ctx); }
+	@Override public T visitCommentWord(BMSParser.CommentWordContext ctx) {
+		return visitChildren(ctx);
+	}
+
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation returns the result of calling
 	 * {@link #visitChildren} on {@code ctx}.</p>
 	 */
-	@Override public T visitCommentSequenceArea(BMSParser.CommentSequenceAreaContext ctx) { return visitChildren(ctx); }
+	@Override public T visitCommentSequenceArea(BMSParser.CommentSequenceAreaContext ctx) {
+		return visitChildren(ctx);
+	}
+
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation returns the result of calling
 	 * {@link #visitChildren} on {@code ctx}.</p>
 	 */
-	@Override public T visitUnknown(BMSParser.UnknownContext ctx) { return visitChildren(ctx); }
+	@Override public T visitUnknown(BMSParser.UnknownContext ctx) {
+		return visitChildren(ctx);
+	}
+
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation returns the result of calling
 	 * {@link #visitChildren} on {@code ctx}.</p>
 	 */
-	@Override public T visitUnknownWord(BMSParser.UnknownWordContext ctx) { return visitChildren(ctx); }
+	@Override public T visitUnknownWord(BMSParser.UnknownWordContext ctx) {
+		return visitChildren(ctx);
+	}
+
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation returns the result of calling
 	 * {@link #visitChildren} on {@code ctx}.</p>
 	 */
-	@Override public T visitUnknownSequenceArea(BMSParser.UnknownSequenceAreaContext ctx) { return visitChildren(ctx); }
+	@Override public T visitUnknownSequenceArea(BMSParser.UnknownSequenceAreaContext ctx) {
+		return visitChildren(ctx);
+	}
 }

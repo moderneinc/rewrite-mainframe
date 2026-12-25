@@ -36,111 +36,113 @@ import static org.openrewrite.mainframe.cobol.internal.CobolSourcePrinter.COBOL_
 @With
 public class Continuation {
 
-    Markers markers;
-    Map<Integer, List<ColumnArea>> continuations;
+	Markers markers;
+	Map<Integer, List<ColumnArea>> continuations;
 
-    @SuppressWarnings("DuplicatedCode")
-    public <P> void printContinuation(CobolPreprocessorSourcePrinter<P> sourcePrinter, Cursor cursor, CobolPreprocessor.Word word, boolean printColumns, PrintOutputCapture<P> p) {
-        for (Marker marker : getMarkers().getMarkers()) {
-            p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
-        }
+	@SuppressWarnings("DuplicatedCode")
+	public <P> void printContinuation(CobolPreprocessorSourcePrinter<P> sourcePrinter, Cursor cursor, CobolPreprocessor.Word word, boolean printColumns, PrintOutputCapture<P> p) {
+		for (Marker marker : getMarkers().getMarkers()) {
+			p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
+		}
 
-        if (continuations.containsKey(0)) {
-            for (ColumnArea columnArea : continuations.get(0)) {
-                if (columnArea instanceof SequenceArea) {
-                    columnArea.printColumnArea(sourcePrinter, cursor, printColumns, p);
-                } else if (columnArea instanceof IndicatorArea) {
-                    columnArea.printColumnArea(sourcePrinter, cursor, printColumns, p);
-                }
-            }
-        }
+		if (continuations.containsKey(0)) {
+			for (ColumnArea columnArea : continuations.get(0)) {
+				if (columnArea instanceof SequenceArea) {
+					columnArea.printColumnArea(sourcePrinter, cursor, printColumns, p);
+				}
+				else if (columnArea instanceof IndicatorArea) {
+					columnArea.printColumnArea(sourcePrinter, cursor, printColumns, p);
+				}
+			}
+		}
 
-        sourcePrinter.visitSpace(word.getPrefix(), Space.Location.CONTINUATION_PREFIX, p);
+		sourcePrinter.visitSpace(word.getPrefix(), Space.Location.CONTINUATION_PREFIX, p);
 
-        // Reported once per line, so each piece of the word has a position of its own.
-        int start = p.out.length();
-        char[] charArray = word.getCobolWord().getWord().toCharArray();
-        for (int i = 0; i < charArray.length; i++) {
-            if (i != 0 && continuations.containsKey(i)) {
-                sourcePrinter.wordPrinted(word, start, p.out.length());
-                for (ColumnArea columnArea : continuations.get(i)) {
-                    columnArea.printColumnArea(sourcePrinter, cursor, printColumns, p);
-                }
-                start = p.out.length();
-            }
-            char c = charArray[i];
-            p.append(c);
-        }
-        sourcePrinter.wordPrinted(word, start, p.out.length());
+		// Reported once per line, so each piece of the word has a position of its own.
+		int start = p.out.length();
+		char[] charArray = word.getCobolWord().getWord().toCharArray();
+		for (int i = 0; i < charArray.length; i++) {
+			if (i != 0 && continuations.containsKey(i)) {
+				sourcePrinter.wordPrinted(word, start, p.out.length());
+				for (ColumnArea columnArea : continuations.get(i)) {
+					columnArea.printColumnArea(sourcePrinter, cursor, printColumns, p);
+				}
+				start = p.out.length();
+			}
+			char c = charArray[i];
+			p.append(c);
+		}
+		sourcePrinter.wordPrinted(word, start, p.out.length());
 
-        List<List<ColumnArea>> lastColumnAreas = continuations.entrySet().stream()
-                .filter(it -> it.getKey() > word.getCobolWord().getWord().length())
-                .map(Map.Entry::getValue)
-                .collect(toList());
+		List<List<ColumnArea>> lastColumnAreas = continuations.entrySet().stream()
+			.filter(it -> it.getKey() > word.getCobolWord().getWord().length())
+			.map(Map.Entry::getValue)
+			.collect(toList());
 
-        if (!lastColumnAreas.isEmpty()) {
-            List<ColumnArea> columnAreas = lastColumnAreas.get(0);
-            for (ColumnArea columnArea : columnAreas) {
-                if (columnArea instanceof CommentArea) {
-                    columnArea.printColumnArea(sourcePrinter, cursor, printColumns, p);
-                }
-            }
-        }
+		if (!lastColumnAreas.isEmpty()) {
+			List<ColumnArea> columnAreas = lastColumnAreas.get(0);
+			for (ColumnArea columnArea : columnAreas) {
+				if (columnArea instanceof CommentArea) {
+					columnArea.printColumnArea(sourcePrinter, cursor, printColumns, p);
+				}
+			}
+		}
 
-        for (Marker marker : getMarkers().getMarkers()) {
-            p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
-        }
-    }
+		for (Marker marker : getMarkers().getMarkers()) {
+			p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
+		}
+	}
 
-    public <P> void printContinuation(CobolSourcePrinter<P> sourcePrinter, Cursor cursor, Cobol.Word word, boolean printColumns, PrintOutputCapture<P> p) {
-        for (Marker marker : markers.getMarkers()) {
-            p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
-        }
+	public <P> void printContinuation(CobolSourcePrinter<P> sourcePrinter, Cursor cursor, Cobol.Word word, boolean printColumns, PrintOutputCapture<P> p) {
+		for (Marker marker : markers.getMarkers()) {
+			p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
+		}
 
-        if (continuations.containsKey(0)) {
-            for (ColumnArea columnArea : continuations.get(0)) {
-                if (columnArea instanceof SequenceArea) {
-                    columnArea.printColumnArea(sourcePrinter, cursor, printColumns, p);
-                } else if (columnArea instanceof IndicatorArea) {
-                    columnArea.printColumnArea(sourcePrinter, cursor, printColumns, p);
-                }
-            }
-        }
+		if (continuations.containsKey(0)) {
+			for (ColumnArea columnArea : continuations.get(0)) {
+				if (columnArea instanceof SequenceArea) {
+					columnArea.printColumnArea(sourcePrinter, cursor, printColumns, p);
+				}
+				else if (columnArea instanceof IndicatorArea) {
+					columnArea.printColumnArea(sourcePrinter, cursor, printColumns, p);
+				}
+			}
+		}
 
-        sourcePrinter.visitSpace(word.getPrefix(), Space.Location.CONTINUATION_PREFIX, p);
+		sourcePrinter.visitSpace(word.getPrefix(), Space.Location.CONTINUATION_PREFIX, p);
 
-        // Reported once per line, so each piece of the word has a position of its own.
-        int start = p.out.length();
-        char[] charArray = word.getWord().toCharArray();
-        for (int i = 0; i < charArray.length; i++) {
-            if (i != 0 && continuations.containsKey(i)) {
-                sourcePrinter.wordPrinted(word, start, p.out.length());
-                for (ColumnArea columnArea : continuations.get(i)) {
-                    columnArea.printColumnArea(sourcePrinter, cursor, printColumns, p);
-                }
-                start = p.out.length();
-            }
-            char c = charArray[i];
-            p.append(c);
-        }
-        sourcePrinter.wordPrinted(word, start, p.out.length());
+		// Reported once per line, so each piece of the word has a position of its own.
+		int start = p.out.length();
+		char[] charArray = word.getWord().toCharArray();
+		for (int i = 0; i < charArray.length; i++) {
+			if (i != 0 && continuations.containsKey(i)) {
+				sourcePrinter.wordPrinted(word, start, p.out.length());
+				for (ColumnArea columnArea : continuations.get(i)) {
+					columnArea.printColumnArea(sourcePrinter, cursor, printColumns, p);
+				}
+				start = p.out.length();
+			}
+			char c = charArray[i];
+			p.append(c);
+		}
+		sourcePrinter.wordPrinted(word, start, p.out.length());
 
-        List<List<ColumnArea>> lastColumnAreas = continuations.entrySet().stream()
-                .filter(it -> it.getKey() > word.getWord().length())
-                .map(Map.Entry::getValue)
-                .collect(toList());
+		List<List<ColumnArea>> lastColumnAreas = continuations.entrySet().stream()
+			.filter(it -> it.getKey() > word.getWord().length())
+			.map(Map.Entry::getValue)
+			.collect(toList());
 
-        if (!lastColumnAreas.isEmpty()) {
-            List<ColumnArea> columnAreas = lastColumnAreas.get(0);
-            for (ColumnArea columnArea : columnAreas) {
-                if (columnArea instanceof CommentArea) {
-                    columnArea.printColumnArea(sourcePrinter, cursor, printColumns, p);
-                }
-            }
-        }
+		if (!lastColumnAreas.isEmpty()) {
+			List<ColumnArea> columnAreas = lastColumnAreas.get(0);
+			for (ColumnArea columnArea : columnAreas) {
+				if (columnArea instanceof CommentArea) {
+					columnArea.printColumnArea(sourcePrinter, cursor, printColumns, p);
+				}
+			}
+		}
 
-        for (Marker marker : markers.getMarkers()) {
-            p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
-        }
-    }
+		for (Marker marker : markers.getMarkers()) {
+			p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
+		}
+	}
 }

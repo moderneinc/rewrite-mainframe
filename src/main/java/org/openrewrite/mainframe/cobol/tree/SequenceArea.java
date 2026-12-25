@@ -30,38 +30,38 @@ import static org.openrewrite.mainframe.cobol.internal.CobolSourcePrinter.COBOL_
 @With
 public class SequenceArea implements ColumnArea {
 
-    Markers markers;
-    String sequence;
+	Markers markers;
+	String sequence;
 
-    @Override
-    public <P> void printColumnArea(CobolPreprocessorSourcePrinter<P> sourcePrinter, Cursor cursor, boolean printColumns, PrintOutputCapture<P> p) {
-        //noinspection DuplicatedCode
-        if (printColumns) {
-            for (Marker marker : markers.getMarkers()) {
-                p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
-            }
+	@Override
+	public <P> void printColumnArea(CobolPreprocessorSourcePrinter<P> sourcePrinter, Cursor cursor, boolean printColumns, PrintOutputCapture<P> p) {
+		//noinspection DuplicatedCode
+		if (printColumns) {
+			for (Marker marker : markers.getMarkers()) {
+				p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
+			}
 
-            p.out.append(sequence);
+			p.out.append(sequence);
 
-            for (Marker marker : markers.getMarkers()) {
-                p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
-            }
-        }
-    }
+			for (Marker marker : markers.getMarkers()) {
+				p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
+			}
+		}
+	}
 
-    @Override
-    public <P> void printColumnArea(CobolSourcePrinter<P> sourcePrinter, Cursor cursor, boolean printColumns, PrintOutputCapture<P> p) {
-        //noinspection DuplicatedCode
-        if (printColumns) {
-            for (Marker marker : markers.getMarkers()) {
-                p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
-            }
+	@Override
+	public <P> void printColumnArea(CobolSourcePrinter<P> sourcePrinter, Cursor cursor, boolean printColumns, PrintOutputCapture<P> p) {
+		//noinspection DuplicatedCode
+		if (printColumns) {
+			for (Marker marker : markers.getMarkers()) {
+				p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
+			}
 
-            p.out.append(sequence);
+			p.out.append(sequence);
 
-            for (Marker marker : markers.getMarkers()) {
-                p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
-            }
-        }
-    }
+			for (Marker marker : markers.getMarkers()) {
+				p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
+			}
+		}
+	}
 }

@@ -27,51 +27,51 @@ import lombok.Value;
 @Value
 public class CicsResourceAccess {
 
-    Kind kind;
+	Kind kind;
 
-    /**
-     * The resource name. A literal operand yields the name itself; a data name operand yields the
-     * data name, with {@link #dynamic} set.
-     */
-    String name;
+	/**
+	 * The resource name. A literal operand yields the name itself; a data name operand yields the
+	 * data name, with {@link #dynamic} set.
+	 */
+	String name;
 
-    Access access;
+	Access access;
 
-    /**
-     * True when the name was supplied by a data item rather than a literal, so the resource is only
-     * known at run time. {@link LiteralAssignment#resolve} is what a caller tries next; a dynamic
-     * reference that stays dynamic is where automated migration needs human review.
-     */
-    boolean dynamic;
+	/**
+	 * True when the name was supplied by a data item rather than a literal, so the resource is only
+	 * known at run time. {@link LiteralAssignment#resolve} is what a caller tries next; a dynamic
+	 * reference that stays dynamic is where automated migration needs human review.
+	 */
+	boolean dynamic;
 
-    public enum Kind {
-        FILE,
-        TS_QUEUE,
-        TD_QUEUE,
-        PROGRAM,
-        TRANSACTION,
-        MAP,
-        MAPSET
-    }
+	public enum Kind {
+		FILE,
+		TS_QUEUE,
+		TD_QUEUE,
+		PROGRAM,
+		TRANSACTION,
+		MAP,
+		MAPSET
+	}
 
-    public enum Access {
-        READ,
-        BROWSE,
-        CREATE,
-        UPDATE,
-        DELETE,
-        LINK,
-        XCTL,
-        LOAD,
-        START,
-        CANCEL,
-        RETURN,
-        SEND,
-        RECEIVE
-    }
+	public enum Access {
+		READ,
+		BROWSE,
+		CREATE,
+		UPDATE,
+		DELETE,
+		LINK,
+		XCTL,
+		LOAD,
+		START,
+		CANCEL,
+		RETURN,
+		SEND,
+		RECEIVE
+	}
 
-    @Override
-    public String toString() {
-        return access + " " + kind + " " + name + (dynamic ? " (dynamic)" : "");
-    }
+	@Override
+	public String toString() {
+		return access + " " + kind + " " + name + (dynamic ? " (dynamic)" : "");
+	}
 }

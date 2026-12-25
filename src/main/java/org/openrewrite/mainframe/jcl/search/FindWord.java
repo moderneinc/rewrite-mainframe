@@ -34,44 +34,44 @@ import java.util.regex.Pattern;
 @Value
 public class FindWord extends Recipe {
 
-    @Option(displayName = "Term to search for",
-            description = "A word or regex pattern to find. By default the search term is case insensitive.",
-            example = "SYSOUT or sys.*")
-    String searchTerm;
+	@Option(displayName = "Term to search for",
+		description = "A word or regex pattern to find. By default the search term is case insensitive.",
+		example = "SYSOUT or sys.*")
+	String searchTerm;
 
-    @Nullable
-    @Option(displayName = "Only match exact word",
-            description = "Search for a word based on an exact match of the search term.",
-            example = "true")
-    Boolean exactMatch;
+	@Nullable
+	@Option(displayName = "Only match exact word",
+		description = "Search for a word based on an exact match of the search term.",
+		example = "true")
+	Boolean exactMatch;
 
-    transient JclWordSearchResult wordSearchResult = new JclWordSearchResult(this);
+	transient JclWordSearchResult wordSearchResult = new JclWordSearchResult(this);
 
-    String displayName = "Find matching words in JCL source code";
+	String displayName = "Find matching words in JCL source code";
 
-    String description = "Search for JCL words based on a search term.";
+	String description = "Search for JCL words based on a search term.";
 
-    @Override
-    public @NonNull TreeVisitor<?, ExecutionContext> getVisitor() {
-        Pattern pattern = Boolean.TRUE.equals(exactMatch) ? null : Pattern.compile(searchTerm.toLowerCase());
+	@Override
+	public @NonNull TreeVisitor<?, ExecutionContext> getVisitor() {
+		Pattern pattern = Boolean.TRUE.equals(exactMatch) ? null : Pattern.compile(searchTerm.toLowerCase());
 
-        return new JclIsoVisitor<ExecutionContext>() {
-            @Override
-            public Jcl.@NonNull Word visitWord(Jcl.@NonNull Word word, ExecutionContext ctx) {
-                Jcl.Word w = super.visitWord(word, ctx);
-                if (matches(w.getText())) {
-                    wordSearchResult.insertRow(ctx, new JclWordSearchResult.Row(
-                            getCursor().firstEnclosingOrThrow(Jcl.CompilationUnit.class).getSourcePath().toString(),
-                            w.getText()));
-                    return SearchResult.found(w);
-                }
-                return w;
-            }
+		return new JclIsoVisitor<ExecutionContext>() {
+			@Override
+			public Jcl.@NonNull Word visitWord(Jcl.@NonNull Word word, ExecutionContext ctx) {
+				Jcl.Word w = super.visitWord(word, ctx);
+				if (matches(w.getText())) {
+					wordSearchResult.insertRow(ctx, new JclWordSearchResult.Row(
+						getCursor().firstEnclosingOrThrow(Jcl.CompilationUnit.class).getSourcePath().toString(),
+						w.getText()));
+					return SearchResult.found(w);
+				}
+				return w;
+			}
 
-            private boolean matches(String word) {
-                return pattern != null && pattern.matcher(word.toLowerCase()).matches() ||
-                       pattern == null && word.equals(searchTerm);
-            }
-        };
-    }
+			private boolean matches(String word) {
+				return pattern != null && pattern.matcher(word.toLowerCase()).matches() ||
+					pattern == null && word.equals(searchTerm);
+			}
+		};
+	}
 }

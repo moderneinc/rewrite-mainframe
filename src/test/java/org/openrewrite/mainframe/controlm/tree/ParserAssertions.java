@@ -31,36 +31,36 @@ import static org.assertj.core.api.Assertions.assertThat;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ParserAssertions {
 
-    static void customizeExecutionContext(ExecutionContext ctx) {
-    }
+	static void customizeExecutionContext(ExecutionContext ctx) {
+	}
 
-    public static SourceSpecs controlM(@Nullable String before) {
-        return controlM(before, s -> {
-        });
-    }
+	public static SourceSpecs controlM(@Nullable String before) {
+		return controlM(before, s -> {
+		});
+	}
 
-    public static SourceSpecs controlM(@Nullable String before, Consumer<SourceSpec<ControlM.CompilationUnit>> spec) {
-        SourceSpec<ControlM.CompilationUnit> controlM = new SourceSpec<>(
-                ControlM.CompilationUnit.class, null, ControlMParser.builder(), before,
-                SourceSpec.ValidateSource.noop,
-                ParserAssertions::customizeExecutionContext);
-        acceptSpec(spec, controlM);
-        return controlM;
-    }
+	public static SourceSpecs controlM(@Nullable String before, Consumer<SourceSpec<ControlM.CompilationUnit>> spec) {
+		SourceSpec<ControlM.CompilationUnit> controlM = new SourceSpec<>(
+			ControlM.CompilationUnit.class, null, ControlMParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			ParserAssertions::customizeExecutionContext);
+		acceptSpec(spec, controlM);
+		return controlM;
+	}
 
-    private static void acceptSpec(Consumer<SourceSpec<ControlM.CompilationUnit>> spec, SourceSpec<ControlM.CompilationUnit> controlM) {
-        Consumer<ControlM.CompilationUnit> userSuppliedAfterRecipe = controlM.getAfterRecipe();
-        controlM.afterRecipe(userSuppliedAfterRecipe::accept);
-        isFullyParsed().andThen(spec).accept(controlM);
-    }
+	private static void acceptSpec(Consumer<SourceSpec<ControlM.CompilationUnit>> spec, SourceSpec<ControlM.CompilationUnit> controlM) {
+		Consumer<ControlM.CompilationUnit> userSuppliedAfterRecipe = controlM.getAfterRecipe();
+		controlM.afterRecipe(userSuppliedAfterRecipe::accept);
+		isFullyParsed().andThen(spec).accept(controlM);
+	}
 
-    public static Consumer<SourceSpec<ControlM.CompilationUnit>> isFullyParsed() {
-        return spec -> spec.afterRecipe(cu -> new ControlMIsoVisitor<Integer>() {
-            @Override
-            public Space visitSpace(Space space, Space.Location loc, Integer integer) {
-                assertThat(space.getWhitespace().trim()).isEmpty();
-                return super.visitSpace(space, loc, integer);
-            }
-        }.visit(cu, 0));
-    }
+	public static Consumer<SourceSpec<ControlM.CompilationUnit>> isFullyParsed() {
+		return spec -> spec.afterRecipe(cu -> new ControlMIsoVisitor<Integer>() {
+			@Override
+			public Space visitSpace(Space space, Space.Location loc, Integer integer) {
+				assertThat(space.getWhitespace().trim()).isEmpty();
+				return super.visitSpace(space, loc, integer);
+			}
+		}.visit(cu, 0));
+	}
 }

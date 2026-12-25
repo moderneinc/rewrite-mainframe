@@ -28,41 +28,41 @@ import java.util.function.Consumer;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Assertions {
 
-    static void customizeExecutionContext(ExecutionContext ctx) {
-    }
+	static void customizeExecutionContext(ExecutionContext ctx) {
+	}
 
-    public static SourceSpecs bms(@Nullable String before) {
-        return bms(before, s -> {
-        });
-    }
+	public static SourceSpecs bms(@Nullable String before) {
+		return bms(before, s -> {
+		});
+	}
 
-    public static SourceSpecs bms(@Nullable String before, Consumer<SourceSpec<Bms.CompilationUnit>> spec) {
-        SourceSpec<Bms.CompilationUnit> bms = new SourceSpec<>(
-                Bms.CompilationUnit.class, null, BmsParser.builder(), before,
-                SourceSpec.ValidateSource.noop,
-                Assertions::customizeExecutionContext);
-        acceptSpec(spec, bms);
-        return bms;
-    }
+	public static SourceSpecs bms(@Nullable String before, Consumer<SourceSpec<Bms.CompilationUnit>> spec) {
+		SourceSpec<Bms.CompilationUnit> bms = new SourceSpec<>(
+			Bms.CompilationUnit.class, null, BmsParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			Assertions::customizeExecutionContext);
+		acceptSpec(spec, bms);
+		return bms;
+	}
 
-    public static SourceSpecs bms(@Nullable String before, @Nullable String after) {
-        return bms(before, after, s -> {
-        });
-    }
+	public static SourceSpecs bms(@Nullable String before, @Nullable String after) {
+		return bms(before, after, s -> {
+		});
+	}
 
-    public static SourceSpecs bms(@Nullable String before, @Nullable String after,
-                                  Consumer<SourceSpec<Bms.CompilationUnit>> spec) {
-        SourceSpec<Bms.CompilationUnit> bms = new SourceSpec<>(
-                Bms.CompilationUnit.class, null, BmsParser.builder(), before,
-                SourceSpec.ValidateSource.noop,
-                Assertions::customizeExecutionContext).after(s -> after);
-        acceptSpec(spec, bms);
-        return bms;
-    }
+	public static SourceSpecs bms(@Nullable String before, @Nullable String after,
+		Consumer<SourceSpec<Bms.CompilationUnit>> spec) {
+		SourceSpec<Bms.CompilationUnit> bms = new SourceSpec<>(
+			Bms.CompilationUnit.class, null, BmsParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			Assertions::customizeExecutionContext).after(s -> after);
+		acceptSpec(spec, bms);
+		return bms;
+	}
 
-    private static void acceptSpec(Consumer<SourceSpec<Bms.CompilationUnit>> spec, SourceSpec<Bms.CompilationUnit> bms) {
-        Consumer<Bms.CompilationUnit> userSuppliedAfterRecipe = bms.getAfterRecipe();
-        bms.afterRecipe(userSuppliedAfterRecipe::accept);
-        spec.accept(bms);
-    }
+	private static void acceptSpec(Consumer<SourceSpec<Bms.CompilationUnit>> spec, SourceSpec<Bms.CompilationUnit> bms) {
+		Consumer<Bms.CompilationUnit> userSuppliedAfterRecipe = bms.getAfterRecipe();
+		bms.afterRecipe(userSuppliedAfterRecipe::accept);
+		spec.accept(bms);
+	}
 }

@@ -27,36 +27,36 @@ import org.jspecify.annotations.Nullable;
 @Value
 public class DataSet {
 
-    /**
-     * The data set name as written, without any member in parentheses. This is the name the whole
-     * installation knows the data set by, and so the only thing two jobs can be joined on.
-     */
-    String name;
+	/**
+	 * The data set name as written, without any member in parentheses. This is the name the whole
+	 * installation knows the data set by, and so the only thing two jobs can be joined on.
+	 */
+	String name;
 
-    /**
-     * The member of a partitioned data set, from {@code DSN=LIB(MEMBER)}. Null for a sequential data
-     * set or a whole library.
-     */
-    @Nullable
-    String member;
+	/**
+	 * The member of a partitioned data set, from {@code DSN=LIB(MEMBER)}. Null for a sequential data
+	 * set or a whole library.
+	 */
+	@Nullable
+	String member;
 
-    @Nullable
-    Disposition disposition;
+	@Nullable
+	Disposition disposition;
 
-    /**
-     * A temporary data set, named {@code &&NAME}, which exists only for the life of the job. These
-     * are how one step hands work to the next, so they are the edges within a job rather than
-     * between jobs.
-     */
-    public boolean isTemporary() {
-        return name.startsWith("&&");
-    }
+	/**
+	 * A temporary data set, named {@code &&NAME}, which exists only for the life of the job. These
+	 * are how one step hands work to the next, so they are the edges within a job rather than
+	 * between jobs.
+	 */
+	public boolean isTemporary() {
+		return name.startsWith("&&");
+	}
 
-    /**
-     * A generation data group reference, {@code MY.GDG(+1)} or {@code MY.GDG(0)}. The member syntax
-     * means something different here: a relative generation, not a library member.
-     */
-    public boolean isGenerationDataGroup() {
-        return member != null && (member.startsWith("+") || member.startsWith("-") || "0".equals(member));
-    }
+	/**
+	 * A generation data group reference, {@code MY.GDG(+1)} or {@code MY.GDG(0)}. The member syntax
+	 * means something different here: a relative generation, not a library member.
+	 */
+	public boolean isGenerationDataGroup() {
+		return member != null && (member.startsWith("+") || member.startsWith("-") || "0".equals(member));
+	}
 }
