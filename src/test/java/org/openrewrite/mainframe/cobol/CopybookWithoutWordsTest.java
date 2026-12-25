@@ -28,152 +28,152 @@ import static org.openrewrite.mainframe.cobol.Assertions.cobol;
 /// the corpus that lost about 80% of the text of 15 programs.
 class CopybookWithoutWordsTest extends CobolTest {
 
-    @Test
-    void copyOfADeclarationOnlyCopybook() {
-        rewriteRun(
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.
-              000000 PROGRAM-ID. DECLONLY.
-              000000 DATA DIVISION.
-              000000 WORKING-STORAGE SECTION.
-              000000     COPY DECLONLY.
-              000000 01 AFTER-COPY.
-              000000    03 FIELD-A PIC X(4).
-              000000 PROCEDURE DIVISION.
-              000000     GOBACK.
-              """
-          )
-        );
-    }
+	@Test
+	void copyOfADeclarationOnlyCopybook() {
+		rewriteRun(
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.
+					000000 PROGRAM-ID. DECLONLY.
+					000000 DATA DIVISION.
+					000000 WORKING-STORAGE SECTION.
+					000000     COPY DECLONLY.
+					000000 01 AFTER-COPY.
+					000000    03 FIELD-A PIC X(4).
+					000000 PROCEDURE DIVISION.
+					000000     GOBACK.
+					"""
+			)
+		);
+	}
 
-    @Test
-    void includeOfADeclarationOnlyCopybook() {
-        rewriteRun(
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.
-              000000 PROGRAM-ID. DECLONLY.
-              000000 DATA DIVISION.
-              000000 WORKING-STORAGE SECTION.
-              000000     EXEC SQL INCLUDE DECLONLY END-EXEC.
-              000000 01 AFTER-INCLUDE.
-              000000    03 FIELD-A PIC X(4).
-              000000 PROCEDURE DIVISION.
-              000000     GOBACK.
-              """
-          )
-        );
-    }
+	@Test
+	void includeOfADeclarationOnlyCopybook() {
+		rewriteRun(
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.
+					000000 PROGRAM-ID. DECLONLY.
+					000000 DATA DIVISION.
+					000000 WORKING-STORAGE SECTION.
+					000000     EXEC SQL INCLUDE DECLONLY END-EXEC.
+					000000 01 AFTER-INCLUDE.
+					000000    03 FIELD-A PIC X(4).
+					000000 PROCEDURE DIVISION.
+					000000     GOBACK.
+					"""
+			)
+		);
+	}
 
-    /// The comment belongs to the program, and the copy statement it precedes prints it. Keeping it on the word that
-    /// carries the copybook as well printed it twice.
-    @Test
-    void commentBeforeADeclarationOnlyCopy() {
-        rewriteRun(
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.
-              000000 PROGRAM-ID. CMTDECL.
-              000000 DATA DIVISION.
-              000000 WORKING-STORAGE SECTION.
-              000000* Get the table
-              000000     EXEC SQL INCLUDE DECLONLY END-EXEC.
-              000000 01 AFTER-INCLUDE.
-              000000    03 FIELD-A PIC X(4).
-              000000 PROCEDURE DIVISION.
-              000000     GOBACK.
-              """
-          )
-        );
-    }
+	/// The comment belongs to the program, and the copy statement it precedes prints it. Keeping it on the word that
+	// carries the copybook as well printed it twice.
+	@Test
+	void commentBeforeADeclarationOnlyCopy() {
+		rewriteRun(
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.
+					000000 PROGRAM-ID. CMTDECL.
+					000000 DATA DIVISION.
+					000000 WORKING-STORAGE SECTION.
+					000000* Get the table
+					000000     EXEC SQL INCLUDE DECLONLY END-EXEC.
+					000000 01 AFTER-INCLUDE.
+					000000    03 FIELD-A PIC X(4).
+					000000 PROCEDURE DIVISION.
+					000000     GOBACK.
+					"""
+			)
+		);
+	}
 
-    /// The genapp programs write the include over three lines rather than one.
-    @Test
-    void includeSplitOverLines() {
-        rewriteRun(
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.
-              000000 PROGRAM-ID. SPLIT.
-              000000 DATA DIVISION.
-              000000 WORKING-STORAGE SECTION.
-              000000     EXEC SQL
-              000000        INCLUDE DECLONLY
-              000000     END-EXEC.
-              000000 01 AFTER-INCLUDE.
-              000000    03 FIELD-A PIC X(4).
-              000000 PROCEDURE DIVISION.
-              000000     GOBACK.
-              """
-          )
-        );
-    }
+	/// The genapp programs write the include over three lines rather than one.
+	@Test
+	void includeSplitOverLines() {
+		rewriteRun(
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.
+					000000 PROGRAM-ID. SPLIT.
+					000000 DATA DIVISION.
+					000000 WORKING-STORAGE SECTION.
+					000000     EXEC SQL
+					000000        INCLUDE DECLONLY
+					000000     END-EXEC.
+					000000 01 AFTER-INCLUDE.
+					000000    03 FIELD-A PIC X(4).
+					000000 PROCEDURE DIVISION.
+					000000     GOBACK.
+					"""
+			)
+		);
+	}
 
-    @Test
-    void wordlessIncludeBeforeAnIncludeWithWords() {
-        rewriteRun(
-          cobol(
-            """
-              000001 IDENTIFICATION DIVISION.
-              000002 PROGRAM-ID. INCL2.
-              000003 DATA DIVISION.
-              000004 WORKING-STORAGE SECTION.
-              000005     EXEC SQL
-              000006         INCLUDE DECLONLY
-              000007     END-EXEC.
-              000008
-              000009     EXEC SQL
-              000010         INCLUDE MGSACATG
-              000011     END-EXEC.
-              000012 01  WS-A   PIC X.
-              000013 PROCEDURE DIVISION.
-              000014     STOP RUN.
-              """
-          ),
+	@Test
+	void wordlessIncludeBeforeAnIncludeWithWords() {
+		rewriteRun(
+			cobol(
+				"""
+					000001 IDENTIFICATION DIVISION.
+					000002 PROGRAM-ID. INCL2.
+					000003 DATA DIVISION.
+					000004 WORKING-STORAGE SECTION.
+					000005     EXEC SQL
+					000006         INCLUDE DECLONLY
+					000007     END-EXEC.
+					000008
+					000009     EXEC SQL
+					000010         INCLUDE MGSACATG
+					000011     END-EXEC.
+					000012 01  WS-A   PIC X.
+					000013 PROCEDURE DIVISION.
+					000014     STOP RUN.
+					"""
+			),
 
-          cobol(
-            """
-              000001 IDENTIFICATION DIVISION.
-              000002 PROGRAM-ID. INCL2C.
-              000003 DATA DIVISION.
-              000004 WORKING-STORAGE SECTION.
-              000005     EXEC SQL
-              000006         INCLUDE DECLONLY
-              000007     END-EXEC.
-              000008*----------------------------------------------------------------
-              000009* The second table
-              000010*----------------------------------------------------------------
-              000011     EXEC SQL
-              000012         INCLUDE MGSACATG
-              000013     END-EXEC.
-              000014 01  WS-A   PIC X.
-              000015 PROCEDURE DIVISION.
-              000016     STOP RUN.
-              """
-          )
-        );
-    }
+			cobol(
+				"""
+					000001 IDENTIFICATION DIVISION.
+					000002 PROGRAM-ID. INCL2C.
+					000003 DATA DIVISION.
+					000004 WORKING-STORAGE SECTION.
+					000005     EXEC SQL
+					000006         INCLUDE DECLONLY
+					000007     END-EXEC.
+					000008*----------------------------------------------------------------
+					000009* The second table
+					000010*----------------------------------------------------------------
+					000011     EXEC SQL
+					000012         INCLUDE MGSACATG
+					000013     END-EXEC.
+					000014 01  WS-A   PIC X.
+					000015 PROCEDURE DIVISION.
+					000016     STOP RUN.
+					"""
+			)
+		);
+	}
 
-    /// A copybook that does contribute words takes the other path, where the word carrying the copybook is the first
-    /// copied one and the copybook has already printed it.
-    @Test
-    void copybookThatContributesWords() {
-        rewriteRun(
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.
-              000000 PROGRAM-ID. WITHWORD.
-              000000 DATA DIVISION.
-              000000 WORKING-STORAGE SECTION.
-              000000* Get the table
-              000000     EXEC SQL INCLUDE MGSACATG END-EXEC.
-              000000 01 AFTER-INCLUDE.
-              000000    03 FIELD-A PIC X(4).
-              000000 PROCEDURE DIVISION.
-              000000     GOBACK.
-              """
-          )
-        );
-    }
+	/// A copybook that does contribute words takes the other path, where the word carrying the copybook is the first
+	// copied one and the copybook has already printed it.
+	@Test
+	void copybookThatContributesWords() {
+		rewriteRun(
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.
+					000000 PROGRAM-ID. WITHWORD.
+					000000 DATA DIVISION.
+					000000 WORKING-STORAGE SECTION.
+					000000* Get the table
+					000000     EXEC SQL INCLUDE MGSACATG END-EXEC.
+					000000 01 AFTER-INCLUDE.
+					000000    03 FIELD-A PIC X(4).
+					000000 PROCEDURE DIVISION.
+					000000     GOBACK.
+					"""
+			)
+		);
+	}
 }

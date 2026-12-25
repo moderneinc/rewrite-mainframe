@@ -27,33 +27,33 @@ import java.util.function.UnaryOperator;
 @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
 @With
 public class CobolLeftPadded<T> {
-    Space before;
-    T element;
-    Markers markers;
+	Space before;
+	T element;
+	Markers markers;
 
-    public CobolLeftPadded<T> map(UnaryOperator<T> map) {
-        return withElement(map.apply(element));
-    }
+	public CobolLeftPadded<T> map(UnaryOperator<T> map) {
+		return withElement(map.apply(element));
+	}
 
 	public static <T> @Nullable CobolLeftPadded<T> withElement(@Nullable CobolLeftPadded<T> before, @Nullable T elements) {
-        if (before == null) {
-            if (elements == null) {
-                return null;
-            }
-            return new CobolLeftPadded<>(Space.EMPTY, elements, Markers.EMPTY);
-        }
-        if (elements == null) {
-            return null;
-        }
-        return before.withElement(elements);
-    }
+		if (before == null) {
+			if (elements == null) {
+				return null;
+			}
+			return new CobolLeftPadded<>(Space.EMPTY, elements, Markers.EMPTY);
+		}
+		if (elements == null) {
+			return null;
+		}
+		return before.withElement(elements);
+	}
 
-    @Override
-    public String toString() {
-        return "ProtoLeftPadded(before=" + before + ", element=" + element.getClass().getSimpleName() + ')';
-    }
+	@Override
+	public String toString() {
+		return "ProtoLeftPadded(before=" + before + ", element=" + element.getClass().getSimpleName() + ')';
+	}
 
-    public static <T> CobolLeftPadded<T> build(T element) {
-        return new CobolLeftPadded<>(Space.EMPTY, element, Markers.EMPTY);
-    }
+	public static <T> CobolLeftPadded<T> build(T element) {
+		return new CobolLeftPadded<>(Space.EMPTY, element, Markers.EMPTY);
+	}
 }

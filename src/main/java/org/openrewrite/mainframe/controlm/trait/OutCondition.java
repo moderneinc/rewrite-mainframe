@@ -32,82 +32,82 @@ import org.openrewrite.trait.Trait;
 @Value
 public class OutCondition implements Trait<ControlM> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * What the job does to the condition when it ends.
-     */
-    public enum Sign {
-        ADD,
-        DELETE
-    }
+	/**
+	 * What the job does to the condition when it ends.
+	 */
+	public enum Sign {
+		ADD,
+		DELETE
+	}
 
-    public String getName() {
-        ControlM.Element element = element();
-        if (element != null) {
-            String name = element.getAttributeText("NAME");
-            return name == null ? "" : name;
-        }
-        ControlM.Word name = ((ControlM.Output.NameParameter) cursor.getValue()).getName();
-        return name == null ? "" : name.getText();
-    }
+	public String getName() {
+		ControlM.Element element = element();
+		if (element != null) {
+			String name = element.getAttributeText("NAME");
+			return name == null ? "" : name;
+		}
+		ControlM.Word name = ((ControlM.Output.NameParameter) cursor.getValue()).getName();
+		return name == null ? "" : name.getText();
+	}
 
-    public @Nullable String getDate() {
-        ControlM.Element element = element();
-        if (element != null) {
-            return element.getAttributeText("ODATE");
-        }
-        ControlM.Parameter date = ((ControlM.Output.NameParameter) cursor.getValue()).getDate();
-        return date == null ? null : date.getOption();
-    }
+	public @Nullable String getDate() {
+		ControlM.Element element = element();
+		if (element != null) {
+			return element.getAttributeText("ODATE");
+		}
+		ControlM.Parameter date = ((ControlM.Output.NameParameter) cursor.getValue()).getDate();
+		return date == null ? null : date.getOption();
+	}
 
-    /**
-     * Adding is what a definition means when it writes no sign at all. An export may spell the sign
-     * out as {@code ADD} or {@code DEL}.
-     */
-    public Sign getSign() {
-        String sign = sign();
-        return "-".equals(sign) || "DEL".equalsIgnoreCase(sign) ? Sign.DELETE : Sign.ADD;
-    }
+	/**
+	 * Adding is what a definition means when it writes no sign at all. An export may spell the sign
+	 * out as {@code ADD} or {@code DEL}.
+	 */
+	public Sign getSign() {
+		String sign = sign();
+		return "-".equals(sign) || "DEL".equalsIgnoreCase(sign) ? Sign.DELETE : Sign.ADD;
+	}
 
-    public boolean isAdded() {
-        return getSign() == Sign.ADD;
-    }
+	public boolean isAdded() {
+		return getSign() == Sign.ADD;
+	}
 
-    public boolean isDeleted() {
-        return getSign() == Sign.DELETE;
-    }
+	public boolean isDeleted() {
+		return getSign() == Sign.DELETE;
+	}
 
-    private @Nullable String sign() {
-        ControlM.Element element = element();
-        if (element != null) {
-            return element.getAttributeText("SIGN");
-        }
-        ControlM.Parameter date = ((ControlM.Output.NameParameter) cursor.getValue()).getDate();
-        return date == null || date.getValue() == null ? null : date.getValue().getText();
-    }
+	private @Nullable String sign() {
+		ControlM.Element element = element();
+		if (element != null) {
+			return element.getAttributeText("SIGN");
+		}
+		ControlM.Parameter date = ((ControlM.Output.NameParameter) cursor.getValue()).getDate();
+		return date == null || date.getValue() == null ? null : date.getValue().getText();
+	}
 
-    private ControlM.@Nullable Element element() {
-        Object value = cursor.getValue();
-        return value instanceof ControlM.Element ? (ControlM.Element) value : null;
-    }
+	private ControlM.@Nullable Element element() {
+		Object value = cursor.getValue();
+		return value instanceof ControlM.Element ? (ControlM.Element) value : null;
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<OutCondition> {
+	public static class Matcher extends SimpleTraitMatcher<OutCondition> {
 
-        @Override
-        protected @Nullable OutCondition test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (value instanceof ControlM.Element && ((ControlM.Element) value).isName("OUTCOND")) {
-                return new OutCondition(cursor);
-            }
-            return value instanceof ControlM.Output.NameParameter &&
-                   ((ControlM.Output.NameParameter) value).getName() != null ? new OutCondition(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable OutCondition test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (value instanceof ControlM.Element && ((ControlM.Element) value).isName("OUTCOND")) {
+				return new OutCondition(cursor);
+			}
+			return value instanceof ControlM.Output.NameParameter &&
+				((ControlM.Output.NameParameter) value).getName() != null ? new OutCondition(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "OUT " + getName() + (getDate() == null ? "" : " " + getDate()) +
-               (getSign() == Sign.ADD ? " +" : " -");
-    }
+	@Override
+	public String toString() {
+		return "OUT " + getName() + (getDate() == null ? "" : " " + getDate()) +
+			(getSign() == Sign.ADD ? " +" : " -");
+	}
 }

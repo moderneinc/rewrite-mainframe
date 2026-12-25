@@ -35,96 +35,96 @@ import static java.util.Collections.synchronizedMap;
 @EqualsAndHashCode
 @JsonIdentityInfo(generator = ObjectIdGenerators.IntSequenceGenerator.class, property = "@ref")
 public class Space {
-    public static final Space EMPTY = new Space("");
+	public static final Space EMPTY = new Space("");
 
-    @Nullable
-    private final String whitespace;
+	@Nullable
+	private final String whitespace;
 
-    /*
+	/*
      * Most occurrences of spaces will have no comments or markers and will be repeated frequently throughout a source file.
      * e.g.: a single space between keywords, or the common indentation of every line in a block.
      * So use flyweights to avoid storing many instances of functionally identical spaces
      */
-    private static final Map<String, Space> flyweights = synchronizedMap(new WeakHashMap<>());
+	private static final Map<String, Space> flyweights = synchronizedMap(new WeakHashMap<>());
 
-    private Space(@Nullable String whitespace) {
-        this.whitespace = whitespace == null || whitespace.isEmpty() ? null : whitespace;
-    }
+	private Space(@Nullable String whitespace) {
+		this.whitespace = whitespace == null || whitespace.isEmpty() ? null : whitespace;
+	}
 
-    /**
-     * The space for a range of a source string. An interned space is found without copying the range.
-     */
-    public static Space build(String source, int beginIndex, int endIndex) {
-        if (beginIndex == endIndex) {
-            return Space.EMPTY;
-        }
-        if (endIndex - beginIndex <= 100) {
-            Space existing = StringRange.get(flyweights, source, beginIndex, endIndex);
-            if (existing != null) {
-                return existing;
-            }
-        }
-        return build(source.substring(beginIndex, endIndex));
-    }
+	/**
+	 * The space for a range of a source string. An interned space is found without copying the range.
+	 */
+	public static Space build(String source, int beginIndex, int endIndex) {
+		if (beginIndex == endIndex) {
+			return Space.EMPTY;
+		}
+		if (endIndex - beginIndex <= 100) {
+			Space existing = StringRange.get(flyweights, source, beginIndex, endIndex);
+			if (existing != null) {
+				return existing;
+			}
+		}
+		return build(source.substring(beginIndex, endIndex));
+	}
 
-    @JsonCreator
-    public static Space build(@Nullable String whitespace) {
-        if (whitespace == null || whitespace.isEmpty()) {
-            return Space.EMPTY;
-        }
-        if (whitespace.length() <= 100) {
-            return flyweights.computeIfAbsent(whitespace, k -> new Space(whitespace));
-        }
-        return new Space(whitespace);
-    }
+	@JsonCreator
+	public static Space build(@Nullable String whitespace) {
+		if (whitespace == null || whitespace.isEmpty()) {
+			return Space.EMPTY;
+		}
+		if (whitespace.length() <= 100) {
+			return flyweights.computeIfAbsent(whitespace, k -> new Space(whitespace));
+		}
+		return new Space(whitespace);
+	}
 
-    public String getIndent() {
-        return getWhitespaceIndent(whitespace);
-    }
+	public String getIndent() {
+		return getWhitespaceIndent(whitespace);
+	}
 
-    private String getWhitespaceIndent(@Nullable String whitespace) {
-        if (whitespace == null) {
-            return "";
-        }
-        int lastNewline = whitespace.lastIndexOf('\n');
-        if (lastNewline >= 0) {
-            return whitespace.substring(lastNewline + 1);
-        }
-        if (lastNewline == whitespace.length() - 1) {
-            return "";
-        }
-        return whitespace;
-    }
+	private String getWhitespaceIndent(@Nullable String whitespace) {
+		if (whitespace == null) {
+			return "";
+		}
+		int lastNewline = whitespace.lastIndexOf('\n');
+		if (lastNewline >= 0) {
+			return whitespace.substring(lastNewline + 1);
+		}
+		if (lastNewline == whitespace.length() - 1) {
+			return "";
+		}
+		return whitespace;
+	}
 
-    public String getWhitespace() {
-        return whitespace == null ? "" : whitespace;
-    }
+	public String getWhitespace() {
+		return whitespace == null ? "" : whitespace;
+	}
 
-    public Space withWhitespace(String whitespace) {
-        if (whitespace.isEmpty()) {
-            return Space.EMPTY;
-        }
+	public Space withWhitespace(String whitespace) {
+		if (whitespace.isEmpty()) {
+			return Space.EMPTY;
+		}
 
-        if (this.whitespace == null || whitespace.equals(this.whitespace)) {
-            return this;
-        }
-        return build(whitespace);
-    }
+		if (this.whitespace == null || whitespace.equals(this.whitespace)) {
+			return this;
+		}
+		return build(whitespace);
+	}
 
-    public boolean isEmpty() {
-        return this == EMPTY;
-    }
+	public boolean isEmpty() {
+		return this == EMPTY;
+	}
 
-    @Override
-    public String toString() {
-        return "Space(whitespace='" + getWhitespace().replace("\n", "\\n").replace("\r", "\\r") + "')";
-    }
+	@Override
+	public String toString() {
+		return "Space(whitespace='" + getWhitespace().replace("\n", "\\n").replace("\r", "\\r") + "')";
+	}
 
-    public enum Location {
-        COMPILATION_UNIT_PREFIX,
-        COMPILATION_UNIT_EOF,
-        BLOCK_PREFIX,
-        OPERAND_PREFIX,
-        WORD_PREFIX
-    }
+	public enum Location {
+		COMPILATION_UNIT_PREFIX,
+		COMPILATION_UNIT_EOF,
+		BLOCK_PREFIX,
+		OPERAND_PREFIX,
+		WORD_PREFIX
+	}
 }

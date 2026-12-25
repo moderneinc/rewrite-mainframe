@@ -26,116 +26,116 @@ import static org.openrewrite.mainframe.jcl.Assertions.jcl;
 
 class InStreamBindDeckTest implements RewriteTest {
 
-    @Test
-    void deckWrittenInAJob() {
-        rewriteRun(
-          jcl(
-            """
-              //DB2BIND JOB (ACCT#),'BIND PROGRAMS',CLASS=A
-              //BIND    EXEC PGM=IKJEFT01,DYNAMNBR=20
-              //DBRMLIB  DD  DSN=SYSD.STOCK.DBRMLIB,DISP=SHR
-              //SYSTSIN DD *
-              DSN SYSTEM(DB2D)
-              BIND PACKAGE (STOCKTRD)  -
-                   MEMBER(ACCT01)      -
-                   ACTION (REPLACE)
-              END
-              /*
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                var decks = InStreamBindDeck.of(cu);
-                assertThat(decks).hasSize(1);
-                assertThat(decks.getFirst().getDdName()).isEqualTo("SYSTSIN");
-                assertThat(decks.getFirst().getLine()).isEqualTo(5);
+	@Test
+	void deckWrittenInAJob() {
+		rewriteRun(
+			jcl(
+				"""
+					//DB2BIND JOB (ACCT#),'BIND PROGRAMS',CLASS=A
+					//BIND    EXEC PGM=IKJEFT01,DYNAMNBR=20
+					//DBRMLIB  DD  DSN=SYSD.STOCK.DBRMLIB,DISP=SHR
+					//SYSTSIN DD *
+					DSN SYSTEM(DB2D)
+					BIND PACKAGE (STOCKTRD)  -
+					     MEMBER(ACCT01)      -
+					     ACTION (REPLACE)
+					END
+					/*
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					var decks = InStreamBindDeck.of(cu);
+					assertThat(decks).hasSize(1);
+					assertThat(decks.getFirst().getDdName()).isEqualTo("SYSTSIN");
+					assertThat(decks.getFirst().getLine()).isEqualTo(5);
 
-                List<BindCommand> commands = new BindCommand.Matcher()
-                  .lower(decks.getFirst().getDeck()).toList();
-                assertThat(commands).hasSize(1);
-                assertThat(commands.getFirst().getCollection()).isEqualTo("STOCKTRD");
-                assertThat(commands.getFirst().getMembers()).containsExactly("ACCT01");
-                // The deck's own lines are counted from its first card; the job says where that is.
-                assertThat(commands.getFirst().getLine()).isEqualTo(2);
-            })
-          )
-        );
-    }
+					List<BindCommand> commands = new BindCommand.Matcher()
+						.lower(decks.getFirst().getDeck()).toList();
+					assertThat(commands).hasSize(1);
+					assertThat(commands.getFirst().getCollection()).isEqualTo("STOCKTRD");
+					assertThat(commands.getFirst().getMembers()).containsExactly("ACCT01");
+					// The deck's own lines are counted from its first card; the job says where that is.
+					assertThat(commands.getFirst().getLine()).isEqualTo(2);
+				})
+			)
+		);
+	}
 
-    @Test
-    void ddOverriddenOnAProcedureStep() {
-        rewriteRun(
-          jcl(
-            """
-              //CBLDB21C JOB (),CLASS=A
-              //COMPILE  EXEC DB2CBL,MBR=CBLDB21
-              //BIND.SYSTSIN  DD *,SYMBOLS=CNVTSYS
-               DSN SYSTEM(DBCG)
-               BIND PLAN(&SYSUID) PKLIST(&SYSUID..*) MEMBER(CBLDB21) -
-                    ACT(REP) ISO(CS) ENCODING(EBCDIC)
-              /*
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                var decks = InStreamBindDeck.of(cu);
-                assertThat(decks).hasSize(1);
-                assertThat(decks.getFirst().getDdName()).isEqualTo("SYSTSIN");
+	@Test
+	void ddOverriddenOnAProcedureStep() {
+		rewriteRun(
+			jcl(
+				"""
+					//CBLDB21C JOB (),CLASS=A
+					//COMPILE  EXEC DB2CBL,MBR=CBLDB21
+					//BIND.SYSTSIN  DD *,SYMBOLS=CNVTSYS
+					 DSN SYSTEM(DBCG)
+					 BIND PLAN(&SYSUID) PKLIST(&SYSUID..*) MEMBER(CBLDB21) -
+					      ACT(REP) ISO(CS) ENCODING(EBCDIC)
+					/*
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					var decks = InStreamBindDeck.of(cu);
+					assertThat(decks).hasSize(1);
+					assertThat(decks.getFirst().getDdName()).isEqualTo("SYSTSIN");
 
-                BindCommand bind = new BindCommand.Matcher()
-                  .lower(decks.getFirst().getDeck()).findFirst().orElseThrow();
-                assertThat(bind.getPlans()).containsExactly("&SYSUID");
-                assertThat(bind.getMembers()).containsExactly("CBLDB21");
-            })
-          )
-        );
-    }
+					BindCommand bind = new BindCommand.Matcher()
+						.lower(decks.getFirst().getDeck()).findFirst().orElseThrow();
+					assertThat(bind.getPlans()).containsExactly("&SYSUID");
+					assertThat(bind.getMembers()).containsExactly("CBLDB21");
+				})
+			)
+		);
+	}
 
-    @Test
-    void streamThatBindsNothingIsNotADeck() {
-        rewriteRun(
-          jcl(
-            """
-              //GRANT JOB (),CLASS=A
-              //RUN   EXEC PGM=IKJEFT01
-              //SYSTSIN DD *
-              DSN SYSTEM(DBCG)
-              RUN PROGRAM(DSNTEP2) PLAN(DSNTEP2)
-              //SYSIN DD *
-               GRANT EXECUTE ON PLAN CBSA TO IBMUSER;
-              /*
-              """,
-            spec -> spec.afterRecipe(cu -> assertThat(InStreamBindDeck.of(cu)).isEmpty())
-          )
-        );
-    }
+	@Test
+	void streamThatBindsNothingIsNotADeck() {
+		rewriteRun(
+			jcl(
+				"""
+					//GRANT JOB (),CLASS=A
+					//RUN   EXEC PGM=IKJEFT01
+					//SYSTSIN DD *
+					DSN SYSTEM(DBCG)
+					RUN PROGRAM(DSNTEP2) PLAN(DSNTEP2)
+					//SYSIN DD *
+					 GRANT EXECUTE ON PLAN CBSA TO IBMUSER;
+					/*
+					""",
+				spec -> spec.afterRecipe(cu -> assertThat(InStreamBindDeck.of(cu)).isEmpty())
+			)
+		);
+	}
 
-    @Test
-    void severalStepsBindInOneJob() {
-        rewriteRun(
-          jcl(
-            """
-              //CLMCMPD JOB (),CLASS=A
-              //BIND1 EXEC PGM=IKJEFT01
-              //SYSTSIN DD *
-              DSN SYSTEM(DB2P)
-              BIND PACKAGE(CLMPKG) MEMBER(CLMD010)
-              END
-              /*
-              //BIND2 EXEC PGM=IKJEFT01
-              //SYSTSIN DD *
-              DSN SYSTEM(DB2P)
-              BIND PLAN(CLMPLAN) PKLIST(CLMPKG.*)
-              END
-              /*
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                var decks = InStreamBindDeck.of(cu);
-                assertThat(decks).hasSize(2);
-                assertThat(decks.getFirst().getLine()).isEqualTo(4);
-                assertThat(decks.get(1).getLine()).isEqualTo(10);
+	@Test
+	void severalStepsBindInOneJob() {
+		rewriteRun(
+			jcl(
+				"""
+					//CLMCMPD JOB (),CLASS=A
+					//BIND1 EXEC PGM=IKJEFT01
+					//SYSTSIN DD *
+					DSN SYSTEM(DB2P)
+					BIND PACKAGE(CLMPKG) MEMBER(CLMD010)
+					END
+					/*
+					//BIND2 EXEC PGM=IKJEFT01
+					//SYSTSIN DD *
+					DSN SYSTEM(DB2P)
+					BIND PLAN(CLMPLAN) PKLIST(CLMPKG.*)
+					END
+					/*
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					var decks = InStreamBindDeck.of(cu);
+					assertThat(decks).hasSize(2);
+					assertThat(decks.getFirst().getLine()).isEqualTo(4);
+					assertThat(decks.get(1).getLine()).isEqualTo(10);
 
-                BindCommand plan = new BindCommand.Matcher()
-                  .lower(decks.get(1).getDeck()).findFirst().orElseThrow();
-                assertThat(plan.getPackageList()).containsExactly("CLMPKG.*");
-            })
-          )
-        );
-    }
+					BindCommand plan = new BindCommand.Matcher()
+						.lower(decks.get(1).getDeck()).findFirst().orElseThrow();
+					assertThat(plan.getPackageList()).containsExactly("CLMPKG.*");
+				})
+			)
+		);
+	}
 }

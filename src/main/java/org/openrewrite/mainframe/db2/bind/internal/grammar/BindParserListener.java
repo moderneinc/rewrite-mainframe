@@ -15,6 +15,7 @@
  */
 // Generated from src/main/antlr-bind/BindParser.g4 by ANTLR 4.13.2
 package org.openrewrite.mainframe.db2.bind.internal.grammar;
+
 import org.antlr.v4.runtime.tree.ParseTreeListener;
 
 /**
@@ -27,16 +28,19 @@ public interface BindParserListener extends ParseTreeListener {
 	 * @param ctx the parse tree
 	 */
 	void enterCompilationUnit(BindParser.CompilationUnitContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link BindParser#compilationUnit}.
 	 * @param ctx the parse tree
 	 */
 	void exitCompilationUnit(BindParser.CompilationUnitContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link BindParser#word}.
 	 * @param ctx the parse tree
 	 */
 	void enterWord(BindParser.WordContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link BindParser#word}.
 	 * @param ctx the parse tree

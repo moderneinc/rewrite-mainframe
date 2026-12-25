@@ -30,39 +30,39 @@ import java.util.function.BiConsumer;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class LineEndings {
 
-    /**
-     * Copies the ending of the line at {@code cursor}, and answers with the offset past it.
-     */
-    public static int append(StringBuilder p, String source, int cursor) {
-        if (source.startsWith("\r\n", cursor)) {
-            p.append("\r\n");
-            return cursor + 2;
-        }
-        if (source.startsWith("\n", cursor)) {
-            p.append("\n");
-            return cursor + 1;
-        }
-        return cursor;
-    }
+	/**
+	 * Copies the ending of the line at {@code cursor}, and answers with the offset past it.
+	 */
+	public static int append(StringBuilder p, String source, int cursor) {
+		if (source.startsWith("\r\n", cursor)) {
+			p.append("\r\n");
+			return cursor + 2;
+		}
+		if (source.startsWith("\n", cursor)) {
+			p.append("\n");
+			return cursor + 1;
+		}
+		return cursor;
+	}
 
-    /**
-     * Hands each line of {@code source} to {@code line} as the text it was written as and whatever
-     * ended it, which is empty on a last line the file does not end. For a reader that keeps a line as
-     * a node of its own rather than handing text on to a grammar.
-     */
-    public static void split(String source, BiConsumer<String, String> line) {
-        int cursor = 0;
-        while (cursor < source.length()) {
-            int newline = source.indexOf('\n', cursor);
-            String text = newline < 0 ? source.substring(cursor) : source.substring(cursor, newline);
-            cursor = newline < 0 ? source.length() : newline + 1;
+	/**
+	 * Hands each line of {@code source} to {@code line} as the text it was written as and whatever
+	 * ended it, which is empty on a last line the file does not end. For a reader that keeps a line as
+	 * a node of its own rather than handing text on to a grammar.
+	 */
+	public static void split(String source, BiConsumer<String, String> line) {
+		int cursor = 0;
+		while (cursor < source.length()) {
+			int newline = source.indexOf('\n', cursor);
+			String text = newline < 0 ? source.substring(cursor) : source.substring(cursor, newline);
+			cursor = newline < 0 ? source.length() : newline + 1;
 
-            String ending = newline < 0 ? "" : "\n";
-            if (text.endsWith("\r")) {
-                text = text.substring(0, text.length() - 1);
-                ending = "\r" + ending;
-            }
-            line.accept(text, ending);
-        }
-    }
+			String ending = newline < 0 ? "" : "\n";
+			if (text.endsWith("\r")) {
+				text = text.substring(0, text.length() - 1);
+				ending = "\r" + ending;
+			}
+			line.accept(text, ending);
+		}
+	}
 }

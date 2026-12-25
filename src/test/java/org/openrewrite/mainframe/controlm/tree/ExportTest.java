@@ -25,141 +25,141 @@ import static org.openrewrite.mainframe.controlm.tree.ParserAssertions.controlM;
 /// z/OS panel by the file's root element rather than by its name.
 class ExportTest implements RewriteTest {
 
-    @Test
-    void deftable() {
-        rewriteRun(
-          controlM(
-            """
-              <?xml version="1.0" encoding="ISO-8859-1"?>
-              <DEFTABLE>
-                <SMART_FOLDER FOLDER_NAME="CLMNIGHT" TASKTYPE="SMART Table" JOBNAME="CLMNIGHT" DAYSCAL="CLMWORK">
-                  <JOB JOBISN="1" JOBNAME="CLMJ010" MEMNAME="CLMJ010" MEMLIB="CLM.PROD.JCL" TASKTYPE="Job">
-                    <INCOND NAME="CLMMAST-CLOSED" ODATE="ODAT" AND_OR="A" />
-                    <OUTCOND NAME="CLMNIGHT_CLMJ010_OK" ODATE="ODAT" SIGN="+" />
-                  </JOB>
-                  <OUTCOND NAME="CLAIMS_CLMNIGHT_OK" ODATE="ODAT" SIGN="+" />
-                </SMART_FOLDER>
-              </DEFTABLE>
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                assertThat(cu.getSections()).hasSize(2);
-                assertThat(cu.getSections()).first().isInstanceOf(ControlM.Directive.class);
+	@Test
+	void deftable() {
+		rewriteRun(
+			controlM(
+				"""
+					<?xml version="1.0" encoding="ISO-8859-1"?>
+					<DEFTABLE>
+					  <SMART_FOLDER FOLDER_NAME="CLMNIGHT" TASKTYPE="SMART Table" JOBNAME="CLMNIGHT" DAYSCAL="CLMWORK">
+					    <JOB JOBISN="1" JOBNAME="CLMJ010" MEMNAME="CLMJ010" MEMLIB="CLM.PROD.JCL" TASKTYPE="Job">
+					      <INCOND NAME="CLMMAST-CLOSED" ODATE="ODAT" AND_OR="A" />
+					      <OUTCOND NAME="CLMNIGHT_CLMJ010_OK" ODATE="ODAT" SIGN="+" />
+					    </JOB>
+					    <OUTCOND NAME="CLAIMS_CLMNIGHT_OK" ODATE="ODAT" SIGN="+" />
+					  </SMART_FOLDER>
+					</DEFTABLE>
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					assertThat(cu.getSections()).hasSize(2);
+					assertThat(cu.getSections()).first().isInstanceOf(ControlM.Directive.class);
 
-                var table = (ControlM.Element) cu.getSections().get(1);
-                assertThat(table.getName()).isEqualTo("DEFTABLE");
-                ControlM.Element folder = table.getElements("SMART_FOLDER").getFirst();
-                assertThat(folder.getAttributeText("TASKTYPE")).isEqualTo("SMART Table");
-                assertThat(folder.getElements("JOB")).hasSize(1);
-                assertThat(folder.getElements("OUTCOND")).hasSize(1);
-                assertThat(folder.getElements("JOB").getFirst().getAttributeText("MEMNAME")).isEqualTo("CLMJ010");
-            })
-          )
-        );
-    }
+					var table = (ControlM.Element) cu.getSections().get(1);
+					assertThat(table.getName()).isEqualTo("DEFTABLE");
+					ControlM.Element folder = table.getElements("SMART_FOLDER").getFirst();
+					assertThat(folder.getAttributeText("TASKTYPE")).isEqualTo("SMART Table");
+					assertThat(folder.getElements("JOB")).hasSize(1);
+					assertThat(folder.getElements("OUTCOND")).hasSize(1);
+					assertThat(folder.getElements("JOB").getFirst().getAttributeText("MEMNAME")).isEqualTo("CLMJ010");
+				})
+			)
+		);
+	}
 
-    /// A job written with nothing under it is not the same as one written closed, and the two print
-    /// differently.
-    @Test
-    void emptyBodyIsNotAClosedTag() {
-        rewriteRun(
-          controlM(
-            """
-              <DEFTABLE>
-                <FOLDER FOLDER_NAME="CLMONREQ">
-                  <JOB JOBNAME="CLMCMPI" MEMNAME="CLMCMPI">
-                  </JOB>
-                  <JOB JOBNAME="CLMJ002" MEMNAME="CLMJ002" />
-                </FOLDER>
-              </DEFTABLE>
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                ControlM.Element folder = ((ControlM.Element) cu.getSections().getFirst()).getElements("FOLDER").getFirst();
-                assertThat(folder.getElements("JOB").getFirst().getElements()).isEmpty();
-                assertThat(folder.getElements("JOB").get(1).getElements()).isNull();
-            })
-          )
-        );
-    }
+	/// A job written with nothing under it is not the same as one written closed, and the two print
+	// differently.
+	@Test
+	void emptyBodyIsNotAClosedTag() {
+		rewriteRun(
+			controlM(
+				"""
+					<DEFTABLE>
+					  <FOLDER FOLDER_NAME="CLMONREQ">
+					    <JOB JOBNAME="CLMCMPI" MEMNAME="CLMCMPI">
+					    </JOB>
+					    <JOB JOBNAME="CLMJ002" MEMNAME="CLMJ002" />
+					  </FOLDER>
+					</DEFTABLE>
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					ControlM.Element folder = ((ControlM.Element) cu.getSections().getFirst()).getElements("FOLDER").getFirst();
+					assertThat(folder.getElements("JOB").getFirst().getElements()).isEmpty();
+					assertThat(folder.getElements("JOB").get(1).getElements()).isNull();
+				})
+			)
+		);
+	}
 
-    @Test
-    void doctypeAndComments() {
-        rewriteRun(
-          controlM(
-            """
-              <?xml version="1.0" encoding="ISO-8859-1"?>
-              <!DOCTYPE DEFCAL SYSTEM "defcal.dtd">
-              <DEFCAL>
-                <!-- the working days the claims stream runs on -->
-                <CALENDAR DATACENTER="CTMPROD" NAME="CLMWORK" TYPE="Regular">
-                  <YEAR NAME="2026" DAYS="NYY" />
-                </CALENDAR>
-              </DEFCAL>
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                assertThat(cu.getSections()).hasSize(3);
-                var calendars = (ControlM.Element) cu.getSections().get(2);
-                assertThat(calendars.getElements()).hasSize(2);
-                assertThat(calendars.getElements()).first().isInstanceOf(ControlM.Directive.class);
-                assertThat(calendars.getElements("CALENDAR")).hasSize(1);
-            })
-          )
-        );
-    }
+	@Test
+	void doctypeAndComments() {
+		rewriteRun(
+			controlM(
+				"""
+					<?xml version="1.0" encoding="ISO-8859-1"?>
+					<!DOCTYPE DEFCAL SYSTEM "defcal.dtd">
+					<DEFCAL>
+					  <!-- the working days the claims stream runs on -->
+					  <CALENDAR DATACENTER="CTMPROD" NAME="CLMWORK" TYPE="Regular">
+					    <YEAR NAME="2026" DAYS="NYY" />
+					  </CALENDAR>
+					</DEFCAL>
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					assertThat(cu.getSections()).hasSize(3);
+					var calendars = (ControlM.Element) cu.getSections().get(2);
+					assertThat(calendars.getElements()).hasSize(2);
+					assertThat(calendars.getElements()).first().isInstanceOf(ControlM.Directive.class);
+					assertThat(calendars.getElements("CALENDAR")).hasSize(1);
+				})
+			)
+		);
+	}
 
-    /// A value is kept as written so the file prints back; what it says is what the entities resolve
-    /// to.
-    @Test
-    void entitiesInAValue() {
-        rewriteRun(
-          controlM(
-            """
-              <DEFTABLE>
-                <JOB DESCRIPTION="RESERVE &amp; PAYMENT" CMDLINE="LINE 1&#13;&#10;LINE&#x20;2" />
-              </DEFTABLE>
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                ControlM.Element job = ((ControlM.Element) cu.getSections().getFirst()).getElements("JOB").getFirst();
-                assertThat(job.getAttribute("DESCRIPTION").getValue().getText())
-                  .isEqualTo("\"RESERVE &amp; PAYMENT\"");
-                assertThat(job.getAttributeText("DESCRIPTION")).isEqualTo("RESERVE & PAYMENT");
-                assertThat(job.getAttributeText("CMDLINE")).isEqualTo("LINE 1\r\nLINE 2");
-            })
-          )
-        );
-    }
+	/// A value is kept as written so the file prints back; what it says is what the entities resolve
+	// to.
+	@Test
+	void entitiesInAValue() {
+		rewriteRun(
+			controlM(
+				"""
+					<DEFTABLE>
+					  <JOB DESCRIPTION="RESERVE &amp; PAYMENT" CMDLINE="LINE 1&#13;&#10;LINE&#x20;2" />
+					</DEFTABLE>
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					ControlM.Element job = ((ControlM.Element) cu.getSections().getFirst()).getElements("JOB").getFirst();
+					assertThat(job.getAttribute("DESCRIPTION").getValue().getText())
+						.isEqualTo("\"RESERVE &amp; PAYMENT\"");
+					assertThat(job.getAttributeText("DESCRIPTION")).isEqualTo("RESERVE & PAYMENT");
+					assertThat(job.getAttributeText("CMDLINE")).isEqualTo("LINE 1\r\nLINE 2");
+				})
+			)
+		);
+	}
 
-    @Test
-    void blanksInAnEndTag() {
-        rewriteRun(
-          controlM(
-            """
-              <DEFTABLE>
-                <JOB JOBNAME="CLMJ010">
-                </JOB
-                >
-              </DEFTABLE   >
-              """,
-            spec -> spec.afterRecipe(cu ->
-              assertThat(((ControlM.Element) cu.getSections().getFirst()).getElements("JOB")).hasSize(1))
-          )
-        );
-    }
+	@Test
+	void blanksInAnEndTag() {
+		rewriteRun(
+			controlM(
+				"""
+					<DEFTABLE>
+					  <JOB JOBNAME="CLMJ010">
+					  </JOB
+					  >
+					</DEFTABLE   >
+					""",
+				spec -> spec.afterRecipe(cu ->
+					assertThat(((ControlM.Element) cu.getSections().getFirst()).getElements("JOB")).hasSize(1))
+			)
+		);
+	}
 
-    @Test
-    void singleQuotedValues() {
-        rewriteRun(
-          controlM(
-            """
-              <DEFTABLE>
-                <JOB MEMNAME='CLMJ010' MEMLIB = "CLM.PROD.JCL" />
-              </DEFTABLE>
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                ControlM.Element job = ((ControlM.Element) cu.getSections().getFirst()).getElements("JOB").getFirst();
-                assertThat(job.getAttributeText("MEMNAME")).isEqualTo("CLMJ010");
-                assertThat(job.getAttributeText("MEMLIB")).isEqualTo("CLM.PROD.JCL");
-            })
-          )
-        );
-    }
+	@Test
+	void singleQuotedValues() {
+		rewriteRun(
+			controlM(
+				"""
+					<DEFTABLE>
+					  <JOB MEMNAME='CLMJ010' MEMLIB = "CLM.PROD.JCL" />
+					</DEFTABLE>
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					ControlM.Element job = ((ControlM.Element) cu.getSections().getFirst()).getElements("JOB").getFirst();
+					assertThat(job.getAttributeText("MEMNAME")).isEqualTo("CLMJ010");
+					assertThat(job.getAttributeText("MEMLIB")).isEqualTo("CLM.PROD.JCL");
+				})
+			)
+		);
+	}
 }

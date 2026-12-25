@@ -19,23 +19,23 @@ import org.openrewrite.mainframe.controlcard.sort.tree.Sort;
 
 public class SortIsoVisitor<P> extends SortVisitor<P> {
 
-    @Override
-    public Sort.CompilationUnit visitCompilationUnit(Sort.CompilationUnit compilationUnit, P p) {
-        return (Sort.CompilationUnit) super.visitCompilationUnit(compilationUnit, p);
-    }
+	@Override
+	public Sort.CompilationUnit visitCompilationUnit(Sort.CompilationUnit compilationUnit, P p) {
+		return (Sort.CompilationUnit) super.visitCompilationUnit(compilationUnit, p);
+	}
 
-    @Override
-    public Sort.ControlStatement visitControlStatement(Sort.ControlStatement controlStatement, P p) {
-        return (Sort.ControlStatement) super.visitControlStatement(controlStatement, p);
-    }
+	@Override
+	public Sort.ControlStatement visitControlStatement(Sort.ControlStatement controlStatement, P p) {
+		return (Sort.ControlStatement) super.visitControlStatement(controlStatement, p);
+	}
 
-    @Override
-    public Sort.Operand visitOperand(Sort.Operand operand, P p) {
-        return (Sort.Operand) super.visitOperand(operand, p);
-    }
+	@Override
+	public Sort.Operand visitOperand(Sort.Operand operand, P p) {
+		return (Sort.Operand) super.visitOperand(operand, p);
+	}
 
-    @Override
-    public Sort.Word visitWord(Sort.Word word, P p) {
-        return (Sort.Word) super.visitWord(word, p);
-    }
+	@Override
+	public Sort.Word visitWord(Sort.Word word, P p) {
+		return (Sort.Word) super.visitWord(word, p);
+	}
 }

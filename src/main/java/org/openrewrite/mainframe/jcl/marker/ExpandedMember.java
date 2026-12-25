@@ -35,53 +35,53 @@ import java.util.UUID;
 @With
 @Value
 public class ExpandedMember implements Marker {
-    UUID id;
+	UUID id;
 
-    Status status;
+	Status status;
 
-    /**
-     * The member named, e.g. {@code CLMBATCH} or {@code @JOBCARD}.
-     */
-    String memberName;
+	/**
+	 * The member named, e.g. {@code CLMBATCH} or {@code @JOBCARD}.
+	 */
+	String memberName;
 
-    /**
-     * The member expanded, or the job found where a procedure was expected: its path from the
-     * repository root, separated by {@code /}.
-     */
-    @Nullable
-    String sourcePath;
+	/**
+	 * The member expanded, or the job found where a procedure was expected: its path from the
+	 * repository root, separated by {@code /}.
+	 */
+	@Nullable
+	String sourcePath;
 
-    /**
-     * The {@code JCLLIB} library the member was found in. Null when it was written in-stream or found
-     * by its name alone, because no library the job names is known to hold it.
-     */
-    @Nullable
-    String dataSet;
+	/**
+	 * The {@code JCLLIB} library the member was found in. Null when it was written in-stream or found
+	 * by its name alone, because no library the job names is known to hold it.
+	 */
+	@Nullable
+	String dataSet;
 
-    /**
-     * Found in a library after {@code JCLLIB} libraries whose contents are not known, any of which
-     * might have held a member of the same name first.
-     */
-    boolean afterUnknownLibraries;
+	/**
+	 * Found in a library after {@code JCLLIB} libraries whose contents are not known, any of which
+	 * might have held a member of the same name first.
+	 */
+	boolean afterUnknownLibraries;
 
-    /**
-     * The members it could be, when {@link Status#AMBIGUOUS}, as {@link #sourcePath} names one.
-     */
-    @Nullable
-    List<String> candidates;
+	/**
+	 * The members it could be, when {@link Status#AMBIGUOUS}, as {@link #sourcePath} names one.
+	 */
+	@Nullable
+	List<String> candidates;
 
-    public enum Status {
-        /** Found and expanded. */
-        EXPANDED,
-        /** Written in this member as a {@code PROC}/{@code PEND} pair, and expanded. */
-        IN_STREAM,
-        /** Not in the repository. */
-        MISSING,
-        /** Not in any library known to the job, and more than one member of the repository has the name. */
-        AMBIGUOUS,
-        /** The first member found is a job, which JES rejects as a procedure or INCLUDE group. */
-        NOT_A_PROCEDURE,
-        /** A member already being expanded, or nested past the 15 levels JES allows. */
-        NESTING_LIMIT
-    }
+	public enum Status {
+		/** Found and expanded. */
+		EXPANDED,
+		/** Written in this member as a {@code PROC}/{@code PEND} pair, and expanded. */
+		IN_STREAM,
+		/** Not in the repository. */
+		MISSING,
+		/** Not in any library known to the job, and more than one member of the repository has the name. */
+		AMBIGUOUS,
+		/** The first member found is a job, which JES rejects as a procedure or INCLUDE group. */
+		NOT_A_PROCEDURE,
+		/** A member already being expanded, or nested past the 15 levels JES allows. */
+		NESTING_LIMIT
+	}
 }

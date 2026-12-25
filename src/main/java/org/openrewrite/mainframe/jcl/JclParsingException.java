@@ -23,8 +23,8 @@ public class JclParsingException extends Exception {
 	@Getter
 	private final Path sourcePath;
 
-    public JclParsingException(Path sourcePath, String message, Throwable t) {
-        super(message, t);
-        this.sourcePath = sourcePath;
-    }
+	public JclParsingException(Path sourcePath, String message, Throwable t) {
+		super(message, t);
+		this.sourcePath = sourcePath;
+	}
 }

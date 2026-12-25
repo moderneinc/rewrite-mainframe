@@ -31,35 +31,35 @@ import java.util.Set;
  */
 public final class LanguageInterface {
 
-    private static final Set<String> STUBS = new HashSet<>(Arrays.asList(
-            "DFHECI", "DFHEAI", "DFHEAI0", "DFHELII", "DFHEXCI", "DFHNCTR",
-            "DSNELI", "DSNALI", "DSNCLI", "DSNRLI",
-            "DFSLI000"));
+	private static final Set<String> STUBS = new HashSet<>(Arrays.asList(
+		"DFHECI", "DFHEAI", "DFHEAI0", "DFHELII", "DFHEXCI", "DFHNCTR",
+		"DSNELI", "DSNALI", "DSNCLI", "DSNRLI",
+		"DFSLI000"));
 
-    /**
-     * The labels control arrives at: the entry names of the stubs above, and the {@code DLITCBL} a
-     * COBOL DL/I program declares.
-     */
-    private static final Set<String> LABELS = new HashSet<>(Arrays.asList(
-            "DFHEI1", "DSNHLI", "DLITCBL",
-            "ASMTDLI", "CBLTDLI", "PLITDLI", "AIBTDLI", "CEETDLI"));
+	/**
+	 * The labels control arrives at: the entry names of the stubs above, and the {@code DLITCBL} a
+	 * COBOL DL/I program declares.
+	 */
+	private static final Set<String> LABELS = new HashSet<>(Arrays.asList(
+		"DFHEI1", "DSNHLI", "DLITCBL",
+		"ASMTDLI", "CBLTDLI", "PLITDLI", "AIBTDLI", "CEETDLI"));
 
-    private LanguageInterface() {
-    }
+	private LanguageInterface() {
+	}
 
-    /**
-     * Whether the name is a stub, which is an object a module is bound with and not a subroutine
-     * anybody wrote.
-     */
-    public static boolean isStub(String name) {
-        return STUBS.contains(name.toUpperCase(Locale.ROOT));
-    }
+	/**
+	 * Whether the name is a stub, which is an object a module is bound with and not a subroutine
+	 * anybody wrote.
+	 */
+	public static boolean isStub(String name) {
+		return STUBS.contains(name.toUpperCase(Locale.ROOT));
+	}
 
-    /**
-     * Whether the name belongs to the language interface rather than to a program: a stub, or a label
-     * control arrives at.
-     */
-    public static boolean isName(String name) {
-        return isStub(name) || LABELS.contains(name.toUpperCase(Locale.ROOT));
-    }
+	/**
+	 * Whether the name belongs to the language interface rather than to a program: a stub, or a label
+	 * control arrives at.
+	 */
+	public static boolean isName(String name) {
+		return isStub(name) || LABELS.contains(name.toUpperCase(Locale.ROOT));
+	}
 }

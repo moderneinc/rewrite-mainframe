@@ -36,77 +36,77 @@ import static java.util.Collections.emptyList;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class Operands {
 
-    /**
-     * The value written under a keyword, or null when the keyword is not written.
-     */
-    static @Nullable String textOf(Utility.Block block, String keyword) {
-        Utility.Operand operand = block.getOperand(keyword);
-        return operand == null ? null : unwrapped(operand.getValueText());
-    }
+	/**
+	 * The value written under a keyword, or null when the keyword is not written.
+	 */
+	static @Nullable String textOf(Utility.Block block, String keyword) {
+		Utility.Operand operand = block.getOperand(keyword);
+		return operand == null ? null : unwrapped(operand.getValueText());
+	}
 
-    /**
-     * The names written under a keyword. A DD name list is written in parentheses and separated by
-     * commas — {@code OUTDDN (OPENCLM, CLOSCLM)} — and a single name is written either way.
-     */
-    static List<String> namesOf(Utility.Block block, String keyword) {
-        String text = textOf(block, keyword);
-        if (text == null || text.isEmpty()) {
-            return emptyList();
-        }
-        List<String> names = new ArrayList<>();
-        for (String name : text.split(",")) {
-            String trimmed = name.trim();
-            if (!trimmed.isEmpty()) {
-                names.add(trimmed);
-            }
-        }
-        return names;
-    }
+	/**
+	 * The names written under a keyword. A DD name list is written in parentheses and separated by
+	 * commas — {@code OUTDDN (OPENCLM, CLOSCLM)} — and a single name is written either way.
+	 */
+	static List<String> namesOf(Utility.Block block, String keyword) {
+		String text = textOf(block, keyword);
+		if (text == null || text.isEmpty()) {
+			return emptyList();
+		}
+		List<String> names = new ArrayList<>();
+		for (String name : text.split(",")) {
+			String trimmed = name.trim();
+			if (!trimmed.isEmpty()) {
+				names.add(trimmed);
+			}
+		}
+		return names;
+	}
 
-    /**
-     * A value with the parentheses or apostrophes it was written in taken off.
-     */
-    static String unwrapped(String text) {
-        String value = text.trim();
-        if (value.length() > 1 && (value.startsWith("(") && value.endsWith(")") ||
-                                   value.startsWith("'") && value.endsWith("'"))) {
-            return value.substring(1, value.length() - 1).trim();
-        }
-        return value;
-    }
+	/**
+	 * A value with the parentheses or apostrophes it was written in taken off.
+	 */
+	static String unwrapped(String text) {
+		String value = text.trim();
+		if (value.length() > 1 && (value.startsWith("(") && value.endsWith(")") ||
+			value.startsWith("'") && value.endsWith("'"))) {
+			return value.substring(1, value.length() - 1).trim();
+		}
+		return value;
+	}
 
-    /**
-     * The one-based line of the deck a block was written on.
-     */
-    static int lineOf(Cursor cursor, Utility.Block block) {
-        return CardLines.of(cursor, Utility.CompilationUnit.class, words())
-                .getOrDefault(block.getVerb().getId(), 1);
-    }
+	/**
+	 * The one-based line of the deck a block was written on.
+	 */
+	static int lineOf(Cursor cursor, Utility.Block block) {
+		return CardLines.of(cursor, Utility.CompilationUnit.class, words())
+			.getOrDefault(block.getVerb().getId(), 1);
+	}
 
-    /**
-     * Which utility's language the deck is written in, from the marker the parser left on it.
-     */
-    static Dialect.Kind dialectOf(Cursor cursor) {
-        return Dialect.of(cursor.firstEnclosingOrThrow(Utility.CompilationUnit.class).getMarkers());
-    }
+	/**
+	 * Which utility's language the deck is written in, from the marker the parser left on it.
+	 */
+	static Dialect.Kind dialectOf(Cursor cursor) {
+		return Dialect.of(cursor.firstEnclosingOrThrow(Utility.CompilationUnit.class).getMarkers());
+	}
 
-    /**
-     * Where the words of a deck are, for {@link CardLines} to count the cards between them.
-     */
-    private static UtilityIsoVisitor<CardLines> words() {
-        return new UtilityIsoVisitor<CardLines>() {
-            @Override
-            public Space visitSpace(Space space, Space.Location location, CardLines lines) {
-                lines.space(space.getWhitespace());
-                return space;
-            }
+	/**
+	 * Where the words of a deck are, for {@link CardLines} to count the cards between them.
+	 */
+	private static UtilityIsoVisitor<CardLines> words() {
+		return new UtilityIsoVisitor<CardLines>() {
+			@Override
+			public Space visitSpace(Space space, Space.Location location, CardLines lines) {
+				lines.space(space.getWhitespace());
+				return space;
+			}
 
-            @Override
-            public Utility.Word visitWord(Utility.Word word, CardLines lines) {
-                Utility.Word w = super.visitWord(word, lines);
-                lines.word(w.getId());
-                return w;
-            }
-        };
-    }
+			@Override
+			public Utility.Word visitWord(Utility.Word word, CardLines lines) {
+				Utility.Word w = super.visitWord(word, lines);
+				lines.word(w.getId());
+				return w;
+			}
+		};
+	}
 }

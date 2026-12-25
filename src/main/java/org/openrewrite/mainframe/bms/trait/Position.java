@@ -24,35 +24,35 @@ import org.jspecify.annotations.Nullable;
 @Value
 public class Position {
 
-    int line;
-    int column;
+	int line;
+	int column;
 
-    /**
-     * Reads {@code POS} in either form BMS writes it: {@code (line,column)} counted from one, or the
-     * scalar {@code n}, a displacement from the start of the map counted from zero, which becomes a
-     * line and a column only against {@code width}. Null for anything else.
-     */
-    static @Nullable Position of(@Nullable String text, int width) {
-        if (text == null) {
-            return null;
-        }
-        String trimmed = text.trim();
-        if (!trimmed.startsWith("(") || !trimmed.endsWith(")")) {
-            Integer offset = Operands.integerOf(trimmed);
-            return offset == null || offset < 0 || width <= 0 ? null :
-                    new Position(offset / width + 1, offset % width + 1);
-        }
-        String[] parts = trimmed.substring(1, trimmed.length() - 1).split(",", -1);
-        if (parts.length != 2) {
-            return null;
-        }
-        Integer line = Operands.integerOf(parts[0]);
-        Integer column = Operands.integerOf(parts[1]);
-        return line == null || column == null ? null : new Position(line, column);
-    }
+	/**
+	 * Reads {@code POS} in either form BMS writes it: {@code (line,column)} counted from one, or the
+	 * scalar {@code n}, a displacement from the start of the map counted from zero, which becomes a
+	 * line and a column only against {@code width}. Null for anything else.
+	 */
+	static @Nullable Position of(@Nullable String text, int width) {
+		if (text == null) {
+			return null;
+		}
+		String trimmed = text.trim();
+		if (!trimmed.startsWith("(") || !trimmed.endsWith(")")) {
+			Integer offset = Operands.integerOf(trimmed);
+			return offset == null || offset < 0 || width <= 0 ? null :
+				new Position(offset / width + 1, offset % width + 1);
+		}
+		String[] parts = trimmed.substring(1, trimmed.length() - 1).split(",", -1);
+		if (parts.length != 2) {
+			return null;
+		}
+		Integer line = Operands.integerOf(parts[0]);
+		Integer column = Operands.integerOf(parts[1]);
+		return line == null || column == null ? null : new Position(line, column);
+	}
 
-    @Override
-    public String toString() {
-        return "(" + line + "," + column + ")";
-    }
+	@Override
+	public String toString() {
+		return "(" + line + "," + column + ")";
+	}
 }

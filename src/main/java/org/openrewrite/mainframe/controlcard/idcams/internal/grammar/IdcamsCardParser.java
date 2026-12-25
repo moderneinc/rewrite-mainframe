@@ -15,6 +15,7 @@
  */
 // Generated from src/main/antlr-idcams/IdcamsCardParser.g4 by ANTLR 4.13.2
 package org.openrewrite.mainframe.controlcard.idcams.internal.grammar;
+
 import org.antlr.v4.runtime.atn.*;
 import org.antlr.v4.runtime.dfa.DFA;
 import org.antlr.v4.runtime.*;
@@ -26,16 +27,19 @@ import java.util.ArrayList;
 
 @SuppressWarnings({"all", "warnings", "unchecked", "unused", "cast", "CheckReturnValue", "this-escape"})
 public class IdcamsCardParser extends Parser {
-	static { RuntimeMetaData.checkVersion("4.13.2", RuntimeMetaData.VERSION); }
+	static {
+		RuntimeMetaData.checkVersion("4.13.2", RuntimeMetaData.VERSION);
+	}
 
 	protected static final DFA[] _decisionToDFA;
 	protected static final PredictionContextCache _sharedContextCache =
 		new PredictionContextCache();
 	public static final int
-		UTF_8_BOM=1, WS=2, EOL=3, CARD=4, CARD_CONTINUATION=5, COMMENT_CARD=6, 
-		COMMENT=7, STRINGLITERAL=8, TEXT=9;
+		UTF_8_BOM = 1, WS = 2, EOL = 3, CARD = 4, CARD_CONTINUATION = 5, COMMENT_CARD = 6,
+		COMMENT = 7, STRINGLITERAL = 8, TEXT = 9;
 	public static final int
 		RULE_compilationUnit = 0, RULE_word = 1;
+
 	private static String[] makeRuleNames() {
 		return new String[] {
 			"compilationUnit", "word"
@@ -49,9 +53,10 @@ public class IdcamsCardParser extends Parser {
 		};
 	}
 	private static final String[] _LITERAL_NAMES = makeLiteralNames();
+
 	private static String[] makeSymbolicNames() {
 		return new String[] {
-			null, "UTF_8_BOM", "WS", "EOL", "CARD", "CARD_CONTINUATION", "COMMENT_CARD", 
+			null, "UTF_8_BOM", "WS", "EOL", "CARD", "CARD_CONTINUATION", "COMMENT_CARD",
 			"COMMENT", "STRINGLITERAL", "TEXT"
 		};
 	}
@@ -63,6 +68,7 @@ public class IdcamsCardParser extends Parser {
 	 */
 	@Deprecated
 	public static final String[] tokenNames;
+
 	static {
 		tokenNames = new String[_SYMBOLIC_NAMES.length];
 		for (int i = 0; i < tokenNames.length; i++) {
@@ -90,46 +96,65 @@ public class IdcamsCardParser extends Parser {
 	}
 
 	@Override
-	public String getGrammarFileName() { return "IdcamsCardParser.g4"; }
+	public String getGrammarFileName() {
+		return "IdcamsCardParser.g4";
+	}
 
 	@Override
-	public String[] getRuleNames() { return ruleNames; }
+	public String[] getRuleNames() {
+		return ruleNames;
+	}
 
 	@Override
-	public String getSerializedATN() { return _serializedATN; }
+	public String getSerializedATN() {
+		return _serializedATN;
+	}
 
 	@Override
-	public ATN getATN() { return _ATN; }
+	public ATN getATN() {
+		return _ATN;
+	}
 
 	public IdcamsCardParser(TokenStream input) {
 		super(input);
-		_interp = new ParserATNSimulator(this,_ATN,_decisionToDFA,_sharedContextCache);
+		_interp = new ParserATNSimulator(this, _ATN, _decisionToDFA, _sharedContextCache);
 	}
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class CompilationUnitContext extends ParserRuleContext {
-		public TerminalNode EOF() { return getToken(IdcamsCardParser.EOF, 0); }
+		public TerminalNode EOF() {
+			return getToken(IdcamsCardParser.EOF, 0);
+		}
+
 		public List<WordContext> word() {
 			return getRuleContexts(WordContext.class);
 		}
+
 		public WordContext word(int i) {
-			return getRuleContext(WordContext.class,i);
+			return getRuleContext(WordContext.class, i);
 		}
+
 		public CompilationUnitContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_compilationUnit; }
+
+		@Override public int getRuleIndex() {
+			return RULE_compilationUnit;
+		}
+
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof IdcamsCardParserListener ) ((IdcamsCardParserListener)listener).enterCompilationUnit(this);
+			if (listener instanceof IdcamsCardParserListener) ((IdcamsCardParserListener) listener).enterCompilationUnit(this);
 		}
+
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof IdcamsCardParserListener ) ((IdcamsCardParserListener)listener).exitCompilationUnit(this);
+			if (listener instanceof IdcamsCardParserListener) ((IdcamsCardParserListener) listener).exitCompilationUnit(this);
 		}
+
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof IdcamsCardParserVisitor ) return ((IdcamsCardParserVisitor<? extends T>)visitor).visitCompilationUnit(this);
+			if (visitor instanceof IdcamsCardParserVisitor) return ((IdcamsCardParserVisitor<? extends T>) visitor).visitCompilationUnit(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -141,22 +166,22 @@ public class IdcamsCardParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(7);
-			_errHandler.sync(this);
-			_la = _input.LA(1);
-			while (_la==STRINGLITERAL || _la==TEXT) {
-				{
-				{
-				setState(4);
-				word();
-				}
-				}
-				setState(9);
+				setState(7);
 				_errHandler.sync(this);
 				_la = _input.LA(1);
-			}
-			setState(10);
-			match(EOF);
+				while (_la == STRINGLITERAL || _la == TEXT) {
+					{
+						{
+							setState(4);
+							word();
+						}
+					}
+					setState(9);
+					_errHandler.sync(this);
+					_la = _input.LA(1);
+				}
+				setState(10);
+				match(EOF);
 			}
 		}
 		catch (RecognitionException re) {
@@ -172,23 +197,35 @@ public class IdcamsCardParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class WordContext extends ParserRuleContext {
-		public TerminalNode TEXT() { return getToken(IdcamsCardParser.TEXT, 0); }
-		public TerminalNode STRINGLITERAL() { return getToken(IdcamsCardParser.STRINGLITERAL, 0); }
+		public TerminalNode TEXT() {
+			return getToken(IdcamsCardParser.TEXT, 0);
+		}
+
+		public TerminalNode STRINGLITERAL() {
+			return getToken(IdcamsCardParser.STRINGLITERAL, 0);
+		}
+
 		public WordContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_word; }
+
+		@Override public int getRuleIndex() {
+			return RULE_word;
+		}
+
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof IdcamsCardParserListener ) ((IdcamsCardParserListener)listener).enterWord(this);
+			if (listener instanceof IdcamsCardParserListener) ((IdcamsCardParserListener) listener).enterWord(this);
 		}
+
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof IdcamsCardParserListener ) ((IdcamsCardParserListener)listener).exitWord(this);
+			if (listener instanceof IdcamsCardParserListener) ((IdcamsCardParserListener) listener).exitWord(this);
 		}
+
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof IdcamsCardParserVisitor ) return ((IdcamsCardParserVisitor<? extends T>)visitor).visitWord(this);
+			if (visitor instanceof IdcamsCardParserVisitor) return ((IdcamsCardParserVisitor<? extends T>) visitor).visitWord(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -200,16 +237,16 @@ public class IdcamsCardParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(12);
-			_la = _input.LA(1);
-			if ( !(_la==STRINGLITERAL || _la==TEXT) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
+				setState(12);
+				_la = _input.LA(1);
+				if (!(_la == STRINGLITERAL || _la == TEXT)) {
+					_errHandler.recoverInline(this);
+				}
+				else {
+					if (_input.LA(1) == Token.EOF) matchedEOF = true;
+					_errHandler.reportMatch(this);
+					consume();
+				}
 			}
 		}
 		catch (RecognitionException re) {
@@ -224,18 +261,19 @@ public class IdcamsCardParser extends Parser {
 	}
 
 	public static final String _serializedATN =
-		"\u0004\u0001\t\u000f\u0002\u0000\u0007\u0000\u0002\u0001\u0007\u0001\u0001"+
-		"\u0000\u0005\u0000\u0006\b\u0000\n\u0000\f\u0000\t\t\u0000\u0001\u0000"+
-		"\u0001\u0000\u0001\u0001\u0001\u0001\u0001\u0001\u0000\u0000\u0002\u0000"+
-		"\u0002\u0000\u0001\u0001\u0000\b\t\r\u0000\u0007\u0001\u0000\u0000\u0000"+
-		"\u0002\f\u0001\u0000\u0000\u0000\u0004\u0006\u0003\u0002\u0001\u0000\u0005"+
-		"\u0004\u0001\u0000\u0000\u0000\u0006\t\u0001\u0000\u0000\u0000\u0007\u0005"+
-		"\u0001\u0000\u0000\u0000\u0007\b\u0001\u0000\u0000\u0000\b\n\u0001\u0000"+
-		"\u0000\u0000\t\u0007\u0001\u0000\u0000\u0000\n\u000b\u0005\u0000\u0000"+
-		"\u0001\u000b\u0001\u0001\u0000\u0000\u0000\f\r\u0007\u0000\u0000\u0000"+
-		"\r\u0003\u0001\u0000\u0000\u0000\u0001\u0007";
+		"\u0004\u0001\t\u000f\u0002\u0000\u0007\u0000\u0002\u0001\u0007\u0001\u0001" +
+			"\u0000\u0005\u0000\u0006\b\u0000\n\u0000\f\u0000\t\t\u0000\u0001\u0000" +
+			"\u0001\u0000\u0001\u0001\u0001\u0001\u0001\u0001\u0000\u0000\u0002\u0000" +
+			"\u0002\u0000\u0001\u0001\u0000\b\t\r\u0000\u0007\u0001\u0000\u0000\u0000" +
+			"\u0002\f\u0001\u0000\u0000\u0000\u0004\u0006\u0003\u0002\u0001\u0000\u0005" +
+			"\u0004\u0001\u0000\u0000\u0000\u0006\t\u0001\u0000\u0000\u0000\u0007\u0005" +
+			"\u0001\u0000\u0000\u0000\u0007\b\u0001\u0000\u0000\u0000\b\n\u0001\u0000" +
+			"\u0000\u0000\t\u0007\u0001\u0000\u0000\u0000\n\u000b\u0005\u0000\u0000" +
+			"\u0001\u000b\u0001\u0001\u0000\u0000\u0000\f\r\u0007\u0000\u0000\u0000" +
+			"\r\u0003\u0001\u0000\u0000\u0000\u0001\u0007";
 	public static final ATN _ATN =
 		new ATNDeserializer().deserialize(_serializedATN.toCharArray());
+
 	static {
 		_decisionToDFA = new DFA[_ATN.getNumberOfDecisions()];
 		for (int i = 0; i < _ATN.getNumberOfDecisions(); i++) {

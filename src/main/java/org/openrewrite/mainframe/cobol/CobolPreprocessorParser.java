@@ -52,7 +52,7 @@ import static org.openrewrite.mainframe.cobol.CobolStringUtils.isDebuggingModeEn
  */
 @AllArgsConstructor
 public class CobolPreprocessorParser implements Parser {
-    private final CobolDialect cobolDialect;
+	private final CobolDialect cobolDialect;
 	private List<SourceFile> copybooks;
 	private final Map<String, CobolPreprocessor.Copybook> resolvedCopybooks = new HashMap<>();
 
@@ -61,129 +61,129 @@ public class CobolPreprocessorParser implements Parser {
 		resolvedCopybooks.clear();
 	}
 
-    @Override
-    public Stream<SourceFile> parseInputs(Iterable<org.openrewrite.Parser.Input> sourceFiles, @Nullable Path relativeTo, ExecutionContext ctx) {
-        ParsingExecutionContextView pctx = ParsingExecutionContextView.view(ctx);
-        ParsingEventListener parsingListener = pctx.getParsingListener();
-        return acceptedInputs(sourceFiles)
-                .map(sourceFile -> {
-                    Timer.Builder timer = Timer.builder("rewrite.parse")
-                            .description("The time spent parsing a COBOL file")
-                            .tag("file.type", "COBOL");
-                    Timer.Sample sample = Timer.start();
-                    try {
-                        EncodingDetectingInputStream is = sourceFile.getSource(ctx);
-                        String sourceStr = is.readFully();
+	@Override
+	public Stream<SourceFile> parseInputs(Iterable<org.openrewrite.Parser.Input> sourceFiles, @Nullable Path relativeTo, ExecutionContext ctx) {
+		ParsingExecutionContextView pctx = ParsingExecutionContextView.view(ctx);
+		ParsingEventListener parsingListener = pctx.getParsingListener();
+		return acceptedInputs(sourceFiles)
+			.map(sourceFile -> {
+				Timer.Builder timer = Timer.builder("rewrite.parse")
+					.description("The time spent parsing a COBOL file")
+					.tag("file.type", "COBOL");
+				Timer.Sample sample = Timer.start();
+				try {
+					EncodingDetectingInputStream is = sourceFile.getSource(ctx);
+					String sourceStr = is.readFully();
 
-                        boolean debuggingLinesAreComments = !isDebuggingModeEnabled(sourceStr, cobolDialect);
-                        String prepareSource = new CobolLineReader().readLines(sourceStr, cobolDialect, debuggingLinesAreComments);
+					boolean debuggingLinesAreComments = !isDebuggingModeEnabled(sourceStr, cobolDialect);
+					String prepareSource = new CobolLineReader().readLines(sourceStr, cobolDialect, debuggingLinesAreComments);
 
-                        CobolPreprocessorLexer lexer = new CobolPreprocessorLexer(CharStreams.fromString(prepareSource));
-                        lexer.removeErrorListeners();
-                        lexer.addErrorListener(new ForwardingErrorListener(sourceFile.getPath()));
+					CobolPreprocessorLexer lexer = new CobolPreprocessorLexer(CharStreams.fromString(prepareSource));
+					lexer.removeErrorListeners();
+					lexer.addErrorListener(new ForwardingErrorListener(sourceFile.getPath()));
 
-                        org.openrewrite.mainframe.cobol.internal.grammar.CobolPreprocessorParser parser =
-                                new org.openrewrite.mainframe.cobol.internal.grammar.CobolPreprocessorParser(new CommonTokenStream(lexer));
-                        parser.removeErrorListeners();
-                        parser.addErrorListener(new ForwardingErrorListener(sourceFile.getPath()));
-                        PredictionListener.addTo(parser, ctx);
+					org.openrewrite.mainframe.cobol.internal.grammar.CobolPreprocessorParser parser =
+						new org.openrewrite.mainframe.cobol.internal.grammar.CobolPreprocessorParser(new CommonTokenStream(lexer));
+					parser.removeErrorListeners();
+					parser.addErrorListener(new ForwardingErrorListener(sourceFile.getPath()));
+					PredictionListener.addTo(parser, ctx);
 
-                        CobolPreprocessorParserVisitor parserVisitor = new CobolPreprocessorParserVisitor(
-                                sourceFile.getRelativePath(relativeTo),
-                                sourceFile.getFileAttributes(),
-                                sourceStr,
-                                is.getCharset(),
-                                is.isCharsetBomMarked(),
-                                cobolDialect,
-                                debuggingLinesAreComments
-                        );
+					CobolPreprocessorParserVisitor parserVisitor = new CobolPreprocessorParserVisitor(
+						sourceFile.getRelativePath(relativeTo),
+						sourceFile.getFileAttributes(),
+						sourceStr,
+						is.getCharset(),
+						is.isCharsetBomMarked(),
+						cobolDialect,
+						debuggingLinesAreComments
+					);
 
-                        CobolPreprocessor.CompilationUnit preprocessedCU = parserVisitor.visitCompilationUnit(parser.compilationUnit());
+					CobolPreprocessor.CompilationUnit preprocessedCU = parserVisitor.visitCompilationUnit(parser.compilationUnit());
 
-                        PreprocessCopyVisitor<ExecutionContext> copyPhase = new PreprocessCopyVisitor<>(preprocessedCU.getPreprocessorStatements(), copybooks, resolvedCopybooks);
+					PreprocessCopyVisitor<ExecutionContext> copyPhase = new PreprocessCopyVisitor<>(preprocessedCU.getPreprocessorStatements(), copybooks, resolvedCopybooks);
 
-                        // CU after copy includes the copied source.
-                        preprocessedCU = (CobolPreprocessor.CompilationUnit) copyPhase.visit(preprocessedCU, new InMemoryExecutionContext());
-                        assert preprocessedCU != null;
+					// CU after copy includes the copied source.
+					preprocessedCU = (CobolPreprocessor.CompilationUnit) copyPhase.visit(preprocessedCU, new InMemoryExecutionContext());
+					assert preprocessedCU != null;
 
-                        PreprocessReplaceVisitor<ExecutionContext> replacePhase = new PreprocessReplaceVisitor<>(preprocessedCU.getReplacements());
+					PreprocessReplaceVisitor<ExecutionContext> replacePhase = new PreprocessReplaceVisitor<>(preprocessedCU.getReplacements());
 
-                        // CU after replace has replaced words in each ReplaceArea based on the ReplaceClause.
-                        preprocessedCU = (CobolPreprocessor.CompilationUnit) replacePhase.visit(preprocessedCU, new InMemoryExecutionContext());
-                        assert preprocessedCU != null;
+					// CU after replace has replaced words in each ReplaceArea based on the ReplaceClause.
+					preprocessedCU = (CobolPreprocessor.CompilationUnit) replacePhase.visit(preprocessedCU, new InMemoryExecutionContext());
+					assert preprocessedCU != null;
 
-                        sample.stop(MetricsHelper.successTags(timer).register(Metrics.globalRegistry));
-                        parsingListener.parsed(sourceFile, preprocessedCU);
-                        return preprocessedCU;
-                    } catch (Throwable t) {
-                        sample.stop(MetricsHelper.errorTags(timer, t).register(Metrics.globalRegistry));
-                        ctx.getOnError().accept(t);
-                        return ParseError.build(this, sourceFile, relativeTo, ctx, t);
-                    }
-                });
-    }
+					sample.stop(MetricsHelper.successTags(timer).register(Metrics.globalRegistry));
+					parsingListener.parsed(sourceFile, preprocessedCU);
+					return preprocessedCU;
+				} catch (Throwable t) {
+					sample.stop(MetricsHelper.errorTags(timer, t).register(Metrics.globalRegistry));
+					ctx.getOnError().accept(t);
+					return ParseError.build(this, sourceFile, relativeTo, ctx, t);
+				}
+			});
+	}
 
-    @Override
-    public boolean accept(Path path) {
-        String s = path.toString().toLowerCase();
-        for (String COBOL_FILE_EXTENSION : CobolParser.COBOL_FILE_EXTENSIONS) {
-            if (s.endsWith(COBOL_FILE_EXTENSION)) {
-                return true;
-            }
-        }
-        return false;
-    }
+	@Override
+	public boolean accept(Path path) {
+		String s = path.toString().toLowerCase();
+		for (String COBOL_FILE_EXTENSION : CobolParser.COBOL_FILE_EXTENSIONS) {
+			if (s.endsWith(COBOL_FILE_EXTENSION)) {
+				return true;
+			}
+		}
+		return false;
+	}
 
-    @Override
-    public Path sourcePathFromSourceText(Path prefix, String sourceCode) {
-        return prefix.resolve("file.CBL");
-    }
+	@Override
+	public Path sourcePathFromSourceText(Path prefix, String sourceCode) {
+		return prefix.resolve("file.CBL");
+	}
 
 	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	private static class ForwardingErrorListener extends BaseErrorListener {
-        private final Path sourcePath;
+		private final Path sourcePath;
 
-        @Override
-        public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol,
-                                int line, int charPositionInLine, String msg, RecognitionException e) {
-            throw new CobolParsingException(sourcePath,
-                    String.format("Syntax error in %s at line %d:%d %s.", sourcePath, line, charPositionInLine, msg), e);
-        }
-    }
+		@Override
+		public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol,
+			int line, int charPositionInLine, String msg, RecognitionException e) {
+			throw new CobolParsingException(sourcePath,
+				String.format("Syntax error in %s at line %d:%d %s.", sourcePath, line, charPositionInLine, msg), e);
+		}
+	}
 
-    public static CobolPreprocessorParser.Builder builder() {
-        return new CobolPreprocessorParser.Builder();
-    }
+	public static CobolPreprocessorParser.Builder builder() {
+		return new CobolPreprocessorParser.Builder();
+	}
 
-    public static class Builder extends org.openrewrite.Parser.Builder {
-        private CobolDialect cobolDialect = CobolDialect.ibmAnsi85();
-        private List<SourceFile> copybooks = emptyList();
+	public static class Builder extends org.openrewrite.Parser.Builder {
+		private CobolDialect cobolDialect = CobolDialect.ibmAnsi85();
+		private List<SourceFile> copybooks = emptyList();
 
-        public Builder() {
-            super(Cobol.CompilationUnit.class);
-        }
+		public Builder() {
+			super(Cobol.CompilationUnit.class);
+		}
 
-        @Override
-        public CobolPreprocessorParser build() {
-            return new CobolPreprocessorParser(
-                    cobolDialect,
-                    copybooks
-            );
-        }
+		@Override
+		public CobolPreprocessorParser build() {
+			return new CobolPreprocessorParser(
+				cobolDialect,
+				copybooks
+			);
+		}
 
-        public Builder cobolDialect(CobolDialect cobolDialect) {
-            this.cobolDialect = cobolDialect;
-            return this;
-        }
+		public Builder cobolDialect(CobolDialect cobolDialect) {
+			this.cobolDialect = cobolDialect;
+			return this;
+		}
 
-        public Builder copybooks(List<SourceFile> copybooks) {
-            this.copybooks = copybooks;
-            return this;
-        }
+		public Builder copybooks(List<SourceFile> copybooks) {
+			this.copybooks = copybooks;
+			return this;
+		}
 
-        @Override
-        public String getDslName() {
-            return "preprocessCobol";
-        }
-    }
+		@Override
+		public String getDslName() {
+			return "preprocessCobol";
+		}
+	}
 }

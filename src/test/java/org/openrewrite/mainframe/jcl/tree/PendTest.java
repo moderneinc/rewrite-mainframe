@@ -23,19 +23,19 @@ import static org.openrewrite.mainframe.jcl.tree.ParserAssertions.jcl;
 
 class PendTest implements RewriteTest {
 
-    @ParameterizedTest
-    @ValueSource(
-      strings = {
-        "NAME PEND",
-        "     PEND",
-        "     PEND                                                             commentArea"
-      }
-    )
-    void pend(String input) {
-        rewriteRun(
-          jcl(
-            "//%s".formatted(input)
-          )
-        );
-    }
+	@ParameterizedTest
+	@ValueSource(
+		strings = {
+			"NAME PEND",
+			"     PEND",
+			"     PEND                                                             commentArea"
+		}
+	)
+	void pend(String input) {
+		rewriteRun(
+			jcl(
+				"//%s".formatted(input)
+			)
+		);
+	}
 }

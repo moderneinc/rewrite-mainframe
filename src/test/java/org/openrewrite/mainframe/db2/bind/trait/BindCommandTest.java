@@ -25,161 +25,161 @@ import static org.openrewrite.mainframe.db2.bind.Assertions.bind;
 
 class BindCommandTest implements RewriteTest {
 
-    @Test
-    void rebind() {
-        rewriteRun(
-          bind(
-            """
-              DSN SYSTEM(DB2P)
-              REBIND PACKAGE(CLMPKG.*) -
-                   VALIDATE(BIND) EXPLAIN(NO)
-              REBIND PLAN(CLMPLAN,CLMCICS) -
-                   VALIDATE(BIND)
-              END
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                List<BindCommand> commands = new BindCommand.Matcher().lower(cu).toList();
-                assertThat(commands).hasSize(2);
+	@Test
+	void rebind() {
+		rewriteRun(
+			bind(
+				"""
+					DSN SYSTEM(DB2P)
+					REBIND PACKAGE(CLMPKG.*) -
+					     VALIDATE(BIND) EXPLAIN(NO)
+					REBIND PLAN(CLMPLAN,CLMCICS) -
+					     VALIDATE(BIND)
+					END
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					List<BindCommand> commands = new BindCommand.Matcher().lower(cu).toList();
+					assertThat(commands).hasSize(2);
 
-                BindCommand packages = commands.getFirst();
-                assertThat(packages.getKind()).isEqualTo(BindCommand.Kind.REBIND);
-                // A REBIND names collection.package outright, where a BIND leaves the package to DB2.
-                assertThat(packages.getCollection()).isEqualTo("CLMPKG");
-                assertThat(packages.getPackages()).containsExactly("*");
-                assertThat(packages.getMembers()).isEmpty();
+					BindCommand packages = commands.getFirst();
+					assertThat(packages.getKind()).isEqualTo(BindCommand.Kind.REBIND);
+					// A REBIND names collection.package outright, where a BIND leaves the package to DB2.
+					assertThat(packages.getCollection()).isEqualTo("CLMPKG");
+					assertThat(packages.getPackages()).containsExactly("*");
+					assertThat(packages.getMembers()).isEmpty();
 
-                assertThat(commands.get(1).getPlans()).containsExactly("CLMPLAN", "CLMCICS");
-            })
-          )
-        );
-    }
+					assertThat(commands.get(1).getPlans()).containsExactly("CLMPLAN", "CLMCICS");
+				})
+			)
+		);
+	}
 
-    @Test
-    void packageBind() {
-        rewriteRun(
-          bind(
-            """
-              DSN SYSTEM(DB2P)
-              BIND PACKAGE(CLMPKG) OWNER(CLMPROD) QUALIFIER(CLM) -
-                   MEMBER(CLMD010) LIBRARY('CLM.PROD.DBRMLIB') -
-                   ACTION(REPLACE) VALIDATE(BIND) ISOLATION(CS) -
-                   RELEASE(COMMIT) CURRENTDATA(NO) EXPLAIN(NO) -
-                   ENABLE(BATCH)
-              END
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                List<BindCommand> commands = new BindCommand.Matcher().lower(cu).toList();
-                // DSN and END name no object, so neither is a bind.
-                assertThat(commands).hasSize(1);
+	@Test
+	void packageBind() {
+		rewriteRun(
+			bind(
+				"""
+					DSN SYSTEM(DB2P)
+					BIND PACKAGE(CLMPKG) OWNER(CLMPROD) QUALIFIER(CLM) -
+					     MEMBER(CLMD010) LIBRARY('CLM.PROD.DBRMLIB') -
+					     ACTION(REPLACE) VALIDATE(BIND) ISOLATION(CS) -
+					     RELEASE(COMMIT) CURRENTDATA(NO) EXPLAIN(NO) -
+					     ENABLE(BATCH)
+					END
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					List<BindCommand> commands = new BindCommand.Matcher().lower(cu).toList();
+					// DSN and END name no object, so neither is a bind.
+					assertThat(commands).hasSize(1);
 
-                BindCommand bind = commands.getFirst();
-                assertThat(bind.getKind()).isEqualTo(BindCommand.Kind.BIND);
-                assertThat(bind.bindsPackage()).isTrue();
-                assertThat(bind.getCollection()).isEqualTo("CLMPKG");
-                assertThat(bind.getMembers()).containsExactly("CLMD010");
-                // DB2 names the package after the DBRM it is bound from, so the deck never writes it.
-                assertThat(bind.getPackages()).containsExactly("CLMD010");
-                assertThat(bind.getOwner()).isEqualTo("CLMPROD");
-                assertThat(bind.getQualifier()).isEqualTo("CLM");
-                assertThat(bind.getLibrary()).isEqualTo("CLM.PROD.DBRMLIB");
-                assertThat(bind.getIsolation()).isEqualTo("CS");
-                assertThat(bind.getRelease()).isEqualTo("COMMIT");
-                assertThat(bind.getValidate()).isEqualTo("BIND");
-                assertThat(bind.getAction()).isEqualTo("REPLACE");
-                assertThat(bind.getLine()).isEqualTo(2);
-            })
-          )
-        );
-    }
+					BindCommand bind = commands.getFirst();
+					assertThat(bind.getKind()).isEqualTo(BindCommand.Kind.BIND);
+					assertThat(bind.bindsPackage()).isTrue();
+					assertThat(bind.getCollection()).isEqualTo("CLMPKG");
+					assertThat(bind.getMembers()).containsExactly("CLMD010");
+					// DB2 names the package after the DBRM it is bound from, so the deck never writes it.
+					assertThat(bind.getPackages()).containsExactly("CLMD010");
+					assertThat(bind.getOwner()).isEqualTo("CLMPROD");
+					assertThat(bind.getQualifier()).isEqualTo("CLM");
+					assertThat(bind.getLibrary()).isEqualTo("CLM.PROD.DBRMLIB");
+					assertThat(bind.getIsolation()).isEqualTo("CS");
+					assertThat(bind.getRelease()).isEqualTo("COMMIT");
+					assertThat(bind.getValidate()).isEqualTo("BIND");
+					assertThat(bind.getAction()).isEqualTo("REPLACE");
+					assertThat(bind.getLine()).isEqualTo(2);
+				})
+			)
+		);
+	}
 
-    @Test
-    void planBind() {
-        rewriteRun(
-          bind(
-            """
-              DSN SYSTEM(DB2P)
-              BIND PLAN(CLMPLAN) OWNER(CLMPROD) QUALIFIER(CLM) -
-                   PKLIST(CLMPKG.*) -
-                   ACTION(REPLACE) RETAIN VALIDATE(BIND) ISOLATION(CS)
-              BIND PLAN(CLMCICS) OWNER(CLMPROD) QUALIFIER(CLM) -
-                   PKLIST(CLMPKG.CLMC040) -
-                   ACTION(REPLACE) RETAIN
-              END
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                List<BindCommand> commands = new BindCommand.Matcher().lower(cu).toList();
-                assertThat(commands).hasSize(2);
+	@Test
+	void planBind() {
+		rewriteRun(
+			bind(
+				"""
+					DSN SYSTEM(DB2P)
+					BIND PLAN(CLMPLAN) OWNER(CLMPROD) QUALIFIER(CLM) -
+					     PKLIST(CLMPKG.*) -
+					     ACTION(REPLACE) RETAIN VALIDATE(BIND) ISOLATION(CS)
+					BIND PLAN(CLMCICS) OWNER(CLMPROD) QUALIFIER(CLM) -
+					     PKLIST(CLMPKG.CLMC040) -
+					     ACTION(REPLACE) RETAIN
+					END
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					List<BindCommand> commands = new BindCommand.Matcher().lower(cu).toList();
+					assertThat(commands).hasSize(2);
 
-                assertThat(commands.getFirst().bindsPlan()).isTrue();
-                assertThat(commands.getFirst().getPlans()).containsExactly("CLMPLAN");
-                assertThat(commands.getFirst().getPackageList()).containsExactly("CLMPKG.*");
-                assertThat(commands.getFirst().getCollection()).isNull();
-                // RETAIN takes no value, so only its presence says the plan keeps its authorizations.
-                assertThat(commands.getFirst().hasOperand("RETAIN")).isTrue();
-                assertThat(commands.get(1).getPackageList()).containsExactly("CLMPKG.CLMC040");
-                assertThat(commands.get(1).getLine()).isEqualTo(5);
-            })
-          )
-        );
-    }
+					assertThat(commands.getFirst().bindsPlan()).isTrue();
+					assertThat(commands.getFirst().getPlans()).containsExactly("CLMPLAN");
+					assertThat(commands.getFirst().getPackageList()).containsExactly("CLMPKG.*");
+					assertThat(commands.getFirst().getCollection()).isNull();
+					// RETAIN takes no value, so only its presence says the plan keeps its authorizations.
+					assertThat(commands.getFirst().hasOperand("RETAIN")).isTrue();
+					assertThat(commands.get(1).getPackageList()).containsExactly("CLMPKG.CLMC040");
+					assertThat(commands.get(1).getLine()).isEqualTo(5);
+				})
+			)
+		);
+	}
 
-    @Test
-    void abbreviatedKeywords() {
-        rewriteRun(
-          bind(
-            """
-              BIND PLAN(STOCKPL) -
-                   PKLIST(NULLID.*, *.STOCKTRD.*) -
-                   ISO(CS) ACT(REP) REL(DEALLOCATE)
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                BindCommand bind = new BindCommand.Matcher().lower(cu).findFirst().orElseThrow();
-                assertThat(bind.getPackageList()).containsExactly("NULLID.*", "*.STOCKTRD.*");
-                assertThat(bind.getIsolation()).isEqualTo("CS");
-                assertThat(bind.getAction()).isEqualTo("REP");
-                assertThat(bind.getRelease()).isEqualTo("DEALLOCATE");
-            })
-          )
-        );
-    }
+	@Test
+	void abbreviatedKeywords() {
+		rewriteRun(
+			bind(
+				"""
+					BIND PLAN(STOCKPL) -
+					     PKLIST(NULLID.*, *.STOCKTRD.*) -
+					     ISO(CS) ACT(REP) REL(DEALLOCATE)
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					BindCommand bind = new BindCommand.Matcher().lower(cu).findFirst().orElseThrow();
+					assertThat(bind.getPackageList()).containsExactly("NULLID.*", "*.STOCKTRD.*");
+					assertThat(bind.getIsolation()).isEqualTo("CS");
+					assertThat(bind.getAction()).isEqualTo("REP");
+					assertThat(bind.getRelease()).isEqualTo("DEALLOCATE");
+				})
+			)
+		);
+	}
 
-    @Test
-    void packageListWrittenOnePackageToALine() {
-        rewriteRun(
-          bind(
-            """
-              BIND PLAN(&DBPLAN)      -
-               PKLIST(&DBPACK..KMGPTRAN -
-                      &DBPACK..KMGP0004 -
-                      &DBPACK..KMGP0005) -
-               ACTION(REP)
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                BindCommand bind = new BindCommand.Matcher().lower(cu).findFirst().orElseThrow();
-                // The dashes hold the list together across the lines; they are not entries in it.
-                assertThat(bind.getPackageList())
-                  .containsExactly("&DBPACK..KMGPTRAN", "&DBPACK..KMGP0004", "&DBPACK..KMGP0005");
-                assertThat(bind.getAction()).isEqualTo("REP");
-            })
-          )
-        );
-    }
+	@Test
+	void packageListWrittenOnePackageToALine() {
+		rewriteRun(
+			bind(
+				"""
+					BIND PLAN(&DBPLAN)      -
+					 PKLIST(&DBPACK..KMGPTRAN -
+					        &DBPACK..KMGP0004 -
+					        &DBPACK..KMGP0005) -
+					 ACTION(REP)
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					BindCommand bind = new BindCommand.Matcher().lower(cu).findFirst().orElseThrow();
+					// The dashes hold the list together across the lines; they are not entries in it.
+					assertThat(bind.getPackageList())
+						.containsExactly("&DBPACK..KMGPTRAN", "&DBPACK..KMGP0004", "&DBPACK..KMGP0005");
+					assertThat(bind.getAction()).isEqualTo("REP");
+				})
+			)
+		);
+	}
 
-    @Test
-    void packageQualifiedByItsLocation() {
-        rewriteRun(
-          bind(
-            """
-              BIND PACKAGE(SITE1.CLMPKG) MEMBER(CLMD010)
-              REBIND PACKAGE(SITE1.CLMPKG.CLMD010)
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                List<BindCommand> commands = new BindCommand.Matcher().lower(cu).toList();
-                assertThat(commands.getFirst().getCollection()).isEqualTo("CLMPKG");
-                assertThat(commands.get(1).getCollection()).isEqualTo("CLMPKG");
-                assertThat(commands.get(1).getPackages()).containsExactly("CLMD010");
-            })
-          )
-        );
-    }
+	@Test
+	void packageQualifiedByItsLocation() {
+		rewriteRun(
+			bind(
+				"""
+					BIND PACKAGE(SITE1.CLMPKG) MEMBER(CLMD010)
+					REBIND PACKAGE(SITE1.CLMPKG.CLMD010)
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					List<BindCommand> commands = new BindCommand.Matcher().lower(cu).toList();
+					assertThat(commands.getFirst().getCollection()).isEqualTo("CLMPKG");
+					assertThat(commands.get(1).getCollection()).isEqualTo("CLMPKG");
+					assertThat(commands.get(1).getPackages()).containsExactly("CLMD010");
+				})
+			)
+		);
+	}
 }

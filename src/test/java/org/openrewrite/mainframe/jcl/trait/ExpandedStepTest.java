@@ -31,201 +31,201 @@ import static org.openrewrite.mainframe.jcl.tree.ParserAssertions.procedureMembe
 /// the data sets it really opens, and where each symbol's value came from.
 class ExpandedStepTest implements RewriteTest {
 
-    private static final List<Path> LIBRARY = List.of(
-      procedureMember("@JOBCARD",
-        """
-          //         SET ENV=PROD
-          //         SET HLQ=CLM.&ENV
-          """),
-      procedureMember("CLMBATCH",
-        """
-          //CLMBATCH PROC PGM=,HLQ=CLM.PROD,REGION=4M
-          //RUN      EXEC PGM=&PGM,REGION=&REGION
-          //STEPLIB  DD DISP=SHR,DSN=&HLQ..LOADLIB
-          //SYSOUT   DD SYSOUT=*
-          //SYSTSIN  DD DUMMY
-          //         PEND
-          """),
-      procedureMember("CLMCLB",
-        """
-          //CLMCLB   PROC MEM=,HLQ=CLM.PROD
-          //COB      EXEC PGM=IGYCRCTL
-          //SYSIN    DD DISP=SHR,DSN=&HLQ..COBOL(&MEM)
-          //LKED     EXEC PGM=IEWL
-          //SYSLMOD  DD DISP=SHR,DSN=&HLQ..LOADLIB(&MEM)
-          //SYSIN    DD DUMMY
-          //         PEND
-          """));
+	private static final List<Path> LIBRARY = List.of(
+		procedureMember("@JOBCARD",
+			"""
+				//         SET ENV=PROD
+				//         SET HLQ=CLM.&ENV
+				"""),
+		procedureMember("CLMBATCH",
+			"""
+				//CLMBATCH PROC PGM=,HLQ=CLM.PROD,REGION=4M
+				//RUN      EXEC PGM=&PGM,REGION=&REGION
+				//STEPLIB  DD DISP=SHR,DSN=&HLQ..LOADLIB
+				//SYSOUT   DD SYSOUT=*
+				//SYSTSIN  DD DUMMY
+				//         PEND
+				"""),
+		procedureMember("CLMCLB",
+			"""
+				//CLMCLB   PROC MEM=,HLQ=CLM.PROD
+				//COB      EXEC PGM=IGYCRCTL
+				//SYSIN    DD DISP=SHR,DSN=&HLQ..COBOL(&MEM)
+				//LKED     EXEC PGM=IEWL
+				//SYSLMOD  DD DISP=SHR,DSN=&HLQ..LOADLIB(&MEM)
+				//SYSIN    DD DUMMY
+				//         PEND
+				"""));
 
-    private static List<Step> steps(Jcl.CompilationUnit cu) {
-        return new Step.Matcher().lower(cu).toList();
-    }
+	private static List<Step> steps(Jcl.CompilationUnit cu) {
+		return new Step.Matcher().lower(cu).toList();
+	}
 
-    private static final String EXTRACT = """
-      //CLMJ010  JOB (CLM),'CLAIMS EXTRACT',CLASS=P
-      //PROCLIB  JCLLIB ORDER=(CLM.PROD.PROCLIB)
-      //         INCLUDE MEMBER=@JOBCARD
-      //EXTRACT  EXEC CLMBATCH,PGM=CLMB010,HLQ=&HLQ
-      //RUN.CLMMAST  DD DISP=SHR,DSN=&HLQ..CLMMAST
-      """;
+	private static final String EXTRACT = """
+		//CLMJ010  JOB (CLM),'CLAIMS EXTRACT',CLASS=P
+		//PROCLIB  JCLLIB ORDER=(CLM.PROD.PROCLIB)
+		//         INCLUDE MEMBER=@JOBCARD
+		//EXTRACT  EXEC CLMBATCH,PGM=CLMB010,HLQ=&HLQ
+		//RUN.CLMMAST  DD DISP=SHR,DSN=&HLQ..CLMMAST
+		""";
 
-    @Test
-    void aProcedureStepOpensTheDataSetsTheJobNamed() {
-        rewriteRun(
-          jclWithProcedures(EXTRACT, LIBRARY,
-            spec -> spec.afterRecipe(cu -> {
-                Step run = steps(cu).getFirst().getProcedureSteps().getFirst();
-                assertThat(run.getDataDefinitions()).extracting(DataDefinition::getName)
-                  .containsExactly("STEPLIB", "SYSOUT", "SYSTSIN", "CLMMAST");
-                assertThat(run.getDataDefinition("STEPLIB").getDataSets())
-                  .extracting(DataSet::getName).containsExactly("CLM.PROD.LOADLIB");
-                assertThat(run.getDataDefinition("CLMMAST").getDataSets())
-                  .extracting(DataSet::getName).containsExactly("CLM.PROD.CLMMAST");
-            })
-          )
-        );
-    }
+	@Test
+	void aProcedureStepOpensTheDataSetsTheJobNamed() {
+		rewriteRun(
+			jclWithProcedures(EXTRACT, LIBRARY,
+				spec -> spec.afterRecipe(cu -> {
+					Step run = steps(cu).getFirst().getProcedureSteps().getFirst();
+					assertThat(run.getDataDefinitions()).extracting(DataDefinition::getName)
+						.containsExactly("STEPLIB", "SYSOUT", "SYSTSIN", "CLMMAST");
+					assertThat(run.getDataDefinition("STEPLIB").getDataSets())
+						.extracting(DataSet::getName).containsExactly("CLM.PROD.LOADLIB");
+					assertThat(run.getDataDefinition("CLMMAST").getDataSets())
+						.extracting(DataSet::getName).containsExactly("CLM.PROD.CLMMAST");
+				})
+			)
+		);
+	}
 
-    @Test
-    void aStepRunsTheProceduresSteps() {
-        rewriteRun(
-          jclWithProcedures(EXTRACT, LIBRARY,
-            spec -> spec.afterRecipe(cu -> {
-                Step extract = steps(cu).getFirst();
-                assertThat(extract.getName()).isEqualTo("EXTRACT");
-                assertThat(extract.getProcedure()).isEqualTo("CLMBATCH");
-                assertThat(extract.getProgram()).isNull();
+	@Test
+	void aStepRunsTheProceduresSteps() {
+		rewriteRun(
+			jclWithProcedures(EXTRACT, LIBRARY,
+				spec -> spec.afterRecipe(cu -> {
+					Step extract = steps(cu).getFirst();
+					assertThat(extract.getName()).isEqualTo("EXTRACT");
+					assertThat(extract.getProcedure()).isEqualTo("CLMBATCH");
+					assertThat(extract.getProgram()).isNull();
 
-                assertThat(extract.getProcedureSteps()).singleElement().satisfies(run -> {
-                    assertThat(run.getName()).isEqualTo("RUN");
-                    assertThat(run.getQualifiedName()).isEqualTo("EXTRACT.RUN");
-                    assertThat(run.getProgram()).isEqualTo("CLMB010");
-                    assertThat(run.getCallingStep()).isNotNull();
-                    assertThat(run.getCallingStep().getName()).isEqualTo("EXTRACT");
-                });
-            })
-          )
-        );
-    }
+					assertThat(extract.getProcedureSteps()).singleElement().satisfies(run -> {
+						assertThat(run.getName()).isEqualTo("RUN");
+						assertThat(run.getQualifiedName()).isEqualTo("EXTRACT.RUN");
+						assertThat(run.getProgram()).isEqualTo("CLMB010");
+						assertThat(run.getCallingStep()).isNotNull();
+						assertThat(run.getCallingStep().getName()).isEqualTo("EXTRACT");
+					});
+				})
+			)
+		);
+	}
 
-    @Test
-    void everySymbolSaysWhereItsValueCameFrom() {
-        rewriteRun(
-          jclWithProcedures(EXTRACT, LIBRARY,
-            spec -> spec.afterRecipe(cu -> {
-                Step run = steps(cu).getFirst().getProcedureSteps().getFirst();
-                assertThat(run.getSymbolic("ENV")).isNotNull()
-                  .satisfies(env -> {
-                      assertThat(env.getValue()).isEqualTo("PROD");
-                      assertThat(env.getOrigin()).isEqualTo(Symbolic.Origin.SET);
-                  });
-                assertThat(run.getSymbolic("PGM")).isNotNull()
-                  .satisfies(pgm -> {
-                      assertThat(pgm.getValue()).isEqualTo("CLMB010");
-                      assertThat(pgm.getOrigin()).isEqualTo(Symbolic.Origin.OVERRIDE);
-                  });
-                assertThat(run.getSymbolic("REGION")).isNotNull()
-                  .satisfies(region -> {
-                      assertThat(region.getValue()).isEqualTo("4M");
-                      assertThat(region.getOrigin()).isEqualTo(Symbolic.Origin.PROCEDURE);
-                  });
-                // The job passed HLQ=&HLQ, so the override carries the SET value into the procedure.
-                assertThat(run.getSymbolic("HLQ")).isNotNull()
-                  .satisfies(hlq -> {
-                      assertThat(hlq.getValue()).isEqualTo("CLM.PROD");
-                      assertThat(hlq.getOrigin()).isEqualTo(Symbolic.Origin.OVERRIDE);
-                  });
-            })
-          )
-        );
-    }
+	@Test
+	void everySymbolSaysWhereItsValueCameFrom() {
+		rewriteRun(
+			jclWithProcedures(EXTRACT, LIBRARY,
+				spec -> spec.afterRecipe(cu -> {
+					Step run = steps(cu).getFirst().getProcedureSteps().getFirst();
+					assertThat(run.getSymbolic("ENV")).isNotNull()
+						.satisfies(env -> {
+							assertThat(env.getValue()).isEqualTo("PROD");
+							assertThat(env.getOrigin()).isEqualTo(Symbolic.Origin.SET);
+						});
+					assertThat(run.getSymbolic("PGM")).isNotNull()
+						.satisfies(pgm -> {
+							assertThat(pgm.getValue()).isEqualTo("CLMB010");
+							assertThat(pgm.getOrigin()).isEqualTo(Symbolic.Origin.OVERRIDE);
+						});
+					assertThat(run.getSymbolic("REGION")).isNotNull()
+						.satisfies(region -> {
+							assertThat(region.getValue()).isEqualTo("4M");
+							assertThat(region.getOrigin()).isEqualTo(Symbolic.Origin.PROCEDURE);
+						});
+					// The job passed HLQ=&HLQ, so the override carries the SET value into the procedure.
+					assertThat(run.getSymbolic("HLQ")).isNotNull()
+						.satisfies(hlq -> {
+							assertThat(hlq.getValue()).isEqualTo("CLM.PROD");
+							assertThat(hlq.getOrigin()).isEqualTo(Symbolic.Origin.OVERRIDE);
+						});
+				})
+			)
+		);
+	}
 
-    /// A step counted through the traits is a step the job runs, so a two-step procedure called once
-    /// is two steps and the calling EXEC is not a third.
-    @Test
-    void everyStepOfAMultiStepProcedureIsFound() {
-        rewriteRun(
-          jclWithProcedures(
-            """
-              //CLMCMPB  JOB (CLM),'COMPILE'
-              //CMPB010  EXEC CLMCLB,MEM=CLMB010
-              //LKED.SYSIN  DD DISP=SHR,DSN=CLM.PROD.LINKLIB(CLMB010)
-              """,
-            LIBRARY,
-            spec -> spec.afterRecipe(cu -> {
-                Step compile = steps(cu).getFirst();
-                assertThat(compile.getProcedureSteps()).extracting(Step::getQualifiedName)
-                  .containsExactly("CMPB010.COB", "CMPB010.LKED");
-                Step cob = compile.getProcedureSteps().getFirst();
-                assertThat(cob.getProgram()).isEqualTo("IGYCRCTL");
-                assertThat(cob.getDataDefinition("SYSIN").getDataSets())
-                  .extracting(DataSet::getMember).containsExactly("CLMB010");
-                // The override names the LKED step, so only that step's SYSIN is replaced.
-                Step lked = compile.getProcedureSteps().get(1);
-                assertThat(lked.getDataDefinition("SYSIN").getDataSets())
-                  .extracting(DataSet::getMember).containsExactly("CLMB010");
-                assertThat(lked.getDataDefinition("SYSLMOD").getDataSets())
-                  .extracting(DataSet::getName).containsExactly("CLM.PROD.LOADLIB");
-            })
-          )
-        );
-    }
+	/// A step counted through the traits is a step the job runs, so a two-step procedure called once
+	// is two steps and the calling EXEC is not a third.
+	@Test
+	void everyStepOfAMultiStepProcedureIsFound() {
+		rewriteRun(
+			jclWithProcedures(
+				"""
+					//CLMCMPB  JOB (CLM),'COMPILE'
+					//CMPB010  EXEC CLMCLB,MEM=CLMB010
+					//LKED.SYSIN  DD DISP=SHR,DSN=CLM.PROD.LINKLIB(CLMB010)
+					""",
+				LIBRARY,
+				spec -> spec.afterRecipe(cu -> {
+					Step compile = steps(cu).getFirst();
+					assertThat(compile.getProcedureSteps()).extracting(Step::getQualifiedName)
+						.containsExactly("CMPB010.COB", "CMPB010.LKED");
+					Step cob = compile.getProcedureSteps().getFirst();
+					assertThat(cob.getProgram()).isEqualTo("IGYCRCTL");
+					assertThat(cob.getDataDefinition("SYSIN").getDataSets())
+						.extracting(DataSet::getMember).containsExactly("CLMB010");
+					// The override names the LKED step, so only that step's SYSIN is replaced.
+					Step lked = compile.getProcedureSteps().get(1);
+					assertThat(lked.getDataDefinition("SYSIN").getDataSets())
+						.extracting(DataSet::getMember).containsExactly("CLMB010");
+					assertThat(lked.getDataDefinition("SYSLMOD").getDataSets())
+						.extracting(DataSet::getName).containsExactly("CLM.PROD.LOADLIB");
+				})
+			)
+		);
+	}
 
-    @Test
-    void readsTheProcedureLibrariesAJobExpects() {
-        rewriteRun(
-          jclWithProcedures(EXTRACT, LIBRARY,
-            spec -> spec.afterRecipe(cu ->
-              assertThat(new Job.Matcher().lower(cu).toList())
-                .singleElement()
-                .satisfies(job -> assertThat(job.getProcedureLibraries())
-                  .containsExactly("CLM.PROD.PROCLIB")))
-          )
-        );
-    }
+	@Test
+	void readsTheProcedureLibrariesAJobExpects() {
+		rewriteRun(
+			jclWithProcedures(EXTRACT, LIBRARY,
+				spec -> spec.afterRecipe(cu ->
+					assertThat(new Job.Matcher().lower(cu).toList())
+						.singleElement()
+						.satisfies(job -> assertThat(job.getProcedureLibraries())
+							.containsExactly("CLM.PROD.PROCLIB")))
+			)
+		);
+	}
 
-    /// A Db2 unload step is passed the subsystem and a user id by position, and the subsystem is a
-    /// symbol the calling job supplies — so the PARM answers nothing until the job is expanded.
-    @Test
-    void readsAProcedureStepsParmByPosition() {
-        rewriteRun(
-          jclWithProcedures(
-            """
-              //CLMJ040  JOB (CLM),'UNLOAD CLAIMS',CLASS=P
-              //UNL      EXEC CLMUNL,SSID=DB2T,UID=CLMU001
-              """,
-            List.of(procedureMember("CLMUNL",
-              """
-                //CLMUNL   PROC SSID=DB2P,UID=
-                //UNLOAD   EXEC PGM=INZUTILB,PARM='&SSID,&UID,HIDDEN(&SSID)'
-                //SYSPRINT DD SYSOUT=*
-                //         PEND
-                """)),
-            spec -> spec.afterRecipe(cu -> {
-                Step unload = steps(cu).getFirst().getProcedureSteps().getFirst();
-                assertThat(unload.getProgram()).isEqualTo("INZUTILB");
-                assertThat(unload.getParm()).isEqualTo("DB2T,CLMU001,HIDDEN(DB2T)");
-                assertThat(unload.getParmPositions())
-                  .containsExactly("DB2T", "CLMU001", "HIDDEN(DB2T)");
-                assertThat(unload.getParmPosition(1)).isEqualTo("CLMU001");
-            })
-          )
-        );
-    }
+	/// A Db2 unload step is passed the subsystem and a user id by position, and the subsystem is a
+	// symbol the calling job supplies — so the PARM answers nothing until the job is expanded.
+	@Test
+	void readsAProcedureStepsParmByPosition() {
+		rewriteRun(
+			jclWithProcedures(
+				"""
+					//CLMJ040  JOB (CLM),'UNLOAD CLAIMS',CLASS=P
+					//UNL      EXEC CLMUNL,SSID=DB2T,UID=CLMU001
+					""",
+				List.of(procedureMember("CLMUNL",
+					"""
+						//CLMUNL   PROC SSID=DB2P,UID=
+						//UNLOAD   EXEC PGM=INZUTILB,PARM='&SSID,&UID,HIDDEN(&SSID)'
+						//SYSPRINT DD SYSOUT=*
+						//         PEND
+						""")),
+				spec -> spec.afterRecipe(cu -> {
+					Step unload = steps(cu).getFirst().getProcedureSteps().getFirst();
+					assertThat(unload.getProgram()).isEqualTo("INZUTILB");
+					assertThat(unload.getParm()).isEqualTo("DB2T,CLMU001,HIDDEN(DB2T)");
+					assertThat(unload.getParmPositions())
+						.containsExactly("DB2T", "CLMU001", "HIDDEN(DB2T)");
+					assertThat(unload.getParmPosition(1)).isEqualTo("CLMU001");
+				})
+			)
+		);
+	}
 
-    @Test
-    void saysWhenTheProcedureIsNotInTheLibrary() {
-        rewriteRun(
-          jclWithProcedures(
-            "//CMPI060  EXEC IMSCOBOL,MBR=CLMI060\n",
-            List.of(LIBRARY.getFirst()),
-            spec -> spec.afterRecipe(cu -> {
-                Step step = steps(cu).getFirst();
-                assertThat(step.getProcedure()).isEqualTo("IMSCOBOL");
-                assertThat(step.isProcedureMissing()).isTrue();
-                assertThat(step.getProcedureSteps()).isEmpty();
-            })
-          )
-        );
-    }
+	@Test
+	void saysWhenTheProcedureIsNotInTheLibrary() {
+		rewriteRun(
+			jclWithProcedures(
+				"//CMPI060  EXEC IMSCOBOL,MBR=CLMI060\n",
+				List.of(LIBRARY.getFirst()),
+				spec -> spec.afterRecipe(cu -> {
+					Step step = steps(cu).getFirst();
+					assertThat(step.getProcedure()).isEqualTo("IMSCOBOL");
+					assertThat(step.isProcedureMissing()).isTrue();
+					assertThat(step.getProcedureSteps()).isEmpty();
+				})
+			)
+		);
+	}
 }

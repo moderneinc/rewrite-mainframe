@@ -34,186 +34,186 @@ import static org.openrewrite.mainframe.cobol.table.CopybookSource.ResolutionSta
 
 class FindCopybookTest extends CobolTest {
 
-    @Override
-    public void defaults(RecipeSpec spec) {
-        spec.recipe(new FindCopybook(null, false));
-    }
+	@Override
+	public void defaults(RecipeSpec spec) {
+		spec.recipe(new FindCopybook(null, false));
+	}
 
 
 	@DocumentExample @Test void isUsedInCopyStatement() {
-        rewriteRun(
-          spec -> spec.recipe(new FindCopybook("INCEPTION", false)).dataTable(Row.class, rows -> {
-              assertThat(rows).extracting(CopybookSource.Row::getCopybookName).containsOnly("INCEPTION");
-              assertThat(rows).extracting(Row::getResolutionStatus).containsOnly(RESOLVED);
-          }),
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.                                         *
-                     PROGRAM-ID. IC109A.                                              *
-                     DATA DIVISION.                                                   *
-                     LINKAGE SECTION.                                                 *
-                         01  GRP-01.                                                  *
-                             COPY INCEPTION.                                          *
-              """,
-            """
-              000000 IDENTIFICATION DIVISION.                                         *
-                     PROGRAM-ID. IC109A.                                              *
-                     DATA DIVISION.                                                   *
-                     LINKAGE SECTION.                                                 *
-                         01  GRP-01.                                                  *
-                             COPY ~~>INCEPTION.                                          *
-              """
-          )
-        );
-    }
+		rewriteRun(
+			spec -> spec.recipe(new FindCopybook("INCEPTION", false)).dataTable(Row.class, rows -> {
+				assertThat(rows).extracting(CopybookSource.Row::getCopybookName).containsOnly("INCEPTION");
+				assertThat(rows).extracting(Row::getResolutionStatus).containsOnly(RESOLVED);
+			}),
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.                                         *
+					       PROGRAM-ID. IC109A.                                              *
+					       DATA DIVISION.                                                   *
+					       LINKAGE SECTION.                                                 *
+					           01  GRP-01.                                                  *
+					               COPY INCEPTION.                                          *
+					""",
+				"""
+					000000 IDENTIFICATION DIVISION.                                         *
+					       PROGRAM-ID. IC109A.                                              *
+					       DATA DIVISION.                                                   *
+					       LINKAGE SECTION.                                                 *
+					           01  GRP-01.                                                  *
+					               COPY ~~>INCEPTION.                                          *
+					"""
+			)
+		);
+	}
 
-    @ParameterizedTest
-    @ValueSource(strings = {
-      "COPY INCEPTION.                                          *",
-      "EXEC SQL INCLUDE INCEPTION END-EXEC.                     *",
+	@ParameterizedTest
+	@ValueSource(strings = {
+		"COPY INCEPTION.                                          *",
+		"EXEC SQL INCLUDE INCEPTION END-EXEC.                     *",
     })
-    void bookIsNotUsed(String input) {
-        rewriteRun(
-          spec -> spec.recipe(new FindCopybook("KP008", false)),
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.                                         *
-                     PROGRAM-ID. IC109A.                                              *
-                     DATA DIVISION.                                                   *
-                     LINKAGE SECTION.                                                 *
-                         01  GRP-01.                                                  *
-                             %s
-              """.formatted(input)
-          )
-        );
-    }
+	void bookIsNotUsed(String input) {
+		rewriteRun(
+			spec -> spec.recipe(new FindCopybook("KP008", false)),
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.                                         *
+					       PROGRAM-ID. IC109A.                                              *
+					       DATA DIVISION.                                                   *
+					       LINKAGE SECTION.                                                 *
+					           01  GRP-01.                                                  *
+					               %s
+					""".formatted(input)
+			)
+		);
+	}
 
-    @Issue("https://github.com/moderneinc/rewrite-mainframe/issues/102")
-    @ParameterizedTest
-    @ValueSource(strings = {
-      "COPY MISSING_BOOK.",
-      "EXEC SQL INCLUDE MISSING_BOOK END-EXEC.",
+	@Issue("https://github.com/moderneinc/rewrite-mainframe/issues/102")
+	@ParameterizedTest
+	@ValueSource(strings = {
+		"COPY MISSING_BOOK.",
+		"EXEC SQL INCLUDE MISSING_BOOK END-EXEC.",
     })
-    void findMissingCopybookInCopySource(String input) {
-        rewriteRun(
-          spec -> spec.recipe(new FindCopybook(null, true)).dataTable(Row.class, rows -> {
-              assertThat(rows).extracting(CopybookSource.Row::getCopybookName).containsOnly("MISSING");
-              assertThat(rows).extracting(Row::getResolutionStatus).containsOnly(MISSING_SOURCE);
-          }),
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.                                         *
-                     PROGRAM-ID.                                                      *
-                         MISSING_BOOK.                                                *
-                     DATA DIVISION.                                                   *
-                     LINKAGE SECTION.                                                 *
-                     01  GRP-01.                                                      *
-                         %s
-              
-                    *******************************************************************
-                    /                                                                 *
-                             02  SPECIAL-FLAGS.                                       *
-                                 03  DN7 PICTURE X.                                   *
-                                 03  DN8 PICTURE X.                                   *
-                                 03  DN9 PICTURE X.                                   *
-              """.formatted(input),
-            """
-              000000 IDENTIFICATION DIVISION.                                         *
-                     PROGRAM-ID.                                                      *
-                         MISSING_BOOK.                                                *
-                     DATA DIVISION.                                                   *
-                     LINKAGE SECTION.                                                 *
-                     01  GRP-01.                                                      *
-                         %s
-              
-                    *******************************************************************
-                    /                                                                 *
-                             02  SPECIAL-FLAGS.                                       *
-                                 03  DN7 PICTURE X.                                   *
-                                 03  DN8 PICTURE X.                                   *
-                                 03  DN9 PICTURE X.                                   *
-              """.formatted(input)
-          )
-        );
-    }
+	void findMissingCopybookInCopySource(String input) {
+		rewriteRun(
+			spec -> spec.recipe(new FindCopybook(null, true)).dataTable(Row.class, rows -> {
+				assertThat(rows).extracting(CopybookSource.Row::getCopybookName).containsOnly("MISSING");
+				assertThat(rows).extracting(Row::getResolutionStatus).containsOnly(MISSING_SOURCE);
+			}),
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.                                         *
+					       PROGRAM-ID.                                                      *
+					           MISSING_BOOK.                                                *
+					       DATA DIVISION.                                                   *
+					       LINKAGE SECTION.                                                 *
+					       01  GRP-01.                                                      *
+					           %s
 
-    @ParameterizedTest
-    @ValueSource(strings = {
-      "COPY INCEPTION.                                          *",
-      "EXEC SQL INCLUDE INCEPTION END-EXEC.                     *",
+					      *******************************************************************
+					      /                                                                 *
+					               02  SPECIAL-FLAGS.                                       *
+					                   03  DN7 PICTURE X.                                   *
+					                   03  DN8 PICTURE X.                                   *
+					                   03  DN9 PICTURE X.                                   *
+					""".formatted(input),
+				"""
+					000000 IDENTIFICATION DIVISION.                                         *
+					       PROGRAM-ID.                                                      *
+					           MISSING_BOOK.                                                *
+					       DATA DIVISION.                                                   *
+					       LINKAGE SECTION.                                                 *
+					       01  GRP-01.                                                      *
+					           %s
+
+					      *******************************************************************
+					      /                                                                 *
+					               02  SPECIAL-FLAGS.                                       *
+					                   03  DN7 PICTURE X.                                   *
+					                   03  DN8 PICTURE X.                                   *
+					                   03  DN9 PICTURE X.                                   *
+					""".formatted(input)
+			)
+		);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {
+		"COPY INCEPTION.                                          *",
+		"EXEC SQL INCLUDE INCEPTION END-EXEC.                     *",
     })
-    void onlyFindMissingCopybooks(String input) {
-        rewriteRun(
-          spec -> spec.recipe(new FindCopybook(null, true)).dataTable(Row.class, rows -> {
-              assertThat(rows).extracting(CopybookSource.Row::getCopybookName).containsOnly("MISSING");
-              assertThat(rows).extracting(Row::getResolutionStatus).containsOnly(MISSING_SOURCE);
-          }),
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.                                         *
-                     PROGRAM-ID. IC109A.                                              *
-                     DATA DIVISION.                                                   *
-                     LINKAGE SECTION.                                                 *
-                         01  GRP-01.                                                  *
-                             COPY MISSING.                                            *
-                             EXEC SQL INCLUDE MISSING END-EXEC.                       *
-                             %s
-              """.formatted(input),
-            """
-              000000 IDENTIFICATION DIVISION.                                         *
-                     PROGRAM-ID. IC109A.                                              *
-                     DATA DIVISION.                                                   *
-                     LINKAGE SECTION.                                                 *
-                         01  GRP-01.                                                  *
-                             COPY ~~>MISSING.                                            *
-                             EXEC SQL INCLUDE ~~>MISSING END-EXEC.                       *
-                             %s
-              """.formatted(input)
-          )
-        );
-    }
+	void onlyFindMissingCopybooks(String input) {
+		rewriteRun(
+			spec -> spec.recipe(new FindCopybook(null, true)).dataTable(Row.class, rows -> {
+				assertThat(rows).extracting(CopybookSource.Row::getCopybookName).containsOnly("MISSING");
+				assertThat(rows).extracting(Row::getResolutionStatus).containsOnly(MISSING_SOURCE);
+			}),
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.                                         *
+					       PROGRAM-ID. IC109A.                                              *
+					       DATA DIVISION.                                                   *
+					       LINKAGE SECTION.                                                 *
+					           01  GRP-01.                                                  *
+					               COPY MISSING.                                            *
+					               EXEC SQL INCLUDE MISSING END-EXEC.                       *
+					               %s
+					""".formatted(input),
+				"""
+					000000 IDENTIFICATION DIVISION.                                         *
+					       PROGRAM-ID. IC109A.                                              *
+					       DATA DIVISION.                                                   *
+					       LINKAGE SECTION.                                                 *
+					           01  GRP-01.                                                  *
+					               COPY ~~>MISSING.                                            *
+					               EXEC SQL INCLUDE ~~>MISSING END-EXEC.                       *
+					               %s
+					""".formatted(input)
+			)
+		);
+	}
 
-    @Test
-    void isUsedInIncludeStatement() {
-        rewriteRun(
-          spec -> spec.recipe(new FindCopybook("INCEPTION", false)).dataTable(Row.class, rows -> {
-              assertThat(rows).extracting(CopybookSource.Row::getCopybookName).containsOnly("INCEPTION");
-              assertThat(rows).extracting(Row::getResolutionStatus).containsOnly(RESOLVED);
-          }),
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.                                         *
-                     PROGRAM-ID. IC109A.                                              *
-                     DATA DIVISION.                                                   *
-                     LINKAGE SECTION.                                                 *
-                         01  GRP-01.                                                  *
-                             EXEC SQL INCLUDE INCEPTION END-EXEC.                     *
-              """,
-            """
-              000000 IDENTIFICATION DIVISION.                                         *
-                     PROGRAM-ID. IC109A.                                              *
-                     DATA DIVISION.                                                   *
-                     LINKAGE SECTION.                                                 *
-                         01  GRP-01.                                                  *
-                             EXEC SQL INCLUDE ~~>INCEPTION END-EXEC.                     *
-              """
-          )
-        );
-    }
+	@Test
+	void isUsedInIncludeStatement() {
+		rewriteRun(
+			spec -> spec.recipe(new FindCopybook("INCEPTION", false)).dataTable(Row.class, rows -> {
+				assertThat(rows).extracting(CopybookSource.Row::getCopybookName).containsOnly("INCEPTION");
+				assertThat(rows).extracting(Row::getResolutionStatus).containsOnly(RESOLVED);
+			}),
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.                                         *
+					       PROGRAM-ID. IC109A.                                              *
+					       DATA DIVISION.                                                   *
+					       LINKAGE SECTION.                                                 *
+					           01  GRP-01.                                                  *
+					               EXEC SQL INCLUDE INCEPTION END-EXEC.                     *
+					""",
+				"""
+					000000 IDENTIFICATION DIVISION.                                         *
+					       PROGRAM-ID. IC109A.                                              *
+					       DATA DIVISION.                                                   *
+					       LINKAGE SECTION.                                                 *
+					           01  GRP-01.                                                  *
+					               EXEC SQL INCLUDE ~~>INCEPTION END-EXEC.                     *
+					"""
+			)
+		);
+	}
 
-    @Test
-    void sm206a() {
-        rewriteRun(
-          spec -> spec.dataTable(Row.class, rows -> {
-              assertThat(rows).extracting(Row::getCopybookName)
-                .containsExactly(IntStream.range(1, 10).mapToObj(n -> "KP00" + n).toArray(String[]::new));
-              assertThat(rows).extracting(Row::getResolutionStatus).containsOnly(RESOLVED);
-          }),
-          cobol(
-            getNistResource("SM206A.CBL"),
-            "",
-            spec -> spec.after(s -> s)
-          )
-        );
-    }
+	@Test
+	void sm206a() {
+		rewriteRun(
+			spec -> spec.dataTable(Row.class, rows -> {
+				assertThat(rows).extracting(Row::getCopybookName)
+					.containsExactly(IntStream.range(1, 10).mapToObj(n -> "KP00" + n).toArray(String[]::new));
+				assertThat(rows).extracting(Row::getResolutionStatus).containsOnly(RESOLVED);
+			}),
+			cobol(
+				getNistResource("SM206A.CBL"),
+				"",
+				spec -> spec.after(s -> s)
+			)
+		);
+	}
 }

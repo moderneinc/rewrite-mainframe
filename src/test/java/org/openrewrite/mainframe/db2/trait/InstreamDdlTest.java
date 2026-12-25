@@ -28,83 +28,83 @@ import static org.openrewrite.mainframe.jcl.Assertions.jcl;
 /// Reading the DDL a job runs, which is where most of an estate's tables are really created.
 class InstreamDdlTest implements RewriteTest {
 
-    @Test
-    void theTablesAJobCreates() {
-        rewriteRun(
-          jcl(
-            """
-              //GENADB2 JOB 241901,'Db2 create',NOTIFY=&SYSUID
-              //CREATE  EXEC PGM=IKJEFT01,DYNAMNBR=20
-              //SYSTSIN  DD *
-                 DSN SYSTEM(DB2A)
-                 RUN  PROGRAM(DSNTIAD) PLAN(DSNTIA11)
-              /*
-              //SYSIN    DD *
-                SET CURRENT SQLID='SYSADM' ;
-              CREATE TABLE GENASA1.customer (
-                   customerNumber INTEGER NOT NULL,
-                   firstName      CHAR(10),
-                 PRIMARY KEY(customerNumber))
-                 CCSID EBCDIC
-                 IN GENASA1.GENATS01;
-              CREATE UNIQUE INDEX GENASA1.iCustomer
-                 ON GENASA1.customer (customerNumber) CLUSTER
-                 COPY YES ;
-              /*
-              //
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                List<InstreamDdl> streams = new InstreamDdl.Matcher().lower(cu).toList();
+	@Test
+	void theTablesAJobCreates() {
+		rewriteRun(
+			jcl(
+				"""
+					//GENADB2 JOB 241901,'Db2 create',NOTIFY=&SYSUID
+					//CREATE  EXEC PGM=IKJEFT01,DYNAMNBR=20
+					//SYSTSIN  DD *
+					   DSN SYSTEM(DB2A)
+					   RUN  PROGRAM(DSNTIAD) PLAN(DSNTIA11)
+					/*
+					//SYSIN    DD *
+					  SET CURRENT SQLID='SYSADM' ;
+					CREATE TABLE GENASA1.customer (
+					     customerNumber INTEGER NOT NULL,
+					     firstName      CHAR(10),
+					   PRIMARY KEY(customerNumber))
+					   CCSID EBCDIC
+					   IN GENASA1.GENATS01;
+					CREATE UNIQUE INDEX GENASA1.iCustomer
+					   ON GENASA1.customer (customerNumber) CLUSTER
+					   COPY YES ;
+					/*
+					//
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					List<InstreamDdl> streams = new InstreamDdl.Matcher().lower(cu).toList();
 
-                // SYSTSIN carries the DSN and RUN commands that submit the DDL, not DDL itself.
-                assertThat(streams).hasSize(1);
-                assertThat(streams.getFirst().getName()).isEqualTo("SYSIN");
+					// SYSTSIN carries the DSN and RUN commands that submit the DDL, not DDL itself.
+					assertThat(streams).hasSize(1);
+					assertThat(streams.getFirst().getName()).isEqualTo("SYSIN");
 
-                Db2.Ddl ddl = streams.getFirst().parse(new InMemoryExecutionContext(t -> {
-                    throw new IllegalStateException(t);
-                }));
+					Db2.Ddl ddl = streams.getFirst().parse(new InMemoryExecutionContext(t -> {
+						throw new IllegalStateException(t);
+					}));
 
-                List<Table> tables = new Table.Matcher().lower(ddl).toList();
-                assertThat(tables).hasSize(1);
-                assertThat(tables.getFirst().getQualifiedName()).isEqualTo("GENASA1.CUSTOMER");
-                assertThat(tables.getFirst().getTablespace()).isEqualTo("GENASA1.GENATS01");
-                assertThat(tables.getFirst().getColumns()).extracting(Column::getName)
-                  .containsExactly("customerNumber", "firstName");
-                assertThat(tables.getFirst().getPrimaryKey()).containsExactly("customerNumber");
+					List<Table> tables = new Table.Matcher().lower(ddl).toList();
+					assertThat(tables).hasSize(1);
+					assertThat(tables.getFirst().getQualifiedName()).isEqualTo("GENASA1.CUSTOMER");
+					assertThat(tables.getFirst().getTablespace()).isEqualTo("GENASA1.GENATS01");
+					assertThat(tables.getFirst().getColumns()).extracting(Column::getName)
+						.containsExactly("customerNumber", "firstName");
+					assertThat(tables.getFirst().getPrimaryKey()).containsExactly("customerNumber");
 
-                List<Index> indexes = new Index.Matcher().lower(ddl).toList();
-                assertThat(indexes).hasSize(1);
-                assertThat(indexes.getFirst().getTable()).isEqualTo("GENASA1.CUSTOMER");
-                assertThat(indexes.getFirst().isUnique()).isTrue();
+					List<Index> indexes = new Index.Matcher().lower(ddl).toList();
+					assertThat(indexes).hasSize(1);
+					assertThat(indexes.getFirst().getTable()).isEqualTo("GENASA1.CUSTOMER");
+					assertThat(indexes.getFirst().isUnique()).isTrue();
 
-                // The stream is read back exactly as the job holds it, which is what makes parsing
-                // it the same as parsing a file.
-                assertThat(ddl.printAll()).isEqualTo(streams.getFirst().getText());
-            })
-          )
-        );
-    }
+					// The stream is read back exactly as the job holds it, which is what makes parsing
+					// it the same as parsing a file.
+					assertThat(ddl.printAll()).isEqualTo(streams.getFirst().getText());
+				})
+			)
+		);
+	}
 
-    /// A SYSIN stream is far more often IDCAMS or sort cards than DDL. Reading every one of them as
-    /// DB2 would report nothing but cost the whole estate a parse.
-    @Test
-    void aStreamThatIsNotDdlIsNotRead() {
-        rewriteRun(
-          jcl(
-            """
-              //DEFCLUST JOB 'VSAM',CLASS=A
-              //STEP1   EXEC PGM=IDCAMS
-              //SYSIN    DD *
-                DEFINE CLUSTER (NAME(AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS) -
-                       CYLINDERS(1 1) -
-                       KEYS(11 0) -
-                       RECORDSIZE(300 300))
-              /*
-              //
-              """,
-            spec -> spec.afterRecipe(cu ->
-              assertThat(new InstreamDdl.Matcher().lower(cu).toList()).isEmpty())
-          )
-        );
-    }
+	/// A SYSIN stream is far more often IDCAMS or sort cards than DDL. Reading every one of them as
+	// DB2 would report nothing but cost the whole estate a parse.
+	@Test
+	void aStreamThatIsNotDdlIsNotRead() {
+		rewriteRun(
+			jcl(
+				"""
+					//DEFCLUST JOB 'VSAM',CLASS=A
+					//STEP1   EXEC PGM=IDCAMS
+					//SYSIN    DD *
+					  DEFINE CLUSTER (NAME(AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS) -
+					         CYLINDERS(1 1) -
+					         KEYS(11 0) -
+					         RECORDSIZE(300 300))
+					/*
+					//
+					""",
+				spec -> spec.afterRecipe(cu ->
+					assertThat(new InstreamDdl.Matcher().lower(cu).toList()).isEmpty())
+			)
+		);
+	}
 }

@@ -38,687 +38,687 @@ import java.util.UUID;
 
 public interface CobolPreprocessor extends Tree {
 
-    @SuppressWarnings("unchecked")
-    @Override
-    default <R extends Tree, P> R accept(TreeVisitor<R, P> v, P p) {
-        return (R) acceptCobolPreprocessor(v.adapt(CobolPreprocessorVisitor.class), p);
-    }
+	@SuppressWarnings("unchecked")
+	@Override
+	default <R extends Tree, P> R accept(TreeVisitor<R, P> v, P p) {
+		return (R) acceptCobolPreprocessor(v.adapt(CobolPreprocessorVisitor.class), p);
+	}
 
 	default <P> @Nullable CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-        return v.defaultValue(this, p);
-    }
+		return v.defaultValue(this, p);
+	}
 
-    @Override
-    default <P> boolean isAcceptable(TreeVisitor<?, P> v, P p) {
-        return v.isAdaptableTo(CobolPreprocessorVisitor.class);
-    }
+	@Override
+	default <P> boolean isAcceptable(TreeVisitor<?, P> v, P p) {
+		return v.isAdaptableTo(CobolPreprocessorVisitor.class);
+	}
 
-    Space getPrefix();
+	Space getPrefix();
 
-    <P extends CobolPreprocessor> P withPrefix(Space prefix);
+	<P extends CobolPreprocessor> P withPrefix(Space prefix);
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CompilationUnit implements CobolPreprocessor, SourceFile {
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CompilationUnit implements CobolPreprocessor, SourceFile {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Path sourcePath;
+		Path sourcePath;
 
-        @Nullable
-        FileAttributes fileAttributes;
+		@Nullable
+		FileAttributes fileAttributes;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        @Nullable // for backwards compatibility
-        @With(AccessLevel.PRIVATE)
-        String charsetName;
+		@Nullable // for backwards compatibility
+		@With(AccessLevel.PRIVATE)
+		String charsetName;
 
-        boolean charsetBomMarked;
+		boolean charsetBomMarked;
 
-        @Nullable
-        Checksum checksum;
+		@Nullable
+		Checksum checksum;
 
-        @Override
-        public Charset getCharset() {
-            return charsetName == null ? StandardCharsets.UTF_8 : Charset.forName(charsetName);
-        }
+		@Override
+		public Charset getCharset() {
+			return charsetName == null ? StandardCharsets.UTF_8 : Charset.forName(charsetName);
+		}
 
-        @SuppressWarnings("unchecked")
-        @Override
-        public SourceFile withCharset(Charset charset) {
-            return withCharsetName(charset.name());
-        }
+		@SuppressWarnings("unchecked")
+		@Override
+		public SourceFile withCharset(Charset charset) {
+			return withCharsetName(charset.name());
+		}
 
-        Map<String, CobolPreprocessor> preprocessorStatements;
-        Map<String, Replacement> replacements;
-        List<CobolPreprocessor> cobols;
+		Map<String, CobolPreprocessor> preprocessorStatements;
+		Map<String, Replacement> replacements;
+		List<CobolPreprocessor> cobols;
 
-        Word eof;
+		Word eof;
 
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitCompilationUnit(this, p);
-        }
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitCompilationUnit(this, p);
+		}
 
-        @Override
-        public <P> TreeVisitor<?, PrintOutputCapture<P>> printer(Cursor cursor) {
-            return new CobolPreprocessorPrinter<>(true, true);
-        }
-    }
+		@Override
+		public <P> TreeVisitor<?, PrintOutputCapture<P>> printer(Cursor cursor) {
+			return new CobolPreprocessorPrinter<>(true, true);
+		}
+	}
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CharData implements CobolPreprocessor {
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CharData implements CobolPreprocessor {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<CharDataLine> cobols;
+		List<CharDataLine> cobols;
 
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitCharData(this, p);
-        }
-    }
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitCharData(this, p);
+		}
+	}
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CharDataLine implements CobolPreprocessor {
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CharDataLine implements CobolPreprocessor {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<CobolPreprocessor> words;
+		List<CobolPreprocessor> words;
 
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitCharDataLine(this, p);
-        }
-    }
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitCharDataLine(this, p);
+		}
+	}
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CharDataSql implements CobolPreprocessor {
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CharDataSql implements CobolPreprocessor {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<CobolPreprocessor> cobols;
+		List<CobolPreprocessor> cobols;
 
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitCharDataSql(this, p);
-        }
-    }
-
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CommentEntry implements CobolPreprocessor, Comment {
-
-        @EqualsAndHashCode.Include
-        UUID id;
-
-        Space prefix;
-        Markers markers;
-        List<Word> comments;
-
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitCommentEntry(this, p);
-        }
-    }
-
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CompilerDirective implements CobolPreprocessor {
-
-        @EqualsAndHashCode.Include
-        UUID id;
-
-        Space prefix;
-        Markers markers;
-
-        /**
-         * The whole directive, from >> to the end of its line.
-         */
-        Word word;
-
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitCompilerDirective(this, p);
-        }
-    }
-
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CompilerOption implements CobolPreprocessor {
-
-        @EqualsAndHashCode.Include
-        UUID id;
-
-        Space prefix;
-        Markers markers;
-
-        List<CobolPreprocessor> cobols;
-
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitCompilerOption(this, p);
-        }
-    }
-
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CompilerOptions implements CobolPreprocessor {
-
-        @EqualsAndHashCode.Include
-        UUID id;
-
-        Space prefix;
-        Markers markers;
-
-        Word word;
-
-        List<CobolPreprocessor> cobols;
-
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitCompilerOptions(this, p);
-        }
-    }
-
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CompilerXOpts implements CobolPreprocessor {
-
-        @EqualsAndHashCode.Include
-        UUID id;
-
-        Space prefix;
-        Markers markers;
-
-        Word word;
-        Word leftParen;
-        List<CobolPreprocessor> compilerOptions;
-        Word rightParen;
-
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitCompilerXOpts(this, p);
-        }
-    }
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitCharDataSql(this, p);
+		}
+	}
+
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CommentEntry implements CobolPreprocessor, Comment {
+
+		@EqualsAndHashCode.Include
+		UUID id;
+
+		Space prefix;
+		Markers markers;
+		List<Word> comments;
+
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitCommentEntry(this, p);
+		}
+	}
+
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CompilerDirective implements CobolPreprocessor {
+
+		@EqualsAndHashCode.Include
+		UUID id;
+
+		Space prefix;
+		Markers markers;
+
+		/**
+		 * The whole directive, from >> to the end of its line.
+		 */
+		Word word;
+
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitCompilerDirective(this, p);
+		}
+	}
+
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CompilerOption implements CobolPreprocessor {
+
+		@EqualsAndHashCode.Include
+		UUID id;
+
+		Space prefix;
+		Markers markers;
+
+		List<CobolPreprocessor> cobols;
+
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitCompilerOption(this, p);
+		}
+	}
+
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CompilerOptions implements CobolPreprocessor {
+
+		@EqualsAndHashCode.Include
+		UUID id;
+
+		Space prefix;
+		Markers markers;
+
+		Word word;
+
+		List<CobolPreprocessor> cobols;
+
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitCompilerOptions(this, p);
+		}
+	}
+
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CompilerXOpts implements CobolPreprocessor {
+
+		@EqualsAndHashCode.Include
+		UUID id;
+
+		Space prefix;
+		Markers markers;
+
+		Word word;
+		Word leftParen;
+		List<CobolPreprocessor> compilerOptions;
+		Word rightParen;
+
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitCompilerXOpts(this, p);
+		}
+	}
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    @AllArgsConstructor
-    @JsonIdentityInfo(generator = ObjectIdGenerators.IntSequenceGenerator.class, property = "@ref")
-    class Copybook implements CobolPreprocessor, CobolSourceFile {
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	@AllArgsConstructor
+	@JsonIdentityInfo(generator = ObjectIdGenerators.IntSequenceGenerator.class, property = "@ref")
+	class Copybook implements CobolPreprocessor, CobolSourceFile {
 
-        @EqualsAndHashCode.Include
-        UUID id;
-        Space prefix;
-        Markers markers;
+		@EqualsAndHashCode.Include
+		UUID id;
+		Space prefix;
+		Markers markers;
 
-        // ... verbose for quality assurance.
-        Path sourcePath;
+		// ... verbose for quality assurance.
+		Path sourcePath;
 
-        @Nullable
-        FileAttributes fileAttributes;
+		@Nullable
+		FileAttributes fileAttributes;
 
-        @Nullable // for backwards compatibility
-        @With(AccessLevel.PRIVATE)
-        String charsetName;
+		@Nullable // for backwards compatibility
+		@With(AccessLevel.PRIVATE)
+		String charsetName;
 
-        boolean charsetBomMarked;
+		boolean charsetBomMarked;
 
-        @Nullable
-        Checksum checksum;
+		@Nullable
+		Checksum checksum;
 
-        @Override
-        public Charset getCharset() {
-            return charsetName == null ? StandardCharsets.UTF_8 : Charset.forName(charsetName);
-        }
+		@Override
+		public Charset getCharset() {
+			return charsetName == null ? StandardCharsets.UTF_8 : Charset.forName(charsetName);
+		}
 
-        @SuppressWarnings("unchecked")
-        @Override
-        public SourceFile withCharset(Charset charset) {
-            return withCharsetName(charset.name());
-        }
+		@SuppressWarnings("unchecked")
+		@Override
+		public SourceFile withCharset(Charset charset) {
+			return withCharsetName(charset.name());
+		}
 
-        List<CobolPreprocessor> lst;
-        CobolPreprocessor.Word eof;
+		List<CobolPreprocessor> lst;
+		CobolPreprocessor.Word eof;
 
-        // Jackson reads through this creator, which accepts a copybook written without an @ref.
-        @JsonCreator
-        private Copybook() {
-            this(null, null, null, null, null, null, false, null, null, null);
-        }
+		// Jackson reads through this creator, which accepts a copybook written without an @ref.
+		@JsonCreator
+		private Copybook() {
+			this(null, null, null, null, null, null, false, null, null, null);
+		}
 
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitCopybook(this, p);
-        }
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitCopybook(this, p);
+		}
 
-        @Override
-        public <P> TreeVisitor<?, PrintOutputCapture<P>> printer(Cursor cursor) {
-            return new CobolPreprocessorPrinter<>(true, true);
-        }
-    }
+		@Override
+		public <P> TreeVisitor<?, PrintOutputCapture<P>> printer(Cursor cursor) {
+			return new CobolPreprocessorPrinter<>(true, true);
+		}
+	}
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CopySource implements CobolPreprocessor {
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CopySource implements CobolPreprocessor {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        Word name;
+		Word name;
 
-        @Nullable
-        Word word;
+		@Nullable
+		Word word;
 
-        @Nullable
-        Word copyLibrary;
+		@Nullable
+		Word copyLibrary;
 
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitCopySource(this, p);
-        }
-    }
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitCopySource(this, p);
+		}
+	}
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class CopyStatement implements CobolPreprocessor, CopybookSource {
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class CopyStatement implements CobolPreprocessor, CopybookSource {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        Word word;
-        CopySource copySource;
+		Word word;
+		CopySource copySource;
 
-        List<CobolPreprocessor> cobols;
+		List<CobolPreprocessor> cobols;
 
-        Word dot;
+		Word dot;
 
 		CobolPreprocessor.@Nullable Copybook copybook;
 
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitCopyStatement(this, p);
-        }
-    }
-
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class DirectoryPhrase implements CobolPreprocessor {
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitCopyStatement(this, p);
+		}
+	}
+
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class DirectoryPhrase implements CobolPreprocessor {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        Word word;
-        Word name;
+		Word word;
+		Word name;
 
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitDirectoryPhrase(this, p);
-        }
-    }
-
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class EjectStatement implements CobolPreprocessor {
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitDirectoryPhrase(this, p);
+		}
+	}
+
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class EjectStatement implements CobolPreprocessor {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        Word word;
+		Word word;
 
-        @Nullable
-        Word dot;
+		@Nullable
+		Word dot;
 
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitEjectStatement(this, p);
-        }
-    }
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitEjectStatement(this, p);
+		}
+	}
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class ExecStatement implements CobolPreprocessor {
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class ExecStatement implements CobolPreprocessor {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
+		Space prefix;
+		Markers markers;
 
-        List<Word> words;
+		List<Word> words;
 
-        CobolPreprocessor cobol;
+		CobolPreprocessor cobol;
 
-        Word endExec;
+		Word endExec;
 
-        @Nullable
-        Word dot;
+		@Nullable
+		Word dot;
 
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitExecStatement(this, p);
-        }
-    }
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitExecStatement(this, p);
+		}
+	}
 
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class ExecSqlIncludeStatement implements CobolPreprocessor, CopybookSource {
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class ExecSqlIncludeStatement implements CobolPreprocessor, CopybookSource {
 
-        @EqualsAndHashCode.Include
-        UUID id;
-        Space prefix;
-        Markers markers;
-        List<Word> words;
-        Word copySource;
-        Word endExec;
+		@EqualsAndHashCode.Include
+		UUID id;
+		Space prefix;
+		Markers markers;
+		List<Word> words;
+		Word copySource;
+		Word endExec;
 
-        @Nullable
-        Word dot;
+		@Nullable
+		Word dot;
 
-        @Nullable
-        Copybook copybook;
+		@Nullable
+		Copybook copybook;
 
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitExecSqlIncludeStatement(this, p);
-        }
-    }
-
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class FamilyPhrase implements CobolPreprocessor {
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitExecSqlIncludeStatement(this, p);
+		}
+	}
+
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class FamilyPhrase implements CobolPreprocessor {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
-
-        Word word;
-        Word name;
+		Space prefix;
+		Markers markers;
+
+		Word word;
+		Word name;
 
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitFamilyPhrase(this, p);
-        }
-    }
-
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class PseudoText implements CobolPreprocessor {
-
-        @EqualsAndHashCode.Include
-        UUID id;
-
-        Space prefix;
-        Markers markers;
-
-        Word doubleEqualOpen;
-
-        @Nullable
-        CharData charData;
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitFamilyPhrase(this, p);
+		}
+	}
+
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class PseudoText implements CobolPreprocessor {
+
+		@EqualsAndHashCode.Include
+		UUID id;
+
+		Space prefix;
+		Markers markers;
+
+		Word doubleEqualOpen;
+
+		@Nullable
+		CharData charData;
 
-        Word doubleEqualClose;
+		Word doubleEqualClose;
 
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitPseudoText(this, p);
-        }
-    }
-
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class ReplaceArea implements CobolPreprocessor {
-
-        @EqualsAndHashCode.Include
-        UUID id;
-
-        Space prefix;
-        Markers markers;
-
-        ReplaceByStatement replaceByStatement;
-
-        @Nullable
-        List<CobolPreprocessor> cobols;
-
-        @Nullable
-        ReplaceOffStatement replaceOffStatement;
-
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitReplaceArea(this, p);
-        }
-    }
-
-    /**
-     * Define the {@link ReplaceClause}s in a {@link ReplaceArea}.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class ReplaceByStatement implements CobolPreprocessor {
-
-        @EqualsAndHashCode.Include
-        UUID id;
-
-        Space prefix;
-        Markers markers;
-
-        Word word;
-        List<ReplaceClause> clauses;
-        Word dot;
-
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitReplaceByStatement(this, p);
-        }
-    }
-
-    /**
-     * A ReplaceClause is a rule to change COBOL words that is applied to code in either a {@link Copybook} or {@link ReplaceArea}.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class ReplaceClause implements CobolPreprocessor {
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitPseudoText(this, p);
+		}
+	}
+
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class ReplaceArea implements CobolPreprocessor {
+
+		@EqualsAndHashCode.Include
+		UUID id;
+
+		Space prefix;
+		Markers markers;
+
+		ReplaceByStatement replaceByStatement;
+
+		@Nullable
+		List<CobolPreprocessor> cobols;
+
+		@Nullable
+		ReplaceOffStatement replaceOffStatement;
+
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitReplaceArea(this, p);
+		}
+	}
+
+	/**
+	 * Define the {@link ReplaceClause}s in a {@link ReplaceArea}.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class ReplaceByStatement implements CobolPreprocessor {
+
+		@EqualsAndHashCode.Include
+		UUID id;
+
+		Space prefix;
+		Markers markers;
+
+		Word word;
+		List<ReplaceClause> clauses;
+		Word dot;
+
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitReplaceByStatement(this, p);
+		}
+	}
+
+	/**
+	 * A ReplaceClause is a rule to change COBOL words that is applied to code in either a {@link Copybook} or {@link ReplaceArea}.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class ReplaceClause implements CobolPreprocessor {
 
-        @EqualsAndHashCode.Include
-        UUID id;
+		@EqualsAndHashCode.Include
+		UUID id;
 
-        Space prefix;
-        Markers markers;
-
-        CobolPreprocessor replaceable;
-        Word by;
-        CobolPreprocessor replacement;
-
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitReplaceClause(this, p);
-        }
-    }
-
-    /**
-     * A ReplaceOffStatement is a part of preprocessing and marks the end of a {@link ReplaceArea}.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class ReplaceOffStatement implements CobolPreprocessor {
-
-        @EqualsAndHashCode.Include
-        UUID id;
-
-        Space prefix;
-        Markers markers;
-
-        List<Word> words;
-
-        Word dot;
-
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitReplaceOffStatement(this, p);
-        }
-    }
-
-    /**
-     * Define the {@link ReplaceClause}s in a {@link ReplacingPhrase}.
-     */
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class ReplacingPhrase implements CobolPreprocessor {
-
-        @EqualsAndHashCode.Include
-        UUID id;
-
-        Space prefix;
-        Markers markers;
-
-        Word word;
-        List<ReplaceClause> clauses;
-
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitReplacingPhrase(this, p);
-        }
-    }
-
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class SkipStatement implements CobolPreprocessor {
-
-        @EqualsAndHashCode.Include
-        UUID id;
-
-        Space prefix;
-        Markers markers;
-
-        Word word;
-
-        @Nullable
-        Word dot;
-
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitSkipStatement(this, p);
-        }
-    }
-
-    @Value
-    @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
-    @With
-    class TitleStatement implements CobolPreprocessor {
-
-        @EqualsAndHashCode.Include
-        UUID id;
-
-        Space prefix;
-        Markers markers;
-
-        Word first;
-        Word second;
-
-        @Nullable
-        Word dot;
-
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitTitleStatement(this, p);
-        }
-    }
-
-    @SuppressWarnings("unchecked")
-    @Value
-    @AllArgsConstructor
-    @EqualsAndHashCode(callSuper = false)
-    class Word implements CobolPreprocessor {
-
-        // Its own rather than its COBOL word's, since that word is a tree nested in this one.
-        @With
-        UUID id;
-
-        Space prefix;
-        Markers markers;
-
-        @With
-        Cobol.Word cobolWord;
-
-        public Word(Space prefix, Markers markers, Cobol.Word cobolWord) {
-            this(Tree.randomId(), prefix, markers, cobolWord);
-        }
+		Space prefix;
+		Markers markers;
+
+		CobolPreprocessor replaceable;
+		Word by;
+		CobolPreprocessor replacement;
+
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitReplaceClause(this, p);
+		}
+	}
+
+	/**
+	 * A ReplaceOffStatement is a part of preprocessing and marks the end of a {@link ReplaceArea}.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class ReplaceOffStatement implements CobolPreprocessor {
+
+		@EqualsAndHashCode.Include
+		UUID id;
+
+		Space prefix;
+		Markers markers;
+
+		List<Word> words;
+
+		Word dot;
+
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitReplaceOffStatement(this, p);
+		}
+	}
+
+	/**
+	 * Define the {@link ReplaceClause}s in a {@link ReplacingPhrase}.
+	 */
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class ReplacingPhrase implements CobolPreprocessor {
+
+		@EqualsAndHashCode.Include
+		UUID id;
+
+		Space prefix;
+		Markers markers;
+
+		Word word;
+		List<ReplaceClause> clauses;
+
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitReplacingPhrase(this, p);
+		}
+	}
+
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class SkipStatement implements CobolPreprocessor {
+
+		@EqualsAndHashCode.Include
+		UUID id;
+
+		Space prefix;
+		Markers markers;
+
+		Word word;
+
+		@Nullable
+		Word dot;
+
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitSkipStatement(this, p);
+		}
+	}
+
+	@Value
+	@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
+	@With
+	class TitleStatement implements CobolPreprocessor {
+
+		@EqualsAndHashCode.Include
+		UUID id;
+
+		Space prefix;
+		Markers markers;
+
+		Word first;
+		Word second;
+
+		@Nullable
+		Word dot;
+
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitTitleStatement(this, p);
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	@Value
+	@AllArgsConstructor
+	@EqualsAndHashCode(callSuper = false)
+	class Word implements CobolPreprocessor {
+
+		// Its own rather than its COBOL word's, since that word is a tree nested in this one.
+		@With
+		UUID id;
+
+		Space prefix;
+		Markers markers;
+
+		@With
+		Cobol.Word cobolWord;
+
+		public Word(Space prefix, Markers markers, Cobol.Word cobolWord) {
+			this(Tree.randomId(), prefix, markers, cobolWord);
+		}
 
 		@Override public Space getPrefix() {
-            return cobolWord.getPrefix();
-        }
+			return cobolWord.getPrefix();
+		}
 
 		@Override public Word withPrefix(Space prefix) {
-            return cobolWord.getPrefix() == prefix ? this : withCobolWord(cobolWord.withPrefix(prefix));
-        }
+			return cobolWord.getPrefix() == prefix ? this : withCobolWord(cobolWord.withPrefix(prefix));
+		}
 
 		@Override public Markers getMarkers() {
-            return cobolWord.getMarkers();
-        }
+			return cobolWord.getMarkers();
+		}
 
 		@Override public Word withMarkers(Markers markers) {
-            return cobolWord.getMarkers() == markers ? this : withCobolWord(cobolWord.withMarkers(markers));
-        }
+			return cobolWord.getMarkers() == markers ? this : withCobolWord(cobolWord.withMarkers(markers));
+		}
 
-        @Override
-        public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
-            return v.visitWord(this, p);
-        }
-    }
+		@Override
+		public <P> CobolPreprocessor acceptCobolPreprocessor(CobolPreprocessorVisitor<P> v, P p) {
+			return v.visitWord(this, p);
+		}
+	}
 }

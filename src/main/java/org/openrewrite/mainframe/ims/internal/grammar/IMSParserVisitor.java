@@ -15,6 +15,7 @@
  */
 // Generated from src/main/antlr-ims/IMSParser.g4 by ANTLR 4.13.2
 package org.openrewrite.mainframe.ims.internal.grammar;
+
 import org.antlr.v4.runtime.tree.ParseTreeVisitor;
 
 /**
@@ -31,60 +32,70 @@ public interface IMSParserVisitor<T> extends ParseTreeVisitor<T> {
 	 * @return the visitor result
 	 */
 	T visitCompilationUnit(IMSParser.CompilationUnitContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link IMSParser#statement}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitStatement(IMSParser.StatementContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link IMSParser#ims}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitIms(IMSParser.ImsContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link IMSParser#imsWord}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitImsWord(IMSParser.ImsWordContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link IMSParser#imsSequenceArea}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitImsSequenceArea(IMSParser.ImsSequenceAreaContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link IMSParser#comment}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitComment(IMSParser.CommentContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link IMSParser#commentWord}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitCommentWord(IMSParser.CommentWordContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link IMSParser#commentSequenceArea}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitCommentSequenceArea(IMSParser.CommentSequenceAreaContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link IMSParser#unknown}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitUnknown(IMSParser.UnknownContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link IMSParser#unknownWord}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitUnknownWord(IMSParser.UnknownWordContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link IMSParser#unknownSequenceArea}.
 	 * @param ctx the parse tree

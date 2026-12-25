@@ -36,68 +36,68 @@ import java.util.Iterator;
 @Value
 public class Procedure implements Trait<Cobol> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The paragraph or section name, upper cased, or empty where it has none. Callers compare these
-     * against names written elsewhere in the program, which COBOL does case insensitively.
-     */
-    public String getName() {
-        Cobol tree = getTree();
-        String name = Names.upperOf(tree instanceof Cobol.Paragraph ?
-                ((Cobol.Paragraph) tree).getParagraphName() :
-                sectionHeader(tree).getSectionName());
-        return name == null ? "" : name;
-    }
+	/**
+	 * The paragraph or section name, upper cased, or empty where it has none. Callers compare these
+	 * against names written elsewhere in the program, which COBOL does case insensitively.
+	 */
+	public String getName() {
+		Cobol tree = getTree();
+		String name = Names.upperOf(tree instanceof Cobol.Paragraph ?
+			((Cobol.Paragraph) tree).getParagraphName() :
+			sectionHeader(tree).getSectionName());
+		return name == null ? "" : name;
+	}
 
-    public boolean isSection() {
-        return !(getTree() instanceof Cobol.Paragraph);
-    }
+	public boolean isSection() {
+		return !(getTree() instanceof Cobol.Paragraph);
+	}
 
-    private static Cobol.ProcedureSectionHeader sectionHeader(Cobol section) {
-        return section instanceof Cobol.ProcedureSection ?
-                ((Cobol.ProcedureSection) section).getProcedureSectionHeader() :
-                ((Cobol.ProcedureDeclarative) section).getProcedureSectionHeader();
-    }
+	private static Cobol.ProcedureSectionHeader sectionHeader(Cobol section) {
+		return section instanceof Cobol.ProcedureSection ?
+			((Cobol.ProcedureSection) section).getProcedureSectionHeader() :
+			((Cobol.ProcedureDeclarative) section).getProcedureSectionHeader();
+	}
 
-    private static boolean isProcedure(Object value) {
-        return value instanceof Cobol.Paragraph || value instanceof Cobol.ProcedureSection ||
-               value instanceof Cobol.ProcedureDeclarative;
-    }
+	private static boolean isProcedure(Object value) {
+		return value instanceof Cobol.Paragraph || value instanceof Cobol.ProcedureSection ||
+			value instanceof Cobol.ProcedureDeclarative;
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<Procedure> {
+	public static class Matcher extends SimpleTraitMatcher<Procedure> {
 
-        @Override
-        protected @Nullable Procedure test(Cursor cursor) {
-            return isProcedure(cursor.getValue()) ? new Procedure(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable Procedure test(Cursor cursor) {
+			return isProcedure(cursor.getValue()) ? new Procedure(cursor) : null;
+		}
+	}
 
-    /**
-     * The procedure {@code cursor} is inside, or null where it is in none.
-     * A paragraph within a section answers with the paragraph: it is the finer of the two names, and
-     * the one a {@code PERFORM} would have to use to reach that statement.
-     */
-    public static @Nullable Procedure of(Cursor cursor) {
-        for (Iterator<Cursor> path = cursor.getPathAsCursors(); path.hasNext(); ) {
-            Cursor enclosing = path.next();
-            if (isProcedure(enclosing.getValue())) {
-                return new Procedure(enclosing);
-            }
-        }
-        return null;
-    }
+	/**
+	 * The procedure {@code cursor} is inside, or null where it is in none.
+	 * A paragraph within a section answers with the paragraph: it is the finer of the two names, and
+	 * the one a {@code PERFORM} would have to use to reach that statement.
+	 */
+	public static @Nullable Procedure of(Cursor cursor) {
+		for (Iterator<Cursor> path = cursor.getPathAsCursors(); path.hasNext(); ) {
+			Cursor enclosing = path.next();
+			if (isProcedure(enclosing.getValue())) {
+				return new Procedure(enclosing);
+			}
+		}
+		return null;
+	}
 
-    /**
-     * The name of the procedure {@code cursor} is inside, or empty where it is in none.
-     */
-    public static String nameOf(Cursor cursor) {
-        Procedure procedure = of(cursor);
-        return procedure == null ? "" : procedure.getName();
-    }
+	/**
+	 * The name of the procedure {@code cursor} is inside, or empty where it is in none.
+	 */
+	public static String nameOf(Cursor cursor) {
+		Procedure procedure = of(cursor);
+		return procedure == null ? "" : procedure.getName();
+	}
 
-    @Override
-    public String toString() {
-        return getName() + (isSection() ? " SECTION" : "");
-    }
+	@Override
+	public String toString() {
+		return getName() + (isSection() ? " SECTION" : "");
+	}
 }

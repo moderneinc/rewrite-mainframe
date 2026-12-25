@@ -41,150 +41,152 @@ import java.util.*;
 @Value
 public class SqlQuery implements Trait<PlainText> {
 
-    /**
-     * The words that end a {@code FROM} list. What stands between two of them is a table and its
-     * alias.
-     */
-    private static final Set<String> ENDS_LIST = new HashSet<>(Arrays.asList(
-            "SELECT", "WHERE", "GROUP", "HAVING", "ORDER", "ON", "UNION", "INTERSECT", "EXCEPT",
-            "INTO", "SET", "VALUES", "USING"));
+	/**
+	 * The words that end a {@code FROM} list. What stands between two of them is a table and its
+	 * alias.
+	 */
+	private static final Set<String> ENDS_LIST = new HashSet<>(Arrays.asList(
+		"SELECT", "WHERE", "GROUP", "HAVING", "ORDER", "ON", "UNION", "INTERSECT", "EXCEPT",
+		"INTO", "SET", "VALUES", "USING"));
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The statements that read a table, in the order the program writes them.
-     */
-    public List<Query> getQueries() {
-        List<Query> queries = new ArrayList<>();
-        List<Statements.Statement> statements = Statements.in(getTree().getText());
-        for (int i = 0; i < statements.size(); i++) {
-            Statements.Statement statement = statements.get(i);
-            if (!Statements.isWithinProc(statements, i, "SQL")) {
-                continue;
-            }
-            // CONNECT and DISCONNECT name the connection rather than a table, and DISCONNECT writes
-            // its FROM in front of the DBMS.
-            if (statement.isKeyword("CONNECT") || statement.isKeyword("DISCONNECT")) {
-                continue;
-            }
-            if (namesAList(statement)) {
-                queries.add(new Query(tables(statement), statement.getLine()));
-            }
-        }
-        return queries;
-    }
+	/**
+	 * The statements that read a table, in the order the program writes them.
+	 */
+	public List<Query> getQueries() {
+		List<Query> queries = new ArrayList<>();
+		List<Statements.Statement> statements = Statements.in(getTree().getText());
+		for (int i = 0; i < statements.size(); i++) {
+			Statements.Statement statement = statements.get(i);
+			if (!Statements.isWithinProc(statements, i, "SQL")) {
+				continue;
+			}
+			// CONNECT and DISCONNECT name the connection rather than a table, and DISCONNECT writes
+			// its FROM in front of the DBMS.
+			if (statement.isKeyword("CONNECT") || statement.isKeyword("DISCONNECT")) {
+				continue;
+			}
+			if (namesAList(statement)) {
+				queries.add(new Query(tables(statement), statement.getLine()));
+			}
+		}
+		return queries;
+	}
 
-    private static boolean namesAList(Statements.Statement statement) {
-        for (String word : statement.getWordTexts()) {
-            String bare = bare(word);
-            if ("FROM".equalsIgnoreCase(bare) || "JOIN".equalsIgnoreCase(bare)) {
-                return true;
-            }
-        }
-        return false;
-    }
+	private static boolean namesAList(Statements.Statement statement) {
+		for (String word : statement.getWordTexts()) {
+			String bare = bare(word);
+			if ("FROM".equalsIgnoreCase(bare) || "JOIN".equalsIgnoreCase(bare)) {
+				return true;
+			}
+		}
+		return false;
+	}
 
-    /**
-     * The tables one statement reads, in the order it names them.
-     */
-    private static List<Table> tables(Statements.Statement statement) {
-        List<Table> tables = new ArrayList<>();
-        List<Statements.Word> words = statement.getWords();
-        String dbms = null;
-        boolean inList = false;
-        boolean expectName = false;
-        for (int i = 0; i < words.size(); i++) {
-            String text = words.get(i).getText();
-            String bare = bare(text);
-            String upper = bare.toUpperCase(Locale.ROOT);
-            if ("FROM".equals(upper) || "JOIN".equals(upper)) {
-                // FROM CONNECTION TO DB2 opens a passthrough rather than naming a table, and what
-                // the DBMS is asked for is the parenthesised query after it — which is the rest of
-                // the statement, since nothing may follow the expression the result is selected from.
-                if (i + 3 < words.size() && "CONNECTION".equalsIgnoreCase(bare(words.get(i + 1).getText()))) {
-                    dbms = bare(words.get(i + 3).getText()).toUpperCase(Locale.ROOT);
-                    i += 3;
-                    inList = false;
-                    continue;
-                }
-                inList = true;
-                expectName = true;
-            } else if (inList && ENDS_LIST.contains(upper)) {
-                inList = false;
-            } else if (inList && !bare.isEmpty()) {
-                if (expectName) {
-                    tables.add(new Table(upper, dbms, words.get(i).getLine()));
-                }
-                expectName = text.endsWith(",");
-            }
-        }
-        return tables;
-    }
+	/**
+	 * The tables one statement reads, in the order it names them.
+	 */
+	private static List<Table> tables(Statements.Statement statement) {
+		List<Table> tables = new ArrayList<>();
+		List<Statements.Word> words = statement.getWords();
+		String dbms = null;
+		boolean inList = false;
+		boolean expectName = false;
+		for (int i = 0; i < words.size(); i++) {
+			String text = words.get(i).getText();
+			String bare = bare(text);
+			String upper = bare.toUpperCase(Locale.ROOT);
+			if ("FROM".equals(upper) || "JOIN".equals(upper)) {
+				// FROM CONNECTION TO DB2 opens a passthrough rather than naming a table, and what
+				// the DBMS is asked for is the parenthesised query after it — which is the rest of
+				// the statement, since nothing may follow the expression the result is selected from.
+				if (i + 3 < words.size() && "CONNECTION".equalsIgnoreCase(bare(words.get(i + 1).getText()))) {
+					dbms = bare(words.get(i + 3).getText()).toUpperCase(Locale.ROOT);
+					i += 3;
+					inList = false;
+					continue;
+				}
+				inList = true;
+				expectName = true;
+			}
+			else if (inList && ENDS_LIST.contains(upper)) {
+				inList = false;
+			}
+			else if (inList && !bare.isEmpty()) {
+				if (expectName) {
+					tables.add(new Table(upper, dbms, words.get(i).getLine()));
+				}
+				expectName = text.endsWith(",");
+			}
+		}
+		return tables;
+	}
 
-    /**
-     * The punctuation a name is written among: the parenthesis a subquery opens with and the comma
-     * that separates one name in a {@code FROM} list from the next.
-     */
-    private static String bare(String word) {
-        int from = 0;
-        int to = word.length();
-        while (from < to && word.charAt(from) == '(') {
-            from++;
-        }
-        while (to > from && (word.charAt(to - 1) == ')' || word.charAt(to - 1) == ',')) {
-            to--;
-        }
-        return word.substring(from, to);
-    }
+	/**
+	 * The punctuation a name is written among: the parenthesis a subquery opens with and the comma
+	 * that separates one name in a {@code FROM} list from the next.
+	 */
+	private static String bare(String word) {
+		int from = 0;
+		int to = word.length();
+		while (from < to && word.charAt(from) == '(') {
+			from++;
+		}
+		while (to > from && (word.charAt(to - 1) == ')' || word.charAt(to - 1) == ',')) {
+			to--;
+		}
+		return word.substring(from, to);
+	}
 
-    @Value
-    public static class Query {
-        List<Table> tables;
+	@Value
+	public static class Query {
+		List<Table> tables;
 
-        int line;
+		int line;
 
-        @Override
-        public String toString() {
-            return "SQL over " + tables;
-        }
-    }
+		@Override
+		public String toString() {
+			return "SQL over " + tables;
+		}
+	}
 
-    @Value
-    public static class Table {
+	@Value
+	public static class Table {
 
-        /**
-         * The name as the query writes it, which for a SAS data set is qualified by its libref and
-         * for a DB2 table by its schema.
-         */
-        String name;
+		/**
+		 * The name as the query writes it, which for a SAS data set is qualified by its libref and
+		 * for a DB2 table by its schema.
+		 */
+		String name;
 
-        /**
-         * The DBMS the name was read out of, or null for a data set of a SAS library.
-         */
-        @Nullable
-        String dbms;
+		/**
+		 * The DBMS the name was read out of, or null for a data set of a SAS library.
+		 */
+		@Nullable
+		String dbms;
 
-        /**
-         * The one-based line the name was written on, which for a query written over ten lines is
-         * not the line the statement begins on.
-         */
-        int line;
+		/**
+		 * The one-based line the name was written on, which for a query written over ten lines is
+		 * not the line the statement begins on.
+		 */
+		int line;
 
-        public boolean isPassthrough() {
-            return dbms != null;
-        }
-    }
+		public boolean isPassthrough() {
+			return dbms != null;
+		}
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<SqlQuery> {
+	public static class Matcher extends SimpleTraitMatcher<SqlQuery> {
 
-        @Override
-        protected @Nullable SqlQuery test(Cursor cursor) {
-            return Statements.isProgram(cursor) ? new SqlQuery(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable SqlQuery test(Cursor cursor) {
+			return Statements.isProgram(cursor) ? new SqlQuery(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "SQL of " + getTree().getSourcePath();
-    }
+	@Override
+	public String toString() {
+		return "SQL of " + getTree().getSourcePath();
+	}
 }

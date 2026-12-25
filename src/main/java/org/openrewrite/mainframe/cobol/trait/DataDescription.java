@@ -33,73 +33,73 @@ import java.util.List;
 @Value
 public class DataDescription implements Trait<Cobol.DataDescriptionEntry> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    public int getLevel() {
-        return levelOf(getTree());
-    }
+	public int getLevel() {
+		return levelOf(getTree());
+	}
 
-    /**
-     * The level number, or 0 where the entry starts with no number.
-     */
-    static int levelOf(Cobol.DataDescriptionEntry entry) {
-        try {
-            return entry.getWords().isEmpty() ? 0 : Integer.parseInt(entry.getWords().get(0).getWord());
-        } catch (NumberFormatException e) {
-            return 0;
-        }
-    }
+	/**
+	 * The level number, or 0 where the entry starts with no number.
+	 */
+	static int levelOf(Cobol.DataDescriptionEntry entry) {
+		try {
+			return entry.getWords().isEmpty() ? 0 : Integer.parseInt(entry.getWords().get(0).getWord());
+		} catch (NumberFormatException e) {
+			return 0;
+		}
+	}
 
-    /**
-     * The entry this one is declared under, such as the group holding an item. A level 88 is under
-     * the item it follows, and a level 66 under the record it follows. Null for a level 01 or 77.
-     */
-    public @Nullable DataDescription getParent() {
-        Cursor parent = DataName.parentEntry(cursor);
-        return parent == null ? null : new DataDescription(parent);
-    }
+	/**
+	 * The entry this one is declared under, such as the group holding an item. A level 88 is under
+	 * the item it follows, and a level 66 under the record it follows. Null for a level 01 or 77.
+	 */
+	public @Nullable DataDescription getParent() {
+		Cursor parent = DataName.parentEntry(cursor);
+		return parent == null ? null : new DataDescription(parent);
+	}
 
-    /**
-     * The entry this one's REDEFINES clause names, or null where it has none. COBOL writes a
-     * redefinition right after the entry it redefines or after other redefinitions of it. So it is
-     * the nearest earlier entry under the same parent, at the same level, with that name.
-     */
-    public @Nullable DataDescription getRedefines() {
-        Cursor redefined = DataName.redefinedEntry(cursor);
-        return redefined == null ? null : new DataDescription(redefined);
-    }
+	/**
+	 * The entry this one's REDEFINES clause names, or null where it has none. COBOL writes a
+	 * redefinition right after the entry it redefines or after other redefinitions of it. So it is
+	 * the nearest earlier entry under the same parent, at the same level, with that name.
+	 */
+	public @Nullable DataDescription getRedefines() {
+		Cursor redefined = DataName.redefinedEntry(cursor);
+		return redefined == null ? null : new DataDescription(redefined);
+	}
 
-    /**
-     * The entries declared under this one, in order: each entry whose {@link #getParent()} is this one.
-     */
-    public List<DataDescription> getChildren() {
-        return entries(DataName.childEntries(cursor));
-    }
+	/**
+	 * The entries declared under this one, in order: each entry whose {@link #getParent()} is this one.
+	 */
+	public List<DataDescription> getChildren() {
+		return entries(DataName.childEntries(cursor));
+	}
 
-    /**
-     * The entries of the DATA DIVISION at {@code division} that are under no other entry, in order.
-     * In a valid program those are its level 01 and 77 entries.
-     */
-    public static List<DataDescription> recordsOf(Cursor division) {
-        if (!(division.getValue() instanceof Cobol.DataDivision)) {
-            throw new IllegalArgumentException("Expected a cursor to a DATA DIVISION, not to " + division.getValue());
-        }
-        return entries(DataName.recordEntries(division));
-    }
+	/**
+	 * The entries of the DATA DIVISION at {@code division} that are under no other entry, in order.
+	 * In a valid program those are its level 01 and 77 entries.
+	 */
+	public static List<DataDescription> recordsOf(Cursor division) {
+		if (!(division.getValue() instanceof Cobol.DataDivision)) {
+			throw new IllegalArgumentException("Expected a cursor to a DATA DIVISION, not to " + division.getValue());
+		}
+		return entries(DataName.recordEntries(division));
+	}
 
-    private static List<DataDescription> entries(List<Cursor> cursors) {
-        List<DataDescription> entries = new ArrayList<>(cursors.size());
-        for (Cursor entry : cursors) {
-            entries.add(new DataDescription(entry));
-        }
-        return entries;
-    }
+	private static List<DataDescription> entries(List<Cursor> cursors) {
+		List<DataDescription> entries = new ArrayList<>(cursors.size());
+		for (Cursor entry : cursors) {
+			entries.add(new DataDescription(entry));
+		}
+		return entries;
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<DataDescription> {
+	public static class Matcher extends SimpleTraitMatcher<DataDescription> {
 
-        @Override
-        protected @Nullable DataDescription test(Cursor cursor) {
-            return cursor.getValue() instanceof Cobol.DataDescriptionEntry ? new DataDescription(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable DataDescription test(Cursor cursor) {
+			return cursor.getValue() instanceof Cobol.DataDescriptionEntry ? new DataDescription(cursor) : null;
+		}
+	}
 }

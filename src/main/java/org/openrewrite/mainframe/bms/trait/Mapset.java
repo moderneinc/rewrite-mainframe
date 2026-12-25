@@ -36,120 +36,120 @@ import java.util.Locale;
 @Value
 public class Mapset implements Trait<Bms.MacroStatement> {
 
-    static final int PAGE_COLUMNS = 80;
+	static final int PAGE_COLUMNS = 80;
 
-    Cursor cursor;
+	Cursor cursor;
 
-    public String getName() {
-        return getTree().getSimpleName();
-    }
+	public String getName() {
+		return getTree().getSimpleName();
+	}
 
-    /**
-     * The device the maps here are written for, from {@code TERM=}.
-     */
-    public @Nullable String getTerminal() {
-        return Operands.textOf(getTree(), "TERM");
-    }
+	/**
+	 * The device the maps here are written for, from {@code TERM=}.
+	 */
+	public @Nullable String getTerminal() {
+		return Operands.textOf(getTree(), "TERM");
+	}
 
-    /**
-     * How wide a page is on that device. A map that declares no {@code SIZE} is one page, so this is
-     * the width its fields are placed in. Only the model 1 display is narrower than 80 columns.
-     */
-    public int getPageColumns() {
-        String terminal = getTerminal();
-        return terminal != null && "3270-1".equalsIgnoreCase(terminal.trim()) ? 40 : PAGE_COLUMNS;
-    }
+	/**
+	 * How wide a page is on that device. A map that declares no {@code SIZE} is one page, so this is
+	 * the width its fields are placed in. Only the model 1 display is narrower than 80 columns.
+	 */
+	public int getPageColumns() {
+		String terminal = getTerminal();
+		return terminal != null && "3270-1".equalsIgnoreCase(terminal.trim()) ? 40 : PAGE_COLUMNS;
+	}
 
-    /**
-     * The language the symbolic map is generated for, from {@code LANG=}.
-     */
-    public @Nullable String getLanguage() {
-        return Operands.textOf(getTree(), "LANG");
-    }
+	/**
+	 * The language the symbolic map is generated for, from {@code LANG=}.
+	 */
+	public @Nullable String getLanguage() {
+		return Operands.textOf(getTree(), "LANG");
+	}
 
-    /**
-     * {@code IN}, {@code OUT} or {@code INOUT}, from {@code MODE=}: whether the maps here are
-     * received, sent, or both.
-     */
-    public @Nullable String getMode() {
-        return Operands.textOf(getTree(), "MODE");
-    }
+	/**
+	 * {@code IN}, {@code OUT} or {@code INOUT}, from {@code MODE=}: whether the maps here are
+	 * received, sent, or both.
+	 */
+	public @Nullable String getMode() {
+		return Operands.textOf(getTree(), "MODE");
+	}
 
-    public @Nullable String getStorage() {
-        return Operands.textOf(getTree(), "STORAGE");
-    }
+	public @Nullable String getStorage() {
+		return Operands.textOf(getTree(), "STORAGE");
+	}
 
-    /**
-     * The device controls applied to every map here, from {@code CTRL=}: {@code FREEKB},
-     * {@code ALARM} and the rest.
-     */
-    public List<String> getControls() {
-        return Operands.listOf(getTree(), "CTRL");
-    }
+	/**
+	 * The device controls applied to every map here, from {@code CTRL=}: {@code FREEKB},
+	 * {@code ALARM} and the rest.
+	 */
+	public List<String> getControls() {
+		return Operands.listOf(getTree(), "CTRL");
+	}
 
-    /**
-     * Whether the symbolic map carries extended attributes, such as colour and highlighting, from
-     * {@code DSATTS} or {@code EXTATT=YES}. {@code EXTATT=MAPONLY} sets them on the map without
-     * generating the fields for them. A map naming its own decides for itself.
-     */
-    public boolean hasExtendedAttributes() {
-        return !CobolSymbolicMap.attributes(this, null).isEmpty();
-    }
+	/**
+	 * Whether the symbolic map carries extended attributes, such as colour and highlighting, from
+	 * {@code DSATTS} or {@code EXTATT=YES}. {@code EXTATT=MAPONLY} sets them on the map without
+	 * generating the fields for them. A map naming its own decides for itself.
+	 */
+	public boolean hasExtendedAttributes() {
+		return !CobolSymbolicMap.attributes(this, null).isEmpty();
+	}
 
-    /**
-     * Whether the symbolic map begins with the twelve byte filler a CICS program needs in front of
-     * it, from {@code TIOAPFX}, else {@code STORAGE=AUTO}, which implies it. A map writing its own
-     * {@code TIOAPFX} decides for itself. Nothing else in the map moves, so this changes where the
-     * fields start and not what they are called.
-     */
-    public boolean hasTerminalPrefix() {
-        return CobolSymbolicMap.prefix(this, null);
-    }
+	/**
+	 * Whether the symbolic map begins with the twelve byte filler a CICS program needs in front of
+	 * it, from {@code TIOAPFX}, else {@code STORAGE=AUTO}, which implies it. A map writing its own
+	 * {@code TIOAPFX} decides for itself. Nothing else in the map moves, so this changes where the
+	 * fields start and not what they are called.
+	 */
+	public boolean hasTerminalPrefix() {
+		return CobolSymbolicMap.prefix(this, null);
+	}
 
-    public List<MapDefinition> getMaps() {
-        List<MapDefinition> maps = new ArrayList<>();
-        MapDefinition.Matcher matcher = new MapDefinition.Matcher();
-        for (Statement statement : Maps.withinMapset(cursor)) {
-            matcher.get(new Cursor(cursor.getParentOrThrow(), statement)).ifPresent(maps::add);
-        }
-        return maps;
-    }
+	public List<MapDefinition> getMaps() {
+		List<MapDefinition> maps = new ArrayList<>();
+		MapDefinition.Matcher matcher = new MapDefinition.Matcher();
+		for (Statement statement : Maps.withinMapset(cursor)) {
+			matcher.get(new Cursor(cursor.getParentOrThrow(), statement)).ifPresent(maps::add);
+		}
+		return maps;
+	}
 
-    /**
-     * The COBOL copybook assembling this map set with {@code TYPE=DSECT} generates, which a program
-     * copies under the map set's member name. Null for a map set not written for COBOL, one with a
-     * field group, or one with nothing to declare.
-     */
-    public @Nullable String getCobolSymbolicMap() {
-        return CobolSymbolicMap.of(this);
-    }
+	/**
+	 * The COBOL copybook assembling this map set with {@code TYPE=DSECT} generates, which a program
+	 * copies under the map set's member name. Null for a map set not written for COBOL, one with a
+	 * field group, or one with nothing to declare.
+	 */
+	public @Nullable String getCobolSymbolicMap() {
+		return CobolSymbolicMap.of(this);
+	}
 
-    public @Nullable MapDefinition getMap(String name) {
-        for (MapDefinition map : getMaps()) {
-            if (map.getName().equalsIgnoreCase(name)) {
-                return map;
-            }
-        }
-        return null;
-    }
+	public @Nullable MapDefinition getMap(String name) {
+		for (MapDefinition map : getMaps()) {
+			if (map.getName().equalsIgnoreCase(name)) {
+				return map;
+			}
+		}
+		return null;
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<Mapset> {
+	public static class Matcher extends SimpleTraitMatcher<Mapset> {
 
-        @Override
-        protected @Nullable Mapset test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (!(value instanceof Bms.MacroStatement)) {
-                return null;
-            }
-            Bms.MacroStatement statement = (Bms.MacroStatement) value;
-            // DFHMSD TYPE=FINAL closes a mapset rather than opening one, and writes no name field.
-            return statement.isOperation("DFHMSD") && !statement.getSimpleName().isEmpty() ?
-                    new Mapset(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable Mapset test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (!(value instanceof Bms.MacroStatement)) {
+				return null;
+			}
+			Bms.MacroStatement statement = (Bms.MacroStatement) value;
+			// DFHMSD TYPE=FINAL closes a mapset rather than opening one, and writes no name field.
+			return statement.isOperation("DFHMSD") && !statement.getSimpleName().isEmpty() ?
+				new Mapset(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "MAPSET " + getName().toUpperCase(Locale.ROOT);
-    }
+	@Override
+	public String toString() {
+		return "MAPSET " + getName().toUpperCase(Locale.ROOT);
+	}
 }

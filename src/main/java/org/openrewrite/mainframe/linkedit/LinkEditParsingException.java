@@ -20,11 +20,11 @@ import lombok.Getter;
 import java.nio.file.Path;
 
 public class LinkEditParsingException extends Exception {
-    @Getter
-    private final Path sourcePath;
+	@Getter
+	private final Path sourcePath;
 
-    public LinkEditParsingException(Path sourcePath, String message, Throwable t) {
-        super(message, t);
-        this.sourcePath = sourcePath;
-    }
+	public LinkEditParsingException(Path sourcePath, String message, Throwable t) {
+		super(message, t);
+		this.sourcePath = sourcePath;
+	}
 }

@@ -15,6 +15,7 @@
  */
 // Generated from src/main/antlr-bind/BindParser.g4 by ANTLR 4.13.2
 package org.openrewrite.mainframe.db2.bind.internal.grammar;
+
 import org.antlr.v4.runtime.tree.ParseTreeVisitor;
 
 /**
@@ -31,6 +32,7 @@ public interface BindParserVisitor<T> extends ParseTreeVisitor<T> {
 	 * @return the visitor result
 	 */
 	T visitCompilationUnit(BindParser.CompilationUnitContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link BindParser#word}.
 	 * @param ctx the parse tree

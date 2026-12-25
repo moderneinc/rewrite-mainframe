@@ -41,97 +41,97 @@ import java.util.List;
  */
 public class ExpandedPrinter<P> extends JclPrinter<P> {
 
-    public static String print(Jcl.CompilationUnit cu) {
-        return new ExpandedPrinter<Integer>().reduce(cu, new PrintOutputCapture<>(0)).getOut();
-    }
+	public static String print(Jcl.CompilationUnit cu) {
+		return new ExpandedPrinter<Integer>().reduce(cu, new PrintOutputCapture<>(0)).getOut();
+	}
 
-    @Override
-    public Jcl visitExpansion(Jcl.Expansion expansion, PrintOutputCapture<P> p) {
-        String kind = expansion.getKind() == Jcl.Expansion.Kind.PROCEDURE ? "PROC" : "INCLUDE";
-        p.append("\n//*+ BEGIN " + kind + " " + expansion.getMemberName());
-        visit(expansion.getStatements(), p);
-        p.append("\n//*+ END " + kind + " " + expansion.getMemberName());
-        return expansion;
-    }
+	@Override
+	public Jcl visitExpansion(Jcl.Expansion expansion, PrintOutputCapture<P> p) {
+		String kind = expansion.getKind() == Jcl.Expansion.Kind.PROCEDURE ? "PROC" : "INCLUDE";
+		p.append("\n//*+ BEGIN " + kind + " " + expansion.getMemberName());
+		visit(expansion.getStatements(), p);
+		p.append("\n//*+ END " + kind + " " + expansion.getMemberName());
+		return expansion;
+	}
 
-    @Override
-    public Jcl visitJobControlStatement(Jcl.JobControlStatement statement, PrintOutputCapture<P> p) {
-        super.visitJobControlStatement(statement, p);
-        statement.getMarkers().findFirst(ExpandedMember.class)
-                .map(ExpandedPrinter::unresolved)
-                .ifPresent(line -> p.append("\n//*+ MEMBER ").append(line));
-        return statement;
-    }
+	@Override
+	public Jcl visitJobControlStatement(Jcl.JobControlStatement statement, PrintOutputCapture<P> p) {
+		super.visitJobControlStatement(statement, p);
+		statement.getMarkers().findFirst(ExpandedMember.class)
+			.map(ExpandedPrinter::unresolved)
+			.ifPresent(line -> p.append("\n//*+ MEMBER ").append(line));
+		return statement;
+	}
 
-    private static @Nullable String unresolved(ExpandedMember member) {
-        switch (member.getStatus()) {
-            case MISSING:
-                return member.getMemberName() + " NOT FOUND";
-            case AMBIGUOUS:
-                return member.getMemberName() + " AMBIGUOUS";
-            case NOT_A_PROCEDURE:
-                return member.getMemberName() + " IS A JOB";
-            case NESTING_LIMIT:
-                return member.getMemberName() + " NESTED TOO DEEP";
-            default:
-                return null;
-        }
-    }
+	private static @Nullable String unresolved(ExpandedMember member) {
+		switch (member.getStatus()) {
+			case MISSING:
+				return member.getMemberName() + " NOT FOUND";
+			case AMBIGUOUS:
+				return member.getMemberName() + " AMBIGUOUS";
+			case NOT_A_PROCEDURE:
+				return member.getMemberName() + " IS A JOB";
+			case NESTING_LIMIT:
+				return member.getMemberName() + " NESTED TOO DEEP";
+			default:
+				return null;
+		}
+	}
 
-    @Override
-    public Jcl visitKeywordParameter(Jcl.KeywordParameter parameter, PrintOutputCapture<P> p) {
-        ResolvedText resolved = parameter.getMarkers().findFirst(ResolvedText.class).orElse(null);
-        if (resolved == null) {
-            return super.visitKeywordParameter(parameter, p);
-        }
-        beforeSyntax(parameter, Space.Location.PARAMETER_PREFIX, p);
-        visit(parameter.getKeyword(), p);
-        p.append("=" + resolved.getText() + separator(parameter.getValue()));
-        afterSyntax(parameter, p);
-        return parameter;
-    }
+	@Override
+	public Jcl visitKeywordParameter(Jcl.KeywordParameter parameter, PrintOutputCapture<P> p) {
+		ResolvedText resolved = parameter.getMarkers().findFirst(ResolvedText.class).orElse(null);
+		if (resolved == null) {
+			return super.visitKeywordParameter(parameter, p);
+		}
+		beforeSyntax(parameter, Space.Location.PARAMETER_PREFIX, p);
+		visit(parameter.getKeyword(), p);
+		p.append("=" + resolved.getText() + separator(parameter.getValue()));
+		afterSyntax(parameter, p);
+		return parameter;
+	}
 
-    @Override
-    public Jcl visitPositionalParameter(Jcl.PositionalParameter parameter, PrintOutputCapture<P> p) {
-        ResolvedText resolved = parameter.getMarkers().findFirst(ResolvedText.class).orElse(null);
-        if (resolved == null) {
-            return super.visitPositionalParameter(parameter, p);
-        }
-        beforeSyntax(parameter, Space.Location.PARAMETER_PREFIX, p);
-        p.append(resolved.getText() + separator(parameter.getValue()));
-        afterSyntax(parameter, p);
-        return parameter;
-    }
+	@Override
+	public Jcl visitPositionalParameter(Jcl.PositionalParameter parameter, PrintOutputCapture<P> p) {
+		ResolvedText resolved = parameter.getMarkers().findFirst(ResolvedText.class).orElse(null);
+		if (resolved == null) {
+			return super.visitPositionalParameter(parameter, p);
+		}
+		beforeSyntax(parameter, Space.Location.PARAMETER_PREFIX, p);
+		p.append(resolved.getText() + separator(parameter.getValue()));
+		afterSyntax(parameter, p);
+		return parameter;
+	}
 
-    @Override
-    public Jcl visitDataDefinitionStream(Jcl.DataDefinitionStream data, PrintOutputCapture<P> p) {
-        ResolvedText resolved = data.getMarkers().findFirst(ResolvedText.class).orElse(null);
-        if (resolved == null) {
-            return super.visitDataDefinitionStream(data, p);
-        }
-        beforeSyntax(data, Space.Location.DATA_DEFINITION_STREAM_PREFIX, p);
-        visitSpace(data.getWord().getPrefix(), Space.Location.WORD_PREFIX, p);
-        p.append(resolved.getText());
-        afterSyntax(data, p);
-        return data;
-    }
+	@Override
+	public Jcl visitDataDefinitionStream(Jcl.DataDefinitionStream data, PrintOutputCapture<P> p) {
+		ResolvedText resolved = data.getMarkers().findFirst(ResolvedText.class).orElse(null);
+		if (resolved == null) {
+			return super.visitDataDefinitionStream(data, p);
+		}
+		beforeSyntax(data, Space.Location.DATA_DEFINITION_STREAM_PREFIX, p);
+		visitSpace(data.getWord().getPrefix(), Space.Location.WORD_PREFIX, p);
+		p.append(resolved.getText());
+		afterSyntax(data, p);
+		return data;
+	}
 
-    /**
-     * Columns 73-80 are a sequence number, not part of the statement, and a resolved card is not
-     * the card that was numbered.
-     */
-    @Override
-    protected void afterSyntax(Markers markers, PrintOutputCapture<P> p) {
-        for (Marker marker : markers.getMarkers()) {
-            if (marker instanceof TrailingComment) {
-                TrailingComment comment = (TrailingComment) marker;
-                visitSpace(comment.getPrefix(), Space.Location.TRAILING_COMMENT_PREFIX, p);
-                p.append(comment.getComment());
-            }
-        }
-    }
+	/**
+	 * Columns 73-80 are a sequence number, not part of the statement, and a resolved card is not
+	 * the card that was numbered.
+	 */
+	@Override
+	protected void afterSyntax(Markers markers, PrintOutputCapture<P> p) {
+		for (Marker marker : markers.getMarkers()) {
+			if (marker instanceof TrailingComment) {
+				TrailingComment comment = (TrailingComment) marker;
+				visitSpace(comment.getPrefix(), Space.Location.TRAILING_COMMENT_PREFIX, p);
+				p.append(comment.getComment());
+			}
+		}
+	}
 
-    private static String separator(List<Jcl.Word> value) {
-        return value.get(value.size() - 1).getText().endsWith(",") ? "," : "";
-    }
+	private static String separator(List<Jcl.Word> value) {
+		return value.get(value.size() - 1).getText().endsWith(",") ? "," : "";
+	}
 }

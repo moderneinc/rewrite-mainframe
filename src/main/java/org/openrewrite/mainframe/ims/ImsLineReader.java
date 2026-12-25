@@ -28,7 +28,7 @@ import org.openrewrite.mainframe.cobol.MacroLines;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ImsLineReader {
 
-    public static String readLines(String source) {
-        return MacroLines.read(source, "IMS");
-    }
+	public static String readLines(String source) {
+		return MacroLines.read(source, "IMS");
+	}
 }

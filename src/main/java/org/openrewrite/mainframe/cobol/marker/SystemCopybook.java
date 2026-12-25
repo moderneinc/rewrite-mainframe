@@ -29,5 +29,5 @@ import java.util.UUID;
 @With
 @Value
 public class SystemCopybook implements Marker {
-    UUID id;
+	UUID id;
 }

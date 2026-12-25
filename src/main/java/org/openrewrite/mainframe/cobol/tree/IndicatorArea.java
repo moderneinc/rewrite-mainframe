@@ -31,49 +31,49 @@ import static org.openrewrite.mainframe.cobol.internal.CobolSourcePrinter.COBOL_
 @With
 public class IndicatorArea implements ColumnArea {
 
-    Markers markers;
-    String indicator;
+	Markers markers;
+	String indicator;
 
-    @Nullable
-    String continuationPrefix;
+	@Nullable
+	String continuationPrefix;
 
-    @Override
-    public <P> void printColumnArea(CobolPreprocessorSourcePrinter<P> sourcePrinter, Cursor cursor, boolean printColumns, PrintOutputCapture<P> p) {
-        //noinspection DuplicatedCode
-        if (printColumns) {
-            for (Marker marker : markers.getMarkers()) {
-                p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
-            }
+	@Override
+	public <P> void printColumnArea(CobolPreprocessorSourcePrinter<P> sourcePrinter, Cursor cursor, boolean printColumns, PrintOutputCapture<P> p) {
+		//noinspection DuplicatedCode
+		if (printColumns) {
+			for (Marker marker : markers.getMarkers()) {
+				p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
+			}
 
-            p.out.append(indicator);
+			p.out.append(indicator);
 
-            for (Marker marker : markers.getMarkers()) {
-                p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
-            }
-        }
+			for (Marker marker : markers.getMarkers()) {
+				p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
+			}
+		}
 
-        if (continuationPrefix != null) {
-            p.out.append(continuationPrefix);
-        }
-    }
+		if (continuationPrefix != null) {
+			p.out.append(continuationPrefix);
+		}
+	}
 
-    @Override
-    public <P> void printColumnArea(CobolSourcePrinter<P> sourcePrinter, Cursor cursor, boolean printColumns, PrintOutputCapture<P> p) {
-        //noinspection DuplicatedCode
-        if (printColumns) {
-            for (Marker marker : markers.getMarkers()) {
-                p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
-            }
+	@Override
+	public <P> void printColumnArea(CobolSourcePrinter<P> sourcePrinter, Cursor cursor, boolean printColumns, PrintOutputCapture<P> p) {
+		//noinspection DuplicatedCode
+		if (printColumns) {
+			for (Marker marker : markers.getMarkers()) {
+				p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
+			}
 
-            p.out.append(indicator);
+			p.out.append(indicator);
 
-            for (Marker marker : markers.getMarkers()) {
-                p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
-            }
-        }
+			for (Marker marker : markers.getMarkers()) {
+				p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(cursor, marker), COBOL_MARKER_WRAPPER));
+			}
+		}
 
-        if (continuationPrefix != null) {
-            p.out.append(continuationPrefix);
-        }
-    }
+		if (continuationPrefix != null) {
+			p.out.append(continuationPrefix);
+		}
+	}
 }

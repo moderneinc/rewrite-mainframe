@@ -36,66 +36,66 @@ import java.util.List;
 @Value
 public class MacroCall implements Trait<Assembler.Instruction> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    public String getName() {
-        return getTree().getOperation().getText();
-    }
+	public String getName() {
+		return getTree().getOperation().getText();
+	}
 
-    /**
-     * The name field, which a linkage macro uses as the label of what it generates: {@code CLMSAVE}
-     * starts the control section its label names.
-     */
-    public String getLabel() {
-        return getTree().getSimpleName();
-    }
+	/**
+	 * The name field, which a linkage macro uses as the label of what it generates: {@code CLMSAVE}
+	 * starts the control section its label names.
+	 */
+	public String getLabel() {
+		return getTree().getSimpleName();
+	}
 
-    public List<String> getOperands() {
-        return getTree().getOperandTexts();
-    }
+	public List<String> getOperands() {
+		return getTree().getOperandTexts();
+	}
 
-    public @Nullable String getOperand(String keyword) {
-        return getTree().getParameterValue(keyword);
-    }
+	public @Nullable String getOperand(String keyword) {
+		return getTree().getParameterValue(keyword);
+	}
 
-    public int getLine() {
-        return Statements.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Statements.lineOf(cursor, getTree().getOperation());
+	}
 
-    /**
-     * Whether one of these library members defines the macro, which is what makes it the shop's rather
-     * than IBM's. Members are named as a library names them, without an extension.
-     */
-    public boolean isDefinedBy(Collection<String> members) {
-        for (String member : members) {
-            if (member.equalsIgnoreCase(getName())) {
-                return true;
-            }
-        }
-        return false;
-    }
+	/**
+	 * Whether one of these library members defines the macro, which is what makes it the shop's rather
+	 * than IBM's. Members are named as a library names them, without an extension.
+	 */
+	public boolean isDefinedBy(Collection<String> members) {
+		for (String member : members) {
+			if (member.equalsIgnoreCase(getName())) {
+				return true;
+			}
+		}
+		return false;
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<MacroCall> {
+	public static class Matcher extends SimpleTraitMatcher<MacroCall> {
 
-        @Override
-        protected @Nullable MacroCall test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (!(value instanceof Assembler.Instruction)) {
-                return null;
-            }
-            Assembler.Instruction instruction = (Assembler.Instruction) value;
-            // A prototype names the macro rather than invoking it. Read as an invocation, every macro
-            // library member reports one call of itself.
-            if (!Operations.isMacro(instruction.getOperation().getText()) ||
-                MacroDefinition.isPrototype(cursor)) {
-                return null;
-            }
-            return new MacroCall(cursor);
-        }
-    }
+		@Override
+		protected @Nullable MacroCall test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (!(value instanceof Assembler.Instruction)) {
+				return null;
+			}
+			Assembler.Instruction instruction = (Assembler.Instruction) value;
+			// A prototype names the macro rather than invoking it. Read as an invocation, every macro
+			// library member reports one call of itself.
+			if (!Operations.isMacro(instruction.getOperation().getText()) ||
+				MacroDefinition.isPrototype(cursor)) {
+				return null;
+			}
+			return new MacroCall(cursor);
+		}
+	}
 
-    @Override
-    public String toString() {
-        return getName() + " " + getOperands();
-    }
+	@Override
+	public String toString() {
+		return getName() + " " + getOperands();
+	}
 }

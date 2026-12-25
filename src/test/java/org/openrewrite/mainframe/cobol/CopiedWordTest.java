@@ -34,117 +34,117 @@ import static org.openrewrite.test.RewriteTest.toRecipe;
 /// CLI omits node ids from a build LST and regenerates them on read.
 class CopiedWordTest implements RewriteTest {
 
-    private List<Cobol.Word> reachedWords(String source) {
-        var reached = new ArrayList<Cobol.Word>();
-        rewriteRun(
-          spec -> spec.recipe(toRecipe(() -> new CobolIsoVisitor<ExecutionContext>() {
-              @Override
-              public Cobol.Word visitWord(Cobol.Word word, ExecutionContext ctx) {
-                  reached.add(word);
-                  return super.visitWord(word, ctx);
-              }
-          })),
-          cobol(source)
-        );
-        return reached;
-    }
+	private List<Cobol.Word> reachedWords(String source) {
+		var reached = new ArrayList<Cobol.Word>();
+		rewriteRun(
+			spec -> spec.recipe(toRecipe(() -> new CobolIsoVisitor<ExecutionContext>() {
+				@Override
+				public Cobol.Word visitWord(Cobol.Word word, ExecutionContext ctx) {
+					reached.add(word);
+					return super.visitWord(word, ctx);
+				}
+			})),
+			cobol(source)
+		);
+		return reached;
+	}
 
-    private List<Cobol.Word> copiedWords(String source) {
-        var copied = new ArrayList<Cobol.Word>();
-        for (Cobol.Word word : reachedWords(source)) {
-            if (!word.getWord().isEmpty() && word.getMarkers().findFirst(CopiedWord.class).isPresent()) {
-                copied.add(word);
-            }
-        }
-        return copied;
-    }
+	private List<Cobol.Word> copiedWords(String source) {
+		var copied = new ArrayList<Cobol.Word>();
+		for (Cobol.Word word : reachedWords(source)) {
+			if (!word.getWord().isEmpty() && word.getMarkers().findFirst(CopiedWord.class).isPresent()) {
+				copied.add(word);
+			}
+		}
+		return copied;
+	}
 
-    private static String copybook(Cobol.Word word) {
-        return word.getMarkers().findFirst(CopiedWord.class).orElseThrow(IllegalStateException::new).getCopybook();
-    }
+	private static String copybook(Cobol.Word word) {
+		return word.getMarkers().findFirst(CopiedWord.class).orElseThrow(IllegalStateException::new).getCopybook();
+	}
 
-    private Map<String, String> copybookByWord(String source) {
-        var byWord = new LinkedHashMap<String, String>();
-        copiedWords(source).forEach(word -> byWord.put(word.getWord(), copybook(word)));
-        return byWord;
-    }
+	private Map<String, String> copybookByWord(String source) {
+		var byWord = new LinkedHashMap<String, String>();
+		copiedWords(source).forEach(word -> byWord.put(word.getWord(), copybook(word)));
+		return byWord;
+	}
 
-    @Test
-    void namesTheCopybookAWordCameFrom() {
-        assertThat(copybookByWord(
-          """
-            000000 IDENTIFICATION DIVISION.                                         *
-                   PROGRAM-ID. IC109A.                                              *
-                   DATA DIVISION.                                                   *
-                   LINKAGE SECTION.                                                 *
-                       01  GRP-01.                                                  *
-                           COPY INCEPTION_3.                                        *
-            """
-        )).containsEntry("SUB-CALLED", "INCEPTION_3")
-          .containsEntry("DN1", "INCEPTION_3");
-    }
+	@Test
+	void namesTheCopybookAWordCameFrom() {
+		assertThat(copybookByWord(
+			"""
+				000000 IDENTIFICATION DIVISION.                                         *
+				       PROGRAM-ID. IC109A.                                              *
+				       DATA DIVISION.                                                   *
+				       LINKAGE SECTION.                                                 *
+				           01  GRP-01.                                                  *
+				               COPY INCEPTION_3.                                        *
+				"""
+		)).containsEntry("SUB-CALLED", "INCEPTION_3")
+			.containsEntry("DN1", "INCEPTION_3");
+	}
 
-    /// The innermost copybook, not the one the program named. INCEPTION copies INCEPTION_2, which
-    /// copies INCEPTION_3, and the fields are declared in the last of those — which is the file
-    /// somebody changing them would open.
-    @Test
-    void namesTheCopybookThatDeclaredIt() {
-        assertThat(copybookByWord(
-          """
-            000000 IDENTIFICATION DIVISION.                                         *
-                   PROGRAM-ID. IC109A.                                              *
-                   DATA DIVISION.                                                   *
-                   LINKAGE SECTION.                                                 *
-                       01  GRP-01.                                                  *
-                           COPY INCEPTION.                                          *
-            """
-        )).containsEntry("SUB-CALLED", "INCEPTION_3")
-          .containsEntry("DN1", "INCEPTION_3");
-    }
+	/// The innermost copybook, not the one the program named. INCEPTION copies INCEPTION_2, which
+	// copies INCEPTION_3, and the fields are declared in the last of those — which is the file
+	// somebody changing them would open.
+	@Test
+	void namesTheCopybookThatDeclaredIt() {
+		assertThat(copybookByWord(
+			"""
+				000000 IDENTIFICATION DIVISION.                                         *
+				       PROGRAM-ID. IC109A.                                              *
+				       DATA DIVISION.                                                   *
+				       LINKAGE SECTION.                                                 *
+				           01  GRP-01.                                                  *
+				               COPY INCEPTION.                                          *
+				"""
+		)).containsEntry("SUB-CALLED", "INCEPTION_3")
+			.containsEntry("DN1", "INCEPTION_3");
+	}
 
-    @Test
-    void visitReachesCopybookTextOnlyAsCopiedWords() {
-        var reached = reachedWords(
-          """
-            000000 IDENTIFICATION DIVISION.                                         *
-                   PROGRAM-ID. IC109A.                                              *
-                   DATA DIVISION.                                                   *
-                   LINKAGE SECTION.                                                 *
-                       01  GRP-01.                                                  *
-                           COPY INCEPTION_3.                                        *
-                       01  GRP-02.                                                  *
-                           COPY INCEPTION.                                          *
-                       01  GRP-03.                                                  *
-                           COPY USE_COPY_AND_INCLUDE.                               *
-            """
-        );
-        // GRP-01 copies INCEPTION_3 directly and GRP-02 through INCEPTION and INCEPTION_2.
-        assertThat(reached).filteredOn(word -> "DN1".equals(word.getWord())).hasSize(2)
-          .allSatisfy(word -> assertThat(copybook(word)).isEqualTo("INCEPTION_3"));
-        // Only statements written inside a copybook name these two.
-        assertThat(reached).extracting(Cobol.Word::getWord).doesNotContain("INCEPTION_2", "EMPTY_INCLUDE");
-    }
+	@Test
+	void visitReachesCopybookTextOnlyAsCopiedWords() {
+		var reached = reachedWords(
+			"""
+				000000 IDENTIFICATION DIVISION.                                         *
+				       PROGRAM-ID. IC109A.                                              *
+				       DATA DIVISION.                                                   *
+				       LINKAGE SECTION.                                                 *
+				           01  GRP-01.                                                  *
+				               COPY INCEPTION_3.                                        *
+				           01  GRP-02.                                                  *
+				               COPY INCEPTION.                                          *
+				           01  GRP-03.                                                  *
+				               COPY USE_COPY_AND_INCLUDE.                               *
+				"""
+		);
+		// GRP-01 copies INCEPTION_3 directly and GRP-02 through INCEPTION and INCEPTION_2.
+		assertThat(reached).filteredOn(word -> "DN1".equals(word.getWord())).hasSize(2)
+			.allSatisfy(word -> assertThat(copybook(word)).isEqualTo("INCEPTION_3"));
+		// Only statements written inside a copybook name these two.
+		assertThat(reached).extracting(Cobol.Word::getWord).doesNotContain("INCEPTION_2", "EMPTY_INCLUDE");
+	}
 
-    @Test
-    void wordsCopiedTogetherShareTheirMarkers() {
-        var markersByCopybook = new LinkedHashMap<String, Set<Markers>>();
-        for (Cobol.Word word : copiedWords(
-          """
-            000000 IDENTIFICATION DIVISION.                                         *
-                   PROGRAM-ID. IC109A.                                              *
-                   DATA DIVISION.                                                   *
-                   LINKAGE SECTION.                                                 *
-                       01  GRP-01.                                                  *
-                           COPY INCEPTION_3.                                        *
-                   PROCEDURE DIVISION.                                              *
-                   MAIN-PARA.                                                       *
-                       COPY KSM31.                                                  *
-            """
-        )) {
-            markersByCopybook.computeIfAbsent(copybook(word),
-              k -> newSetFromMap(new IdentityHashMap<>())).add(word.getMarkers());
-        }
-        assertThat(markersByCopybook).containsOnlyKeys("INCEPTION_3", "KSM31")
-          .allSatisfy((copybook, markers) -> assertThat(markers).as(copybook).hasSize(1));
-    }
+	@Test
+	void wordsCopiedTogetherShareTheirMarkers() {
+		var markersByCopybook = new LinkedHashMap<String, Set<Markers>>();
+		for (Cobol.Word word : copiedWords(
+			"""
+				000000 IDENTIFICATION DIVISION.                                         *
+				       PROGRAM-ID. IC109A.                                              *
+				       DATA DIVISION.                                                   *
+				       LINKAGE SECTION.                                                 *
+				           01  GRP-01.                                                  *
+				               COPY INCEPTION_3.                                        *
+				       PROCEDURE DIVISION.                                              *
+				       MAIN-PARA.                                                       *
+				           COPY KSM31.                                                  *
+				"""
+		)) {
+			markersByCopybook.computeIfAbsent(copybook(word),
+				k -> newSetFromMap(new IdentityHashMap<>())).add(word.getMarkers());
+		}
+		assertThat(markersByCopybook).containsOnlyKeys("INCEPTION_3", "KSM31")
+			.allSatisfy((copybook, markers) -> assertThat(markers).as(copybook).hasSize(1));
+	}
 }

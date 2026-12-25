@@ -28,41 +28,41 @@ import java.util.function.Consumer;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Assertions {
 
-    static void customizeExecutionContext(ExecutionContext ctx) {
-    }
+	static void customizeExecutionContext(ExecutionContext ctx) {
+	}
 
-    public static SourceSpecs jcl(@Nullable String before) {
-        return jcl(before, s -> {
-        });
-    }
+	public static SourceSpecs jcl(@Nullable String before) {
+		return jcl(before, s -> {
+		});
+	}
 
-    public static SourceSpecs jcl(@Nullable String before, Consumer<SourceSpec<Jcl.CompilationUnit>> spec) {
-        SourceSpec<Jcl.CompilationUnit> jcl = new SourceSpec<>(
-                Jcl.CompilationUnit.class, null, JclParser.builder(), before,
-                SourceSpec.ValidateSource.noop,
-                Assertions::customizeExecutionContext);
-        acceptSpec(spec, jcl);
-        return jcl;
-    }
+	public static SourceSpecs jcl(@Nullable String before, Consumer<SourceSpec<Jcl.CompilationUnit>> spec) {
+		SourceSpec<Jcl.CompilationUnit> jcl = new SourceSpec<>(
+			Jcl.CompilationUnit.class, null, JclParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			Assertions::customizeExecutionContext);
+		acceptSpec(spec, jcl);
+		return jcl;
+	}
 
-    public static SourceSpecs jcl(@Nullable String before, @Nullable String after) {
-        return jcl(before, after, s -> {
-        });
-    }
+	public static SourceSpecs jcl(@Nullable String before, @Nullable String after) {
+		return jcl(before, after, s -> {
+		});
+	}
 
-    public static SourceSpecs jcl(@Nullable String before, @Nullable String after,
-                                    Consumer<SourceSpec<Jcl.CompilationUnit>> spec) {
-        SourceSpec<Jcl.CompilationUnit> jcl = new SourceSpec<>(
-                Jcl.CompilationUnit.class, null, JclParser.builder(), before,
-                        SourceSpec.ValidateSource.noop,
-                        Assertions::customizeExecutionContext).after(s -> after);
-        acceptSpec(spec, jcl);
-        return jcl;
-    }
+	public static SourceSpecs jcl(@Nullable String before, @Nullable String after,
+		Consumer<SourceSpec<Jcl.CompilationUnit>> spec) {
+		SourceSpec<Jcl.CompilationUnit> jcl = new SourceSpec<>(
+			Jcl.CompilationUnit.class, null, JclParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			Assertions::customizeExecutionContext).after(s -> after);
+		acceptSpec(spec, jcl);
+		return jcl;
+	}
 
-    private static void acceptSpec(Consumer<SourceSpec<Jcl.CompilationUnit>> spec, SourceSpec<Jcl.CompilationUnit> kotlin) {
-        Consumer<Jcl.CompilationUnit> userSuppliedAfterRecipe = kotlin.getAfterRecipe();
-        kotlin.afterRecipe(userSuppliedAfterRecipe::accept);
-        spec.accept(kotlin);
-    }
+	private static void acceptSpec(Consumer<SourceSpec<Jcl.CompilationUnit>> spec, SourceSpec<Jcl.CompilationUnit> kotlin) {
+		Consumer<Jcl.CompilationUnit> userSuppliedAfterRecipe = kotlin.getAfterRecipe();
+		kotlin.afterRecipe(userSuppliedAfterRecipe::accept);
+		spec.accept(kotlin);
+	}
 }

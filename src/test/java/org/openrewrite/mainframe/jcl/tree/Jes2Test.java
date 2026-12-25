@@ -22,10 +22,10 @@ import static org.openrewrite.mainframe.jcl.tree.ParserAssertions.jcl;
 
 class Jes2Test implements RewriteTest {
 
-    @Test
-    void statement() {
-        rewriteRun(
-          jcl("/*JOBPARM")
-        );
-    }
+	@Test
+	void statement() {
+		rewriteRun(
+			jcl("/*JOBPARM")
+		);
+	}
 }

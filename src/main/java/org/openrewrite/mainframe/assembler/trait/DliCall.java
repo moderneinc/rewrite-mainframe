@@ -47,170 +47,170 @@ import static java.util.Collections.emptyList;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class DliCall implements Trait<Assembler.Instruction> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The language interface called: {@code ASMTDLI}, {@code CBLTDLI}, {@code AIBTDLI},
-     * {@code CEETDLI} or {@code PLITDLI}.
-     */
-    String iface;
+	/**
+	 * The language interface called: {@code ASMTDLI}, {@code CBLTDLI}, {@code AIBTDLI},
+	 * {@code CEETDLI} or {@code PLITDLI}.
+	 */
+	String iface;
 
-    /**
-     * The DL/I function, upper cased and trimmed of the padding the four byte code carries:
-     * {@code GHN}, {@code DLET}, {@code ISRT}. Null where the constant the first argument names is not
-     * declared in this member.
-     */
-    @Nullable
-    String function;
+	/**
+	 * The DL/I function, upper cased and trimmed of the padding the four byte code carries:
+	 * {@code GHN}, {@code DLET}, {@code ISRT}. Null where the constant the first argument names is not
+	 * declared in this member.
+	 */
+	@Nullable
+	String function;
 
-    /**
-     * The name of the first argument as written, whether or not {@link #function} could be read
-     * from it.
-     */
-    String functionOperand;
+	/**
+	 * The name of the first argument as written, whether or not {@link #function} could be read
+	 * from it.
+	 */
+	String functionOperand;
 
-    /**
-     * The PCB argument as written: a name, or {@code (R11)} for a mask already addressed by a
-     * register.
-     */
-    @Nullable
-    String pcb;
+	/**
+	 * The PCB argument as written: a name, or {@code (R11)} for a mask already addressed by a
+	 * register.
+	 */
+	@Nullable
+	String pcb;
 
-    /**
-     * The I/O area argument, into or out of which the segment is moved.
-     */
-    @Nullable
-    String ioArea;
+	/**
+	 * The I/O area argument, into or out of which the segment is moved.
+	 */
+	@Nullable
+	String ioArea;
 
-    /**
-     * Segment search argument names, in order.
-     */
-    List<String> ssas;
+	/**
+	 * Segment search argument names, in order.
+	 */
+	List<String> ssas;
 
-    /**
-     * Segment names read from the SSAs, which hold the name in their first eight bytes. Empty for a
-     * call that passes none — a {@code DLET} takes the segment the {@code GHN} before it held.
-     */
-    List<String> segments;
+	/**
+	 * Segment names read from the SSAs, which hold the name in their first eight bytes. Empty for a
+	 * call that passes none — a {@code DLET} takes the segment the {@code GHN} before it held.
+	 */
+	List<String> segments;
 
-    /**
-     * The segment each of {@link #getSsas()} names, in the same order, with null where an SSA's
-     * constant is not declared in this member. {@link #getSegments()} is these less the nulls.
-     */
-    List<@Nullable String> ssaSegments;
+	/**
+	 * The segment each of {@link #getSsas()} names, in the same order, with null where an SSA's
+	 * constant is not declared in this member. {@link #getSegments()} is these less the nulls.
+	 */
+	List<@Nullable String> ssaSegments;
 
-    /**
-     * The register the PCB is addressed by, without the parentheses, or null where the call names the
-     * mask.
-     */
-    public @Nullable String getPcbRegister() {
-        return pcb != null && pcb.startsWith("(") && pcb.endsWith(")") ?
-                pcb.substring(1, pcb.length() - 1) : null;
-    }
+	/**
+	 * The register the PCB is addressed by, without the parentheses, or null where the call names the
+	 * mask.
+	 */
+	public @Nullable String getPcbRegister() {
+		return pcb != null && pcb.startsWith("(") && pcb.endsWith(")") ?
+			pcb.substring(1, pcb.length() - 1) : null;
+	}
 
-    /**
-     * What this call does to the database, by the same reading COBOL's DL/I calls get.
-     */
-    public Access getAccess() {
-        return Access.of(function);
-    }
+	/**
+	 * What this call does to the database, by the same reading COBOL's DL/I calls get.
+	 */
+	public Access getAccess() {
+		return Access.of(function);
+	}
 
-    public int getLine() {
-        return Statements.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Statements.lineOf(cursor, getTree().getOperation());
+	}
 
-    /**
-     * The DL/I language interfaces. A program written in assembler calls {@code ASMTDLI}; the others
-     * appear where assembler is sharing a load module with another language.
-     */
-    private static final Set<String> INTERFACES = new HashSet<>(Arrays.asList(
-            "ASMTDLI", "CBLTDLI", "AIBTDLI", "CEETDLI", "PLITDLI"));
+	/**
+	 * The DL/I language interfaces. A program written in assembler calls {@code ASMTDLI}; the others
+	 * appear where assembler is sharing a load module with another language.
+	 */
+	private static final Set<String> INTERFACES = new HashSet<>(Arrays.asList(
+		"ASMTDLI", "CBLTDLI", "AIBTDLI", "CEETDLI", "PLITDLI"));
 
-    /**
-     * Whether a called name is the DL/I language interface rather than a program of the estate.
-     */
-    public static boolean isInterface(String name) {
-        return INTERFACES.contains(name.toUpperCase(Locale.ROOT));
-    }
+	/**
+	 * Whether a called name is the DL/I language interface rather than a program of the estate.
+	 */
+	public static boolean isInterface(String name) {
+		return INTERFACES.contains(name.toUpperCase(Locale.ROOT));
+	}
 
-    /**
-     * The bytes of an SSA the segment name occupies.
-     */
-    private static final int SEGMENT_NAME_LENGTH = 8;
+	/**
+	 * The bytes of an SSA the segment name occupies.
+	 */
+	private static final int SEGMENT_NAME_LENGTH = 8;
 
-    public static class Matcher extends SimpleTraitMatcher<DliCall> {
+	public static class Matcher extends SimpleTraitMatcher<DliCall> {
 
-        @Override
-        protected @Nullable DliCall test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (!(value instanceof Assembler.Instruction)) {
-                return null;
-            }
-            Assembler.Instruction call = (Assembler.Instruction) value;
-            if (!call.isOperation("CALL")) {
-                return null;
-            }
-            String target = call.getOperandText(0);
-            if (target == null || !isInterface(target)) {
-                return null;
-            }
+		@Override
+		protected @Nullable DliCall test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (!(value instanceof Assembler.Instruction)) {
+				return null;
+			}
+			Assembler.Instruction call = (Assembler.Instruction) value;
+			if (!call.isOperation("CALL")) {
+				return null;
+			}
+			String target = call.getOperandText(0);
+			if (target == null || !isInterface(target)) {
+				return null;
+			}
 
-            List<String> arguments = argumentsOf(call);
-            if (arguments.isEmpty()) {
-                return null;
-            }
-            String functionOperand = arguments.get(0);
-            String function = Statements.constantOf(cursor, functionOperand);
-            List<String> ssas = arguments.size() > 3 ?
-                    new ArrayList<>(arguments.subList(3, arguments.size())) : emptyList();
-            List<@Nullable String> ssaSegments = segmentsOf(cursor, ssas);
-            List<String> segments = new ArrayList<>(ssaSegments.size());
-            for (String segment : ssaSegments) {
-                if (segment != null) {
-                    segments.add(segment);
-                }
-            }
-            return new DliCall(cursor, target.toUpperCase(Locale.ROOT),
-                    function == null ? null : function.trim().toUpperCase(Locale.ROOT),
-                    functionOperand,
-                    arguments.size() > 1 ? arguments.get(1) : null,
-                    arguments.size() > 2 ? arguments.get(2) : null,
-                    ssas, segments, ssaSegments);
-        }
-    }
+			List<String> arguments = argumentsOf(call);
+			if (arguments.isEmpty()) {
+				return null;
+			}
+			String functionOperand = arguments.get(0);
+			String function = Statements.constantOf(cursor, functionOperand);
+			List<String> ssas = arguments.size() > 3 ?
+				new ArrayList<>(arguments.subList(3, arguments.size())) : emptyList();
+			List<@Nullable String> ssaSegments = segmentsOf(cursor, ssas);
+			List<String> segments = new ArrayList<>(ssaSegments.size());
+			for (String segment : ssaSegments) {
+				if (segment != null) {
+					segments.add(segment);
+				}
+			}
+			return new DliCall(cursor, target.toUpperCase(Locale.ROOT),
+				function == null ? null : function.trim().toUpperCase(Locale.ROOT),
+				functionOperand,
+				arguments.size() > 1 ? arguments.get(1) : null,
+				arguments.size() > 2 ? arguments.get(2) : null,
+				ssas, segments, ssaSegments);
+		}
+	}
 
-    /**
-     * The parenthesised argument list, which is the one operand of the call that is a list.
-     */
-    private static List<String> argumentsOf(Assembler.Instruction call) {
-        for (Assembler.Operand operand : call.getParameters()) {
-            String text = operand.getText();
-            if (text.startsWith("(") && text.endsWith(")")) {
-                return operand.getMembers();
-            }
-        }
-        return emptyList();
-    }
+	/**
+	 * The parenthesised argument list, which is the one operand of the call that is a list.
+	 */
+	private static List<String> argumentsOf(Assembler.Instruction call) {
+		for (Assembler.Operand operand : call.getParameters()) {
+			String text = operand.getText();
+			if (text.startsWith("(") && text.endsWith(")")) {
+				return operand.getMembers();
+			}
+		}
+		return emptyList();
+	}
 
-    /**
-     * The segment each SSA names, from the constant it is built out of, or null where there is none
-     * to read. An SSA holds the segment name in its first eight bytes, so a member that declares the
-     * SSA says which segment the call asked for.
-     */
-    private static List<@Nullable String> segmentsOf(Cursor cursor, List<String> ssas) {
-        List<@Nullable String> segments = new ArrayList<>(ssas.size());
-        for (String ssa : ssas) {
-            String constant = Statements.constantOf(cursor, ssa);
-            String name = constant == null ? "" : (constant.length() > SEGMENT_NAME_LENGTH ?
-                    constant.substring(0, SEGMENT_NAME_LENGTH) : constant).trim().toUpperCase(Locale.ROOT);
-            segments.add(name.isEmpty() ? null : name);
-        }
-        return segments;
-    }
+	/**
+	 * The segment each SSA names, from the constant it is built out of, or null where there is none
+	 * to read. An SSA holds the segment name in its first eight bytes, so a member that declares the
+	 * SSA says which segment the call asked for.
+	 */
+	private static List<@Nullable String> segmentsOf(Cursor cursor, List<String> ssas) {
+		List<@Nullable String> segments = new ArrayList<>(ssas.size());
+		for (String ssa : ssas) {
+			String constant = Statements.constantOf(cursor, ssa);
+			String name = constant == null ? "" : (constant.length() > SEGMENT_NAME_LENGTH ?
+				constant.substring(0, SEGMENT_NAME_LENGTH) : constant).trim().toUpperCase(Locale.ROOT);
+			segments.add(name.isEmpty() ? null : name);
+		}
+		return segments;
+	}
 
-    @Override
-    public String toString() {
-        return iface + " " + (function == null ? functionOperand : function) +
-               (pcb == null ? "" : " via " + pcb) + (segments.isEmpty() ? "" : " " + segments);
-    }
+	@Override
+	public String toString() {
+		return iface + " " + (function == null ? functionOperand : function) +
+			(pcb == null ? "" : " via " + pcb) + (segments.isEmpty() ? "" : " " + segments);
+	}
 }

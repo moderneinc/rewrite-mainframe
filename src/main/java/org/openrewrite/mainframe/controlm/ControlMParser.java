@@ -42,111 +42,112 @@ import java.util.stream.Stream;
 
 public class ControlMParser implements Parser {
 
-    /**
-     * {@code .ctms} is a job-definition panel as the z/OS screen browses it; {@code .controlm} is
-     * what {@code exportdeftable} and {@code exportdefcal} write.
-     */
-    public static final List<String> CONTROL_M_FILE_EXTENSIONS = Arrays.asList(".ctms", ".controlm");
+	/**
+	 * {@code .ctms} is a job-definition panel as the z/OS screen browses it; {@code .controlm} is
+	 * what {@code exportdeftable} and {@code exportdefcal} write.
+	 */
+	public static final List<String> CONTROL_M_FILE_EXTENSIONS = Arrays.asList(".ctms", ".controlm");
 
-    @Override
-    public Stream<SourceFile> parseInputs(Iterable<Input> sourceFiles, @Nullable Path relativeTo, ExecutionContext ctx) {
-        ParsingExecutionContextView pctx = ParsingExecutionContextView.view(ctx);
-        ParsingEventListener parsingListener = pctx.getParsingListener();
-        Stream<Input> accepted = acceptedInputs(sourceFiles);
+	@Override
+	public Stream<SourceFile> parseInputs(Iterable<Input> sourceFiles, @Nullable Path relativeTo, ExecutionContext ctx) {
+		ParsingExecutionContextView pctx = ParsingExecutionContextView.view(ctx);
+		ParsingEventListener parsingListener = pctx.getParsingListener();
+		Stream<Input> accepted = acceptedInputs(sourceFiles);
 
-        return accepted
-                .map(sourceFile -> {
-                    Timer.Builder timer = Timer.builder("rewrite.parse")
-                            .description("The time spent parsing a Control-M file")
-                            .tag("file.type", "Control-M");
-                    Timer.Sample sample = Timer.start();
-                    Path path = sourceFile.getRelativePath(relativeTo);
-                    try {
-                        EncodingDetectingInputStream is = sourceFile.getSource(ctx);
-                        String sourceStr = is.readFully();
-                        ControlM.CompilationUnit cu;
-                        if (ExportReader.isExport(sourceStr)) {
-                            cu = new ExportReader(
-                                    path,
-                                    sourceFile.getFileAttributes(),
-                                    sourceStr,
-                                    is.getCharset(),
-                                    is.isCharsetBomMarked()
-                            ).read();
-                        } else {
-                            String processedStr = ControlMLineReader.readLines(sourceStr);
-                            org.openrewrite.mainframe.controlm.internal.grammar.ControlMParser parser = new org.openrewrite.mainframe.controlm.internal.grammar.ControlMParser(new CommonTokenStream(new ControlMLexer(
-                                    CharStreams.fromString(processedStr))));
+		return accepted
+			.map(sourceFile -> {
+				Timer.Builder timer = Timer.builder("rewrite.parse")
+					.description("The time spent parsing a Control-M file")
+					.tag("file.type", "Control-M");
+				Timer.Sample sample = Timer.start();
+				Path path = sourceFile.getRelativePath(relativeTo);
+				try {
+					EncodingDetectingInputStream is = sourceFile.getSource(ctx);
+					String sourceStr = is.readFully();
+					ControlM.CompilationUnit cu;
+					if (ExportReader.isExport(sourceStr)) {
+						cu = new ExportReader(
+							path,
+							sourceFile.getFileAttributes(),
+							sourceStr,
+							is.getCharset(),
+							is.isCharsetBomMarked()
+						).read();
+					}
+					else {
+						String processedStr = ControlMLineReader.readLines(sourceStr);
+						org.openrewrite.mainframe.controlm.internal.grammar.ControlMParser parser = new org.openrewrite.mainframe.controlm.internal.grammar.ControlMParser(new CommonTokenStream(new ControlMLexer(
+							CharStreams.fromString(processedStr))));
 
-                            parser.removeErrorListeners();
-                            parser.addErrorListener(new ControlMParser.ForwardingErrorListener(sourceFile.getPath(), ctx));
-                            PredictionListener.addTo(parser, ctx);
+						parser.removeErrorListeners();
+						parser.addErrorListener(new ControlMParser.ForwardingErrorListener(sourceFile.getPath(), ctx));
+						PredictionListener.addTo(parser, ctx);
 
-                            cu = new ControlMParserVisitor(
-                                    path,
-                                    sourceFile.getFileAttributes(),
-                                    sourceStr,
-                                    is.getCharset(),
-                                    is.isCharsetBomMarked()
-                            ).visitCompilationUnit(parser.compilationUnit());
-                        }
+						cu = new ControlMParserVisitor(
+							path,
+							sourceFile.getFileAttributes(),
+							sourceStr,
+							is.getCharset(),
+							is.isCharsetBomMarked()
+						).visitCompilationUnit(parser.compilationUnit());
+					}
 
-                        sample.stop(MetricsHelper.successTags(timer).register(Metrics.globalRegistry));
-                        parsingListener.parsed(sourceFile, cu);
-                        return requirePrintEqualsInput(cu, sourceFile, relativeTo, ctx);
-                    } catch (Throwable t) {
-                        sample.stop(MetricsHelper.errorTags(timer, t).register(Metrics.globalRegistry));
-                        return ParseError.build(this, sourceFile, relativeTo, pctx, t);
-                    }
-                });
-    }
+					sample.stop(MetricsHelper.successTags(timer).register(Metrics.globalRegistry));
+					parsingListener.parsed(sourceFile, cu);
+					return requirePrintEqualsInput(cu, sourceFile, relativeTo, ctx);
+				} catch (Throwable t) {
+					sample.stop(MetricsHelper.errorTags(timer, t).register(Metrics.globalRegistry));
+					return ParseError.build(this, sourceFile, relativeTo, pctx, t);
+				}
+			});
+	}
 
-    @Override
-    public boolean accept(Path path) {
-        String name = path.toString().toLowerCase();
-        for (String extension : CONTROL_M_FILE_EXTENSIONS) {
-            if (name.endsWith(extension)) {
-                return true;
-            }
-        }
-        return false;
-    }
+	@Override
+	public boolean accept(Path path) {
+		String name = path.toString().toLowerCase();
+		for (String extension : CONTROL_M_FILE_EXTENSIONS) {
+			if (name.endsWith(extension)) {
+				return true;
+			}
+		}
+		return false;
+	}
 
-    @Override
-    public Path sourcePathFromSourceText(Path prefix, String sourceCode) {
-        return prefix.resolve("file.ctms");
-    }
+	@Override
+	public Path sourcePathFromSourceText(Path prefix, String sourceCode) {
+		return prefix.resolve("file.ctms");
+	}
 
 	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	private static class ForwardingErrorListener extends BaseErrorListener {
-        private final Path sourcePath;
-        private final ExecutionContext ctx;
+		private final Path sourcePath;
+		private final ExecutionContext ctx;
 
-        @Override
-        public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol,
-                                int line, int charPositionInLine, String msg, RecognitionException e) {
-            ctx.getOnError().accept(new ControlMParsingException(sourcePath,
-                    String.format("Syntax error in %s at line %d:%d %s.", sourcePath, line, charPositionInLine, msg), e));
-        }
-    }
+		@Override
+		public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol,
+			int line, int charPositionInLine, String msg, RecognitionException e) {
+			ctx.getOnError().accept(new ControlMParsingException(sourcePath,
+				String.format("Syntax error in %s at line %d:%d %s.", sourcePath, line, charPositionInLine, msg), e));
+		}
+	}
 
-    public static ControlMParser.Builder builder() {
-        return new ControlMParser.Builder();
-    }
+	public static ControlMParser.Builder builder() {
+		return new ControlMParser.Builder();
+	}
 
-    public static class Builder extends org.openrewrite.Parser.Builder {
-        public Builder() {
-            super(ControlM.CompilationUnit.class);
-        }
+	public static class Builder extends org.openrewrite.Parser.Builder {
+		public Builder() {
+			super(ControlM.CompilationUnit.class);
+		}
 
-        @Override
-        public ControlMParser build() {
-            return new ControlMParser();
-        }
+		@Override
+		public ControlMParser build() {
+			return new ControlMParser();
+		}
 
-        @Override
-        public String getDslName() {
-            return "controlm";
-        }
-    }
+		@Override
+		public String getDslName() {
+			return "controlm";
+		}
+	}
 }

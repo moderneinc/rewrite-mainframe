@@ -33,5 +33,5 @@ import java.util.UUID;
 @Value
 @With
 public class Semicolon implements Marker {
-    UUID id;
+	UUID id;
 }

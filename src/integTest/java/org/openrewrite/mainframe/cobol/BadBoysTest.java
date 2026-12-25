@@ -26,17 +26,17 @@ import static org.openrewrite.mainframe.cobol.Assertions.preprocessor;
 
 class BadBoysTest extends CobolTest {
 
-    @Test
-    void NC246A() {
-        rewriteRun(
+	@Test
+	void NC246A() {
+		rewriteRun(
 //          cobol(getNistResource("NC246A.CBL")),
-          preprocessor(
-            getNistResource("NC246A.CBL"),
-            spec -> spec.beforeRecipe(cu -> {
-                var cobolParserOutput = new PrintOutputCapture<ExecutionContext>(new InMemoryExecutionContext());
-                var printWithoutColumns = new CobolPreprocessorOutputSourcePrinter<ExecutionContext>(CobolDialect.ibmAnsi85(), false);
-                printWithoutColumns.visit(cu, cobolParserOutput);
-            }))
-        );
-    }
+			preprocessor(
+				getNistResource("NC246A.CBL"),
+				spec -> spec.beforeRecipe(cu -> {
+					var cobolParserOutput = new PrintOutputCapture<ExecutionContext>(new InMemoryExecutionContext());
+					var printWithoutColumns = new CobolPreprocessorOutputSourcePrinter<ExecutionContext>(CobolDialect.ibmAnsi85(), false);
+					printWithoutColumns.visit(cu, cobolParserOutput);
+				}))
+		);
+	}
 }

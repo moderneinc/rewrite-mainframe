@@ -33,40 +33,40 @@ import static java.util.Collections.synchronizedMap;
 @EqualsAndHashCode
 @JsonIdentityInfo(generator = ObjectIdGenerators.IntSequenceGenerator.class, property = "@ref")
 public class Space {
-    public static final Space EMPTY = new Space("");
+	public static final Space EMPTY = new Space("");
 
-    @Nullable
-    private final String whitespace;
+	@Nullable
+	private final String whitespace;
 
-    /*
+	/*
      * Most occurrences of spaces will have no comments or markers and will be repeated frequently throughout a source file.
      * e.g.: a single space between keywords, or the common indentation of every line in a block.
      * So use flyweights to avoid storing many instances of functionally identical spaces
      */
-    private static final Map<String, Space> flyweights = synchronizedMap(new WeakHashMap<>());
+	private static final Map<String, Space> flyweights = synchronizedMap(new WeakHashMap<>());
 
-    private Space(@Nullable String whitespace) {
-        this.whitespace = whitespace == null || whitespace.isEmpty() ? null : whitespace;
-    }
+	private Space(@Nullable String whitespace) {
+		this.whitespace = whitespace == null || whitespace.isEmpty() ? null : whitespace;
+	}
 
-    /**
-     * The space for a range of a source string. An interned space is found without copying the range.
-     */
-    public static Space build(String source, int beginIndex, int endIndex) {
-        if (beginIndex == endIndex) {
-            return Space.EMPTY;
-        }
-        if (endIndex - beginIndex <= 100) {
-            Space existing = StringRange.get(flyweights, source, beginIndex, endIndex);
-            if (existing != null) {
-                return existing;
-            }
-        }
-        return build(source.substring(beginIndex, endIndex));
-    }
+	/**
+	 * The space for a range of a source string. An interned space is found without copying the range.
+	 */
+	public static Space build(String source, int beginIndex, int endIndex) {
+		if (beginIndex == endIndex) {
+			return Space.EMPTY;
+		}
+		if (endIndex - beginIndex <= 100) {
+			Space existing = StringRange.get(flyweights, source, beginIndex, endIndex);
+			if (existing != null) {
+				return existing;
+			}
+		}
+		return build(source.substring(beginIndex, endIndex));
+	}
 
-    @JsonCreator
-    public static Space build(@Nullable String whitespace) {
+	@JsonCreator
+	public static Space build(@Nullable String whitespace) {
 		if (whitespace == null || whitespace.isEmpty()) {
 			return Space.EMPTY;
 		}
@@ -76,11 +76,11 @@ public class Space {
 		return new Space(whitespace);
 	}
 
-    public String getIndent() {
-        return getWhitespaceIndent(whitespace);
-    }
+	public String getIndent() {
+		return getWhitespaceIndent(whitespace);
+	}
 
-    private String getWhitespaceIndent(@Nullable String whitespace) {
+	private String getWhitespaceIndent(@Nullable String whitespace) {
 		if (whitespace == null) {
 			return "";
 		}
@@ -94,83 +94,86 @@ public class Space {
 		return whitespace;
 	}
 
-    public String getWhitespace() {
-        return whitespace == null ? "" : whitespace;
-    }
+	public String getWhitespace() {
+		return whitespace == null ? "" : whitespace;
+	}
 
 
-    public Space withWhitespace(String whitespace) {
-        if (whitespace.isEmpty()) {
-            return Space.EMPTY;
-        }
+	public Space withWhitespace(String whitespace) {
+		if (whitespace.isEmpty()) {
+			return Space.EMPTY;
+		}
 
-        if (this.whitespace == null || whitespace.equals(this.whitespace)) {
-            return this;
-        }
-        return build(whitespace);
-    }
+		if (this.whitespace == null || whitespace.equals(this.whitespace)) {
+			return this;
+		}
+		return build(whitespace);
+	}
 
-    public boolean isEmpty() {
-        return this == EMPTY;
-    }
+	public boolean isEmpty() {
+		return this == EMPTY;
+	}
 
-    private static final String[] spaces = {
-            "·₁", "·₂", "·₃", "·₄", "·₅", "·₆", "·₇", "·₈", "·₉", "·₊"
-    };
+	private static final String[] spaces = {
+		"·₁", "·₂", "·₃", "·₄", "·₅", "·₆", "·₇", "·₈", "·₉", "·₊"
+	};
 
-    private static final String[] tabs = {
-            "-₁", "-₂", "-₃", "-₄", "-₅", "-₆", "-₇", "-₈", "-₉", "-₊"
-    };
+	private static final String[] tabs = {
+		"-₁", "-₂", "-₃", "-₄", "-₅", "-₆", "-₇", "-₈", "-₉", "-₊"
+	};
 
-    @Override
-    public String toString() {
-        StringBuilder printedWs = new StringBuilder();
-        int lastNewline = 0;
-        if (whitespace != null) {
-            char[] charArray = whitespace.toCharArray();
-            for (int i = 0; i < charArray.length; i++) {
-                char c = charArray[i];
-                if (c == '\n') {
-                    printedWs.append("\\n");
-                    lastNewline = i + 1;
-                } else if (c == '\r') {
-                    printedWs.append("\\r");
-                    lastNewline = i + 1;
-                } else if (c == ' ') {
-                    printedWs.append(spaces[(i - lastNewline) % 10]);
-                } else if (c == '\t') {
-                    printedWs.append(tabs[(i - lastNewline) % 10]);
-                }
-            }
-        }
+	@Override
+	public String toString() {
+		StringBuilder printedWs = new StringBuilder();
+		int lastNewline = 0;
+		if (whitespace != null) {
+			char[] charArray = whitespace.toCharArray();
+			for (int i = 0; i < charArray.length; i++) {
+				char c = charArray[i];
+				if (c == '\n') {
+					printedWs.append("\\n");
+					lastNewline = i + 1;
+				}
+				else if (c == '\r') {
+					printedWs.append("\\r");
+					lastNewline = i + 1;
+				}
+				else if (c == ' ') {
+					printedWs.append(spaces[(i - lastNewline) % 10]);
+				}
+				else if (c == '\t') {
+					printedWs.append(tabs[(i - lastNewline) % 10]);
+				}
+			}
+		}
 
-        return "Space(whitespace='" + printedWs + "')";
-    }
+		return "Space(whitespace='" + printedWs + "')";
+	}
 
-    public enum Location {
-        COMPILATION_UNIT_PREFIX,
-        COMPILATION_UNIT_EOF,
-        APPLICATION_FORM_SECTION_PREFIX,
-        ATTRIBUTE_PREFIX,
-        ATTRIBUTE_BEFORE_EQUALS,
-        COLUMN_START_PREFIX,
-        COLUMN_END_PREFIX,
-        DEFINITION_SECTION_PREFIX,
-        DESCRIPTION_PREFIX,
-        DIRECTIVE_PREFIX,
-        ELEMENT_PREFIX,
-        ELEMENT_BEFORE_TAG_END,
-        ELEMENT_BEFORE_END_TAG,
-        ELEMENT_BEFORE_END_TAG_END,
-        INPUT_PREFIX,
-        INPUT_SECTION_PREFIX,
-        LINE_PREFIX,
-        OUTPUT_PREFIX,
-        OUTPUT_SECTION_PREFIX,
-        PARAMETER_PREFIX,
-        SCHEDULE_SECTION_PREFIX,
-        SET_VAR_PREFIX,
-        SET_VAR_INITIALIZER,
-        WORD_PREFIX,
-    }
+	public enum Location {
+		COMPILATION_UNIT_PREFIX,
+		COMPILATION_UNIT_EOF,
+		APPLICATION_FORM_SECTION_PREFIX,
+		ATTRIBUTE_PREFIX,
+		ATTRIBUTE_BEFORE_EQUALS,
+		COLUMN_START_PREFIX,
+		COLUMN_END_PREFIX,
+		DEFINITION_SECTION_PREFIX,
+		DESCRIPTION_PREFIX,
+		DIRECTIVE_PREFIX,
+		ELEMENT_PREFIX,
+		ELEMENT_BEFORE_TAG_END,
+		ELEMENT_BEFORE_END_TAG,
+		ELEMENT_BEFORE_END_TAG_END,
+		INPUT_PREFIX,
+		INPUT_SECTION_PREFIX,
+		LINE_PREFIX,
+		OUTPUT_PREFIX,
+		OUTPUT_SECTION_PREFIX,
+		PARAMETER_PREFIX,
+		SCHEDULE_SECTION_PREFIX,
+		SET_VAR_PREFIX,
+		SET_VAR_INITIALIZER,
+		WORD_PREFIX,
+	}
 }

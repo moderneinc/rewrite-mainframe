@@ -34,87 +34,87 @@ import org.openrewrite.trait.Trait;
 @Value
 public class RunCommand implements Trait<Bind.Command> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The program run, from {@code PROGRAM} or its abbreviation {@code PROG}.
-     */
-    public @Nullable String getProgram() {
-        return operand("PROGRAM", "PROG");
-    }
+	/**
+	 * The program run, from {@code PROGRAM} or its abbreviation {@code PROG}.
+	 */
+	public @Nullable String getProgram() {
+		return operand("PROGRAM", "PROG");
+	}
 
-    /**
-     * The plan the program runs under, which says which packages its SQL is bound in.
-     */
-    public @Nullable String getPlan() {
-        return Operands.textOf(getTree(), "PLAN");
-    }
+	/**
+	 * The plan the program runs under, which says which packages its SQL is bound in.
+	 */
+	public @Nullable String getPlan() {
+		return Operands.textOf(getTree(), "PLAN");
+	}
 
-    /**
-     * The load library the program is read from, from {@code LIBRARY} or {@code LIB}, or null when the
-     * step's {@code STEPLIB} supplies it.
-     */
-    public @Nullable String getLibrary() {
-        return operand("LIBRARY", "LIB");
-    }
+	/**
+	 * The load library the program is read from, from {@code LIBRARY} or {@code LIB}, or null when the
+	 * step's {@code STEPLIB} supplies it.
+	 */
+	public @Nullable String getLibrary() {
+		return operand("LIBRARY", "LIB");
+	}
 
-    /**
-     * The parameters passed to the program, from {@code PARMS}, as written.
-     */
-    public @Nullable String getParameters() {
-        return operand("PARMS", "PARM");
-    }
+	/**
+	 * The parameters passed to the program, from {@code PARMS}, as written.
+	 */
+	public @Nullable String getParameters() {
+		return operand("PARMS", "PARM");
+	}
 
-    /**
-     * The DB2 subsystem the deck's {@code DSN} command connects to, from its {@code SYSTEM}, or null
-     * for a deck that names none.
-     */
-    public @Nullable String getSubsystem() {
-        Bind.CompilationUnit cu = cursor.firstEnclosing(Bind.CompilationUnit.class);
-        if (cu == null) {
-            return null;
-        }
-        String subsystem = null;
-        for (Statement statement : cu.getStatements()) {
-            if (statement == getTree()) {
-                return subsystem;
-            }
-            if (statement instanceof Bind.Command && ((Bind.Command) statement).isVerb("DSN")) {
-                subsystem = Operands.textOf((Bind.Command) statement, "SYSTEM");
-            }
-        }
-        return subsystem;
-    }
+	/**
+	 * The DB2 subsystem the deck's {@code DSN} command connects to, from its {@code SYSTEM}, or null
+	 * for a deck that names none.
+	 */
+	public @Nullable String getSubsystem() {
+		Bind.CompilationUnit cu = cursor.firstEnclosing(Bind.CompilationUnit.class);
+		if (cu == null) {
+			return null;
+		}
+		String subsystem = null;
+		for (Statement statement : cu.getStatements()) {
+			if (statement == getTree()) {
+				return subsystem;
+			}
+			if (statement instanceof Bind.Command && ((Bind.Command) statement).isVerb("DSN")) {
+				subsystem = Operands.textOf((Bind.Command) statement, "SYSTEM");
+			}
+		}
+		return subsystem;
+	}
 
-    /**
-     * The one-based line of the deck the command was written on.
-     */
-    public int getLine() {
-        return CardLines.of(cursor, Bind.CompilationUnit.class, BindCommand.words())
-                .getOrDefault(getTree().getVerb().getId(), 1);
-    }
+	/**
+	 * The one-based line of the deck the command was written on.
+	 */
+	public int getLine() {
+		return CardLines.of(cursor, Bind.CompilationUnit.class, BindCommand.words())
+			.getOrDefault(getTree().getVerb().getId(), 1);
+	}
 
-    private @Nullable String operand(String... keywords) {
-        for (String keyword : keywords) {
-            String text = Operands.textOf(getTree(), keyword);
-            if (text != null) {
-                return text;
-            }
-        }
-        return null;
-    }
+	private @Nullable String operand(String... keywords) {
+		for (String keyword : keywords) {
+			String text = Operands.textOf(getTree(), keyword);
+			if (text != null) {
+				return text;
+			}
+		}
+		return null;
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<RunCommand> {
+	public static class Matcher extends SimpleTraitMatcher<RunCommand> {
 
-        @Override
-        protected @Nullable RunCommand test(Cursor cursor) {
-            Object value = cursor.getValue();
-            return value instanceof Bind.Command && ((Bind.Command) value).isVerb("RUN") ? new RunCommand(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable RunCommand test(Cursor cursor) {
+			Object value = cursor.getValue();
+			return value instanceof Bind.Command && ((Bind.Command) value).isVerb("RUN") ? new RunCommand(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "RUN " + getProgram() + (getPlan() == null ? "" : " PLAN " + getPlan());
-    }
+	@Override
+	public String toString() {
+		return "RUN " + getProgram() + (getPlan() == null ? "" : " PLAN " + getPlan());
+	}
 }

@@ -24,67 +24,68 @@ import static org.openrewrite.mainframe.jcl.tree.ParserAssertions.jcl;
 
 class ExportTest implements RewriteTest {
 
-    @ParameterizedTest
-    @ValueSource(
-      strings = {
-        "NAME EXPORT",
-        "     EXPORT",
-        "     EXPORT                                                           commentArea"
-      }
-    )
-    void export(String input) {
-        rewriteRun(
-          jcl(
-            "//%s".formatted(input)
-          )
-        );
-    }
+	@ParameterizedTest
+	@ValueSource(
+		strings = {
+			"NAME EXPORT",
+			"     EXPORT",
+			"     EXPORT                                                           commentArea"
+		}
+	)
+	void export(String input) {
+		rewriteRun(
+			jcl(
+				"//%s".formatted(input)
+			)
+		);
+	}
 
-    @Test
-    void parameterAssignment() {
-        rewriteRun(
-          jcl("//Name EXPORT DSNAME=ALPHA.PGM")
-        );
-    }
+	@Test
+	void parameterAssignment() {
+		rewriteRun(
+			jcl("//Name EXPORT DSNAME=ALPHA.PGM")
+		);
+	}
 
-    @Test
-    void specialCharacters() {
-        rewriteRun(
-          jcl("//Name EXPORT DSNAME='3400-6'")
-        );
-    }
+	@Test
+	void specialCharacters() {
+		rewriteRun(
+			jcl("//Name EXPORT DSNAME='3400-6'")
+		);
+	}
 
-    @Test
-    void multiAssignment() {
-        rewriteRun(
-          jcl("//Name EXPORT VOLUME=SER=389984")
-        );
-    }
-    @Test
-    void nameWithParameter() {
-        rewriteRun(
-          jcl("//Name EXPORT DSNAME=REPORT.THREE(WEEK3)")
-        );
-    }
+	@Test
+	void multiAssignment() {
+		rewriteRun(
+			jcl("//Name EXPORT VOLUME=SER=389984")
+		);
+	}
 
-    @Test
-    void parensAssignment() {
-        rewriteRun(
-          jcl("//Name EXPORT DISP=(NEW,KEEP)")
-        );
-    }
+	@Test
+	void nameWithParameter() {
+		rewriteRun(
+			jcl("//Name EXPORT DSNAME=REPORT.THREE(WEEK3)")
+		);
+	}
 
-    @Test
-    void startsWithComma() {
-        rewriteRun(
-          jcl("//Name EXPORT DISP=(,KEEP)")
-        );
-    }
+	@Test
+	void parensAssignment() {
+		rewriteRun(
+			jcl("//Name EXPORT DISP=(NEW,KEEP)")
+		);
+	}
 
-    @Test
-    void multipleParameterTypes() {
-        rewriteRun(
-          jcl("//Name EXPORT DSNAME=DS4,DISP=(NEW,KEEP),SPACE=(TRK,(5,1,2))")
-        );
-    }
+	@Test
+	void startsWithComma() {
+		rewriteRun(
+			jcl("//Name EXPORT DISP=(,KEEP)")
+		);
+	}
+
+	@Test
+	void multipleParameterTypes() {
+		rewriteRun(
+			jcl("//Name EXPORT DSNAME=DS4,DISP=(NEW,KEEP),SPACE=(TRK,(5,1,2))")
+		);
+	}
 }

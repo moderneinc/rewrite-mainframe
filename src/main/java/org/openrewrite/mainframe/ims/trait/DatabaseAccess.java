@@ -34,44 +34,44 @@ import java.util.Locale;
 @Value
 public class DatabaseAccess implements Trait<Ims.MacroStatement> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The DBD, from {@code DBD=}.
-     */
-    public String getName() {
-        String name = Operands.firstOf(getTree(), "DBD");
-        return name == null ? "" : name;
-    }
+	/**
+	 * The DBD, from {@code DBD=}.
+	 */
+	public String getName() {
+		String name = Operands.firstOf(getTree(), "DBD");
+		return name == null ? "" : name;
+	}
 
-    /**
-     * What the control region may do with it, from {@code ACCESS=}: {@code UP} to update,
-     * {@code RD} to read, {@code EX} exclusively, {@code RO} read-only.
-     */
-    public @Nullable String getAccess() {
-        return Operands.firstOf(getTree(), "ACCESS");
-    }
+	/**
+	 * What the control region may do with it, from {@code ACCESS=}: {@code UP} to update,
+	 * {@code RD} to read, {@code EX} exclusively, {@code RO} read-only.
+	 */
+	public @Nullable String getAccess() {
+		return Operands.firstOf(getTree(), "ACCESS");
+	}
 
-    public int getLine() {
-        return Definitions.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Definitions.lineOf(cursor, getTree().getOperation());
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<DatabaseAccess> {
+	public static class Matcher extends SimpleTraitMatcher<DatabaseAccess> {
 
-        @Override
-        protected @Nullable DatabaseAccess test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (!(value instanceof Ims.MacroStatement)) {
-                return null;
-            }
-            Ims.MacroStatement statement = (Ims.MacroStatement) value;
-            return statement.isOperation("DATABASE") && Operands.firstOf(statement, "DBD") != null ?
-                    new DatabaseAccess(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable DatabaseAccess test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (!(value instanceof Ims.MacroStatement)) {
+				return null;
+			}
+			Ims.MacroStatement statement = (Ims.MacroStatement) value;
+			return statement.isOperation("DATABASE") && Operands.firstOf(statement, "DBD") != null ?
+				new DatabaseAccess(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "DATABASE " + getName().toUpperCase(Locale.ROOT);
-    }
+	@Override
+	public String toString() {
+		return "DATABASE " + getName().toUpperCase(Locale.ROOT);
+	}
 }

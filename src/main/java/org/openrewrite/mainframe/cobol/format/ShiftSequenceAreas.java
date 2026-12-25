@@ -35,37 +35,37 @@ import static java.util.stream.Collectors.toCollection;
 @Value
 public class ShiftSequenceAreas extends CobolIsoVisitor<ExecutionContext> {
 
-    LinkedList<SequenceArea> originalSequenceAreas;
-    Cobol.Word startAfter;
+	LinkedList<SequenceArea> originalSequenceAreas;
+	Cobol.Word startAfter;
 
-    @NonFinal
-    Cobol.Word previousWord = null;
+	@NonFinal
+	Cobol.Word previousWord = null;
 
-    @NonFinal
-    boolean startShift = false;
+	@NonFinal
+	boolean startShift = false;
 
-    public ShiftSequenceAreas(List<Cobol.Word> originalWords,
-                              Cobol.Word startAfter) {
+	public ShiftSequenceAreas(List<Cobol.Word> originalWords,
+		Cobol.Word startAfter) {
 
-        this.originalSequenceAreas = originalWords.stream()
-                .map(Cobol.Word::getSequenceArea)
-                .filter(Objects::nonNull)
-                .collect(toCollection(LinkedList::new));
-        this.startAfter = startAfter;
-    }
+		this.originalSequenceAreas = originalWords.stream()
+			.map(Cobol.Word::getSequenceArea)
+			.filter(Objects::nonNull)
+			.collect(toCollection(LinkedList::new));
+		this.startAfter = startAfter;
+	}
 
-    @Override
-    public Cobol.Word visitWord(Cobol.Word word, ExecutionContext executionContext) {
-        Cobol.Word w = super.visitWord(word, executionContext);
-        if (startShift && word.getSequenceArea() != null) {
-            originalSequenceAreas.add(w.getSequenceArea());
-            w = w.withSequenceArea(originalSequenceAreas.removeFirst());
-        }
+	@Override
+	public Cobol.Word visitWord(Cobol.Word word, ExecutionContext executionContext) {
+		Cobol.Word w = super.visitWord(word, executionContext);
+		if (startShift && word.getSequenceArea() != null) {
+			originalSequenceAreas.add(w.getSequenceArea());
+			w = w.withSequenceArea(originalSequenceAreas.removeFirst());
+		}
 
-        if (previousWord == startAfter) {
-            startShift = true;
-        }
-        previousWord = w;
-        return w;
-    }
+		if (previousWord == startAfter) {
+			startShift = true;
+		}
+		previousWord = w;
+		return w;
+	}
 }

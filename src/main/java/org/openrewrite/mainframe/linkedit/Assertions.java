@@ -28,41 +28,41 @@ import java.util.function.Consumer;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Assertions {
 
-    static void customizeExecutionContext(ExecutionContext ctx) {
-    }
+	static void customizeExecutionContext(ExecutionContext ctx) {
+	}
 
-    public static SourceSpecs linkEdit(@Nullable String before) {
-        return linkEdit(before, s -> {
-        });
-    }
+	public static SourceSpecs linkEdit(@Nullable String before) {
+		return linkEdit(before, s -> {
+		});
+	}
 
-    public static SourceSpecs linkEdit(@Nullable String before, Consumer<SourceSpec<LinkEdit.CompilationUnit>> spec) {
-        SourceSpec<LinkEdit.CompilationUnit> linkEdit = new SourceSpec<>(
-                LinkEdit.CompilationUnit.class, null, LinkEditParser.builder(), before,
-                SourceSpec.ValidateSource.noop,
-                Assertions::customizeExecutionContext);
-        acceptSpec(spec, linkEdit);
-        return linkEdit;
-    }
+	public static SourceSpecs linkEdit(@Nullable String before, Consumer<SourceSpec<LinkEdit.CompilationUnit>> spec) {
+		SourceSpec<LinkEdit.CompilationUnit> linkEdit = new SourceSpec<>(
+			LinkEdit.CompilationUnit.class, null, LinkEditParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			Assertions::customizeExecutionContext);
+		acceptSpec(spec, linkEdit);
+		return linkEdit;
+	}
 
-    public static SourceSpecs linkEdit(@Nullable String before, @Nullable String after) {
-        return linkEdit(before, after, s -> {
-        });
-    }
+	public static SourceSpecs linkEdit(@Nullable String before, @Nullable String after) {
+		return linkEdit(before, after, s -> {
+		});
+	}
 
-    public static SourceSpecs linkEdit(@Nullable String before, @Nullable String after,
-                                       Consumer<SourceSpec<LinkEdit.CompilationUnit>> spec) {
-        SourceSpec<LinkEdit.CompilationUnit> linkEdit = new SourceSpec<>(
-                LinkEdit.CompilationUnit.class, null, LinkEditParser.builder(), before,
-                SourceSpec.ValidateSource.noop,
-                Assertions::customizeExecutionContext).after(s -> after);
-        acceptSpec(spec, linkEdit);
-        return linkEdit;
-    }
+	public static SourceSpecs linkEdit(@Nullable String before, @Nullable String after,
+		Consumer<SourceSpec<LinkEdit.CompilationUnit>> spec) {
+		SourceSpec<LinkEdit.CompilationUnit> linkEdit = new SourceSpec<>(
+			LinkEdit.CompilationUnit.class, null, LinkEditParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			Assertions::customizeExecutionContext).after(s -> after);
+		acceptSpec(spec, linkEdit);
+		return linkEdit;
+	}
 
-    private static void acceptSpec(Consumer<SourceSpec<LinkEdit.CompilationUnit>> spec, SourceSpec<LinkEdit.CompilationUnit> linkEdit) {
-        Consumer<LinkEdit.CompilationUnit> userSuppliedAfterRecipe = linkEdit.getAfterRecipe();
-        linkEdit.afterRecipe(userSuppliedAfterRecipe::accept);
-        spec.accept(linkEdit);
-    }
+	private static void acceptSpec(Consumer<SourceSpec<LinkEdit.CompilationUnit>> spec, SourceSpec<LinkEdit.CompilationUnit> linkEdit) {
+		Consumer<LinkEdit.CompilationUnit> userSuppliedAfterRecipe = linkEdit.getAfterRecipe();
+		linkEdit.afterRecipe(userSuppliedAfterRecipe::accept);
+		spec.accept(linkEdit);
+	}
 }

@@ -26,66 +26,66 @@ import static org.openrewrite.mainframe.jcl.Assertions.jcl;
 
 class FindWordTest implements RewriteTest {
 
-    @Override
-    public void defaults(RecipeSpec spec) {
-        spec.recipe(new FindWord("DD", true));
-    }
+	@Override
+	public void defaults(RecipeSpec spec) {
+		spec.recipe(new FindWord("DD", true));
+	}
 
-    @DocumentExample
-    @Test
-    void exactMatch() {
-        rewriteRun(
-          spec -> spec.dataTable(JclWordSearchResult.Row.class, rows ->
-              assertThat(rows).singleElement()
-                  .extracting(JclWordSearchResult.Row::getMatchedWord)
-                  .isEqualTo("DD")),
-          jcl(
-            """
-            //JOB1 JOB ,'H.H. MORRILL'
-            //SYSPRINT DD SYSOUT=*
-            """,
-            """
-            //JOB1 JOB ,'H.H. MORRILL'
-            //SYSPRINT ~~>DD SYSOUT=*
-            """
-          )
-        );
-    }
+	@DocumentExample
+	@Test
+	void exactMatch() {
+		rewriteRun(
+			spec -> spec.dataTable(JclWordSearchResult.Row.class, rows ->
+				assertThat(rows).singleElement()
+					.extracting(JclWordSearchResult.Row::getMatchedWord)
+					.isEqualTo("DD")),
+			jcl(
+				"""
+					//JOB1 JOB ,'H.H. MORRILL'
+					//SYSPRINT DD SYSOUT=*
+					""",
+				"""
+					//JOB1 JOB ,'H.H. MORRILL'
+					//SYSPRINT ~~>DD SYSOUT=*
+					"""
+			)
+		);
+	}
 
-    /// A keyword parameter is now two words, the keyword and its value, so `SYSOUT.*` matches
-    /// the keyword and marks it there. That is a narrower answer than the whole `SYSOUT=*` the
-    /// flat token stream gave, and a more useful one: the mark lands on the thing that was searched
-    /// for.
-    @Test
-    void regexMatch() {
-        rewriteRun(
-          spec -> spec.recipe(new FindWord("SYSOUT.*", false))
-              .dataTable(JclWordSearchResult.Row.class, rows ->
-                  assertThat(rows).singleElement()
-                      .extracting(JclWordSearchResult.Row::getMatchedWord)
-                      .isEqualTo("SYSOUT")),
-          jcl(
-            """
-            //JOB1 JOB ,'H.H. MORRILL'
-            //SYSPRINT DD SYSOUT=*
-            """,
-            """
-            //JOB1 JOB ,'H.H. MORRILL'
-            //SYSPRINT DD ~~>SYSOUT=*
-            """
-          )
-        );
-    }
+	/// A keyword parameter is now two words, the keyword and its value, so `SYSOUT.*` matches
+	// the keyword and marks it there. That is a narrower answer than the whole `SYSOUT=*` the
+	// flat token stream gave, and a more useful one: the mark lands on the thing that was searched
+	// for.
+	@Test
+	void regexMatch() {
+		rewriteRun(
+			spec -> spec.recipe(new FindWord("SYSOUT.*", false))
+				.dataTable(JclWordSearchResult.Row.class, rows ->
+					assertThat(rows).singleElement()
+						.extracting(JclWordSearchResult.Row::getMatchedWord)
+						.isEqualTo("SYSOUT")),
+			jcl(
+				"""
+					//JOB1 JOB ,'H.H. MORRILL'
+					//SYSPRINT DD SYSOUT=*
+					""",
+				"""
+					//JOB1 JOB ,'H.H. MORRILL'
+					//SYSPRINT DD ~~>SYSOUT=*
+					"""
+			)
+		);
+	}
 
-    @Test
-    void noMatch() {
-        rewriteRun(
-          jcl(
-            """
-            //JOB1 JOB ,'H.H. MORRILL'
-            //STEPA EXEC PROC=P
-            """
-          )
-        );
-    }
+	@Test
+	void noMatch() {
+		rewriteRun(
+			jcl(
+				"""
+					//JOB1 JOB ,'H.H. MORRILL'
+					//STEPA EXEC PROC=P
+					"""
+			)
+		);
+	}
 }

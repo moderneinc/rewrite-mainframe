@@ -46,287 +46,287 @@ import static org.openrewrite.mainframe.ims.trait.Psb.ProgramKind.MESSAGE_DRIVEN
  */
 class PsbTest {
 
-    /**
-     * A conversational message processing program's PSB. The I/O PCB is coded nowhere and arrives
-     * first all the same, so the alternate PCB written first here is the program's second mask.
-     */
-    private static final String CONVERSATIONAL =
-      """
-      *  CLMPSB02 - CONVERSATIONAL CLAIM INQUIRY, PROGRAM CLMI030
-               PCB   TYPE=TP,NAME=CLMLTRM,MODIFY=YES
-      *
-               PCB   TYPE=DB,DBDNAME=CLMDBD01,PROCOPT=G,KEYLEN=14
-               SENSEG NAME=CLMROOT,PARENT=0,PROCOPT=G
-               SENFLD NAME=CLMKEY,START=1
-               SENFLD NAME=CLMPOL,START=11
-               SENFLD NAME=CLMADJR,START=43
-               SENSEG NAME=CLMDETL,PARENT=CLMROOT,PROCOPT=G
-      *
-               PCB   TYPE=DB,DBDNAME=CLMDBD03,PROCOPT=G,KEYLEN=4
-               SENSEG NAME=TYPROOT,PARENT=0,PROCOPT=G
-      *
-               PSBGEN LANG=COBOL,PSBNAME=CLMPSB02,IOASIZE=600,SSASIZE=200
-               END
-      """;
+	/**
+	 * A conversational message processing program's PSB. The I/O PCB is coded nowhere and arrives
+	 * first all the same, so the alternate PCB written first here is the program's second mask.
+	 */
+	private static final String CONVERSATIONAL =
+		"""
+			*  CLMPSB02 - CONVERSATIONAL CLAIM INQUIRY, PROGRAM CLMI030
+			         PCB   TYPE=TP,NAME=CLMLTRM,MODIFY=YES
+			*
+			         PCB   TYPE=DB,DBDNAME=CLMDBD01,PROCOPT=G,KEYLEN=14
+			         SENSEG NAME=CLMROOT,PARENT=0,PROCOPT=G
+			         SENFLD NAME=CLMKEY,START=1
+			         SENFLD NAME=CLMPOL,START=11
+			         SENFLD NAME=CLMADJR,START=43
+			         SENSEG NAME=CLMDETL,PARENT=CLMROOT,PROCOPT=G
+			*
+			         PCB   TYPE=DB,DBDNAME=CLMDBD03,PROCOPT=G,KEYLEN=4
+			         SENSEG NAME=TYPROOT,PARENT=0,PROCOPT=G
+			*
+			         PSBGEN LANG=COBOL,PSBNAME=CLMPSB02,IOASIZE=600,SSASIZE=200
+			         END
+			""";
 
-    /**
-     * A BMP's PSB. {@code CMPAT=YES} is what gives it the I/O PCB its {@code CHKP} and {@code XRST}
-     * need, and it is the only thing here that says so.
-     */
-    private static final String BATCH_MESSAGE_PROGRAM =
-      """
-               PCB   TYPE=GSAM,DBDNAME=CLMDBG01,PROCOPT=GS
-               PCB   TYPE=DB,DBDNAME=CLMDBD01,PROCOPT=AP,KEYLEN=14
-               SENSEG NAME=CLMROOT,PARENT=0,PROCOPT=A
-               PSBGEN LANG=COBOL,PSBNAME=CLMPSB04,CMPAT=YES,IOASIZE=200
-               END
-      """;
+	/**
+	 * A BMP's PSB. {@code CMPAT=YES} is what gives it the I/O PCB its {@code CHKP} and {@code XRST}
+	 * need, and it is the only thing here that says so.
+	 */
+	private static final String BATCH_MESSAGE_PROGRAM =
+		"""
+			         PCB   TYPE=GSAM,DBDNAME=CLMDBG01,PROCOPT=GS
+			         PCB   TYPE=DB,DBDNAME=CLMDBD01,PROCOPT=AP,KEYLEN=14
+			         SENSEG NAME=CLMROOT,PARENT=0,PROCOPT=A
+			         PSBGEN LANG=COBOL,PSBNAME=CLMPSB04,CMPAT=YES,IOASIZE=200
+			         END
+			""";
 
-    @Test
-    void thePsbAndItsPcbs() {
-        Psb psb = psb(CONVERSATIONAL);
+	@Test
+	void thePsbAndItsPcbs() {
+		Psb psb = psb(CONVERSATIONAL);
 
-        assertThat(psb.getName()).isEqualTo("CLMPSB02");
-        assertThat(psb.getLanguage()).isEqualTo("COBOL");
-        assertThat(psb.isCompatible()).isFalse();
-        assertThat(psb.getIoAreaSize()).isEqualTo(600);
-        assertThat(psb.getSsaSize()).isEqualTo(200);
-        assertThat(psb.getLine()).isEqualTo(14);
+		assertThat(psb.getName()).isEqualTo("CLMPSB02");
+		assertThat(psb.getLanguage()).isEqualTo("COBOL");
+		assertThat(psb.isCompatible()).isFalse();
+		assertThat(psb.getIoAreaSize()).isEqualTo(600);
+		assertThat(psb.getSsaSize()).isEqualTo(200);
+		assertThat(psb.getLine()).isEqualTo(14);
 
-        assertThat(psb.getPcbs()).extracting(Pcb::getPosition, Pcb::getType, Pcb::getDatabaseName,
-            Pcb::getProcessingOptions, Pcb::getKeyLength, Pcb::getLine)
-          .containsExactly(
-            tuple(1, "TP", null, null, null, 2),
-            tuple(2, "DB", "CLMDBD01", "G", 14, 4),
-            tuple(3, "DB", "CLMDBD03", "G", 4, 11));
+		assertThat(psb.getPcbs()).extracting(Pcb::getPosition, Pcb::getType, Pcb::getDatabaseName,
+			Pcb::getProcessingOptions, Pcb::getKeyLength, Pcb::getLine)
+			.containsExactly(
+				tuple(1, "TP", null, null, null, 2),
+				tuple(2, "DB", "CLMDBD01", "G", 14, 4),
+				tuple(3, "DB", "CLMDBD03", "G", 4, 11));
 
-        Pcb alternate = psb.getPcbs().getFirst();
-        assertThat(alternate.isMessage()).isTrue();
-        assertThat(alternate.isDatabase()).isFalse();
-        assertThat(alternate.getDestination()).isEqualTo("CLMLTRM");
-        assertThat(alternate.isModifiable()).isTrue();
-    }
+		Pcb alternate = psb.getPcbs().getFirst();
+		assertThat(alternate.isMessage()).isTrue();
+		assertThat(alternate.isDatabase()).isFalse();
+		assertThat(alternate.getDestination()).isEqualTo("CLMLTRM");
+		assertThat(alternate.isModifiable()).isTrue();
+	}
 
-    @Test
-    void theSegmentsAndFieldsAPcbIsSensitiveTo() {
-        Pcb claims = psb(CONVERSATIONAL).getPcbs().get(1);
+	@Test
+	void theSegmentsAndFieldsAPcbIsSensitiveTo() {
+		Pcb claims = psb(CONVERSATIONAL).getPcbs().get(1);
 
-        assertThat(claims.getSensitiveSegments())
-          .extracting(SensitiveSegment::getName, SensitiveSegment::getParentName,
-            SensitiveSegment::getProcessingOptions, SensitiveSegment::getLine)
-          .containsExactly(
-            tuple("CLMROOT", null, "G", 5),
-            tuple("CLMDETL", "CLMROOT", "G", 9));
+		assertThat(claims.getSensitiveSegments())
+			.extracting(SensitiveSegment::getName, SensitiveSegment::getParentName,
+				SensitiveSegment::getProcessingOptions, SensitiveSegment::getLine)
+			.containsExactly(
+				tuple("CLMROOT", null, "G", 5),
+				tuple("CLMDETL", "CLMROOT", "G", 9));
 
-        // The I/O area a field-sensitive PCB builds is not the segment: it is these fields, in this
-        // order, and it is shorter.
-        SensitiveSegment root = claims.getSensitiveSegments().getFirst();
-        assertThat(root.isRoot()).isTrue();
-        assertThat(root.getSensitiveFields())
-          .extracting(SensitiveField::getName, SensitiveField::getStart, SensitiveField::getLine)
-          .containsExactly(
-            tuple("CLMKEY", 1, 6),
-            tuple("CLMPOL", 11, 7),
-            tuple("CLMADJR", 43, 8));
+		// The I/O area a field-sensitive PCB builds is not the segment: it is these fields, in this
+		// order, and it is shorter.
+		SensitiveSegment root = claims.getSensitiveSegments().getFirst();
+		assertThat(root.isRoot()).isTrue();
+		assertThat(root.getSensitiveFields())
+			.extracting(SensitiveField::getName, SensitiveField::getStart, SensitiveField::getLine)
+			.containsExactly(
+				tuple("CLMKEY", 1, 6),
+				tuple("CLMPOL", 11, 7),
+				tuple("CLMADJR", 43, 8));
 
-        // A SENFLD belongs to the SENSEG above it and to no other, which is read from position.
-        assertThat(root.getSensitiveFields().get(2).getSegment()).isNotNull()
-          .extracting(SensitiveSegment::getName).isEqualTo("CLMROOT");
-        assertThat(claims.getSensitiveSegments().get(1).getSensitiveFields()).isEmpty();
-    }
+		// A SENFLD belongs to the SENSEG above it and to no other, which is read from position.
+		assertThat(root.getSensitiveFields().get(2).getSegment()).isNotNull()
+			.extracting(SensitiveSegment::getName).isEqualTo("CLMROOT");
+		assertThat(claims.getSensitiveSegments().get(1).getSensitiveFields()).isEmpty();
+	}
 
-    /**
-     * Section 6.1, the message driven case: {@code CLMI030}'s four masks are the I/O PCB, the
-     * alternate, {@code CLMDBD01} and {@code CLMDBD03}, and only the first of those is written here.
-     */
-    @Test
-    void aMessageDrivenProgramIsHandedTheIoPcbFirst() {
-        Psb psb = psb(CONVERSATIONAL);
+	/**
+	 * Section 6.1, the message driven case: {@code CLMI030}'s four masks are the I/O PCB, the
+	 * alternate, {@code CLMDBD01} and {@code CLMDBD03}, and only the first of those is written here.
+	 */
+	@Test
+	void aMessageDrivenProgramIsHandedTheIoPcbFirst() {
+		Psb psb = psb(CONVERSATIONAL);
 
-        assertThat(psb.receivesIoPcb(MESSAGE_DRIVEN)).isTrue();
-        assertThat(psb.getPcbAtMask(1, MESSAGE_DRIVEN)).isNull();
-        assertThat(psb.getPcbAtMask(2, MESSAGE_DRIVEN)).isNotNull()
-          .extracting(Pcb::getDestination).isEqualTo("CLMLTRM");
-        assertThat(psb.getPcbAtMask(3, MESSAGE_DRIVEN)).isNotNull()
-          .extracting(Pcb::getDatabaseName).isEqualTo("CLMDBD01");
-        assertThat(psb.getPcbAtMask(4, MESSAGE_DRIVEN)).isNotNull()
-          .extracting(Pcb::getDatabaseName).isEqualTo("CLMDBD03");
-        assertThat(psb.getPcbAtMask(5, MESSAGE_DRIVEN)).isNull();
-    }
+		assertThat(psb.receivesIoPcb(MESSAGE_DRIVEN)).isTrue();
+		assertThat(psb.getPcbAtMask(1, MESSAGE_DRIVEN)).isNull();
+		assertThat(psb.getPcbAtMask(2, MESSAGE_DRIVEN)).isNotNull()
+			.extracting(Pcb::getDestination).isEqualTo("CLMLTRM");
+		assertThat(psb.getPcbAtMask(3, MESSAGE_DRIVEN)).isNotNull()
+			.extracting(Pcb::getDatabaseName).isEqualTo("CLMDBD01");
+		assertThat(psb.getPcbAtMask(4, MESSAGE_DRIVEN)).isNotNull()
+			.extracting(Pcb::getDatabaseName).isEqualTo("CLMDBD03");
+		assertThat(psb.getPcbAtMask(5, MESSAGE_DRIVEN)).isNull();
+	}
 
-    /**
-     * The same PSB read as if a batch program ran under it would put every database one mask early,
-     * which is the defect this rule exists to prevent.
-     */
-    @Test
-    void theProgramKindMovesEveryMask() {
-        assertThat(psb(CONVERSATIONAL).getPcbAtMask(3, BATCH)).isNotNull()
-          .extracting(Pcb::getDatabaseName).isEqualTo("CLMDBD03");
-    }
+	/**
+	 * The same PSB read as if a batch program ran under it would put every database one mask early,
+	 * which is the defect this rule exists to prevent.
+	 */
+	@Test
+	void theProgramKindMovesEveryMask() {
+		assertThat(psb(CONVERSATIONAL).getPcbAtMask(3, BATCH)).isNotNull()
+			.extracting(Pcb::getDatabaseName).isEqualTo("CLMDBD03");
+	}
 
-    @Test
-    void aBmpIsHandedTheIoPcbBecauseOfCmpat() {
-        Psb psb = psb(BATCH_MESSAGE_PROGRAM);
+	@Test
+	void aBmpIsHandedTheIoPcbBecauseOfCmpat() {
+		Psb psb = psb(BATCH_MESSAGE_PROGRAM);
 
-        assertThat(psb.isCompatible()).isTrue();
-        assertThat(psb.receivesIoPcb(BATCH)).isTrue();
-        assertThat(psb.getPcbAtMask(1, BATCH)).isNull();
-        assertThat(psb.getPcbAtMask(2, BATCH)).isNotNull()
-          .extracting(Pcb::getDatabaseName).isEqualTo("CLMDBG01");
-        assertThat(psb.getPcbAtMask(3, BATCH)).isNotNull()
-          .extracting(Pcb::getDatabaseName).isEqualTo("CLMDBD01");
+		assertThat(psb.isCompatible()).isTrue();
+		assertThat(psb.receivesIoPcb(BATCH)).isTrue();
+		assertThat(psb.getPcbAtMask(1, BATCH)).isNull();
+		assertThat(psb.getPcbAtMask(2, BATCH)).isNotNull()
+			.extracting(Pcb::getDatabaseName).isEqualTo("CLMDBG01");
+		assertThat(psb.getPcbAtMask(3, BATCH)).isNotNull()
+			.extracting(Pcb::getDatabaseName).isEqualTo("CLMDBD01");
 
-        // A GSAM PCB has a database and is not one a command level program numbers, and it has no
-        // sensitive segments because a GSAM database has no segments.
-        Pcb gsam = psb.getPcbs().getFirst();
-        assertThat(gsam.isSequential()).isTrue();
-        assertThat(gsam.isDatabase()).isFalse();
-        assertThat(gsam.getSensitiveSegments()).isEmpty();
-        assertThat(psb.getDatabasePcbs()).singleElement()
-          .extracting(Pcb::getDatabaseName).isEqualTo("CLMDBD01");
-    }
+		// A GSAM PCB has a database and is not one a command level program numbers, and it has no
+		// sensitive segments because a GSAM database has no segments.
+		Pcb gsam = psb.getPcbs().getFirst();
+		assertThat(gsam.isSequential()).isTrue();
+		assertThat(gsam.isDatabase()).isFalse();
+		assertThat(gsam.getSensitiveSegments()).isEmpty();
+		assertThat(psb.getDatabasePcbs()).singleElement()
+			.extracting(Pcb::getDatabaseName).isEqualTo("CLMDBD01");
+	}
 
-    @Test
-    void aDliBatchProgramWithoutCmpatIsHandedItsDatabasePcbFirst() {
-        Psb psb = psb(
-          """
-                   PCB   TYPE=DB,DBDNAME=CLMDBD01,PROCOPT=A,KEYLEN=14
-                   SENSEG NAME=CLMROOT,PARENT=0,PROCOPT=A
-                   PSBGEN LANG=COBOL,PSBNAME=CLMPSB01,IOASIZE=200
-                   END
-          """);
+	@Test
+	void aDliBatchProgramWithoutCmpatIsHandedItsDatabasePcbFirst() {
+		Psb psb = psb(
+			"""
+				         PCB   TYPE=DB,DBDNAME=CLMDBD01,PROCOPT=A,KEYLEN=14
+				         SENSEG NAME=CLMROOT,PARENT=0,PROCOPT=A
+				         PSBGEN LANG=COBOL,PSBNAME=CLMPSB01,IOASIZE=200
+				         END
+				""");
 
-        assertThat(psb.receivesIoPcb(BATCH)).isFalse();
-        assertThat(psb.getPcbAtMask(1, BATCH)).isNotNull()
-          .extracting(Pcb::getDatabaseName).isEqualTo("CLMDBD01");
-        assertThat(psb.getPcbAtMask(2, BATCH)).isNull();
-    }
+		assertThat(psb.receivesIoPcb(BATCH)).isFalse();
+		assertThat(psb.getPcbAtMask(1, BATCH)).isNotNull()
+			.extracting(Pcb::getDatabaseName).isEqualTo("CLMDBD01");
+		assertThat(psb.getPcbAtMask(2, BATCH)).isNull();
+	}
 
-    /**
-     * Section 6.1's first exception: the AIB interface puts a name in {@code AIBRSNM1} and counts no
-     * positions at all, so the PSB has to give the PCB one.
-     */
-    @Test
-    void aPcbReachedByName() {
-        Psb psb = psb(
-          "         PCB   TYPE=DB,DBDNAME=CLMDBD01,PROCOPT=A,KEYLEN=14," + blanks(11) + "X\n" +
-          "               PCBNAME=CLMPCB1\n" +
-          "         SENSEG NAME=CLMROOT,PARENT=0,PROCOPT=A\n" +
-          "         PSBGEN LANG=COBOL,PSBNAME=CLMPSB05,IOASIZE=200\n" +
-          "         END\n");
+	/**
+	 * Section 6.1's first exception: the AIB interface puts a name in {@code AIBRSNM1} and counts no
+	 * positions at all, so the PSB has to give the PCB one.
+	 */
+	@Test
+	void aPcbReachedByName() {
+		Psb psb = psb(
+			"         PCB   TYPE=DB,DBDNAME=CLMDBD01,PROCOPT=A,KEYLEN=14," + blanks(11) + "X\n" +
+				"               PCBNAME=CLMPCB1\n" +
+				"         SENSEG NAME=CLMROOT,PARENT=0,PROCOPT=A\n" +
+				"         PSBGEN LANG=COBOL,PSBNAME=CLMPSB05,IOASIZE=200\n" +
+				"         END\n");
 
-        assertThat(psb.getPcb("CLMPCB1")).isNotNull()
-          .extracting(Pcb::getDatabaseName).isEqualTo("CLMDBD01");
-        assertThat(psb.getPcb("CLMPCB9")).isNull();
-    }
+		assertThat(psb.getPcb("CLMPCB1")).isNotNull()
+			.extracting(Pcb::getDatabaseName).isEqualTo("CLMDBD01");
+		assertThat(psb.getPcb("CLMPCB9")).isNull();
+	}
 
-    /**
-     * Section 6.1's second exception: a command level program writes {@code PCB(n)}, and n counts the
-     * database PCBs rather than the masks.
-     */
-    @Test
-    void aPcbReachedByItsNumberAmongTheDatabasePcbs() {
-        Psb psb = psb(
-          """
-                   PCB   TYPE=DB,DBDNAME=CLMDBD01,PROCOPT=G,KEYLEN=14
-                   SENSEG NAME=CLMROOT,PARENT=0,PROCOPT=G
-                   PCB   TYPE=DB,DBDNAME=CLMDBD03,PROCOPT=G,KEYLEN=4
-                   SENSEG NAME=TYPROOT,PARENT=0,PROCOPT=G
-                   PSBGEN LANG=COBOL,PSBNAME=CLMPSB06,IOASIZE=200
-                   END
-          """);
+	/**
+	 * Section 6.1's second exception: a command level program writes {@code PCB(n)}, and n counts the
+	 * database PCBs rather than the masks.
+	 */
+	@Test
+	void aPcbReachedByItsNumberAmongTheDatabasePcbs() {
+		Psb psb = psb(
+			"""
+				         PCB   TYPE=DB,DBDNAME=CLMDBD01,PROCOPT=G,KEYLEN=14
+				         SENSEG NAME=CLMROOT,PARENT=0,PROCOPT=G
+				         PCB   TYPE=DB,DBDNAME=CLMDBD03,PROCOPT=G,KEYLEN=4
+				         SENSEG NAME=TYPROOT,PARENT=0,PROCOPT=G
+				         PSBGEN LANG=COBOL,PSBNAME=CLMPSB06,IOASIZE=200
+				         END
+				""");
 
-        assertThat(psb.getDatabasePcb(1)).isNotNull()
-          .extracting(Pcb::getDatabaseName).isEqualTo("CLMDBD01");
-        assertThat(psb.getDatabasePcb(2)).isNotNull()
-          .extracting(Pcb::getDatabaseName).isEqualTo("CLMDBD03");
-        assertThat(psb.getDatabasePcb(3)).isNull();
-    }
+		assertThat(psb.getDatabasePcb(1)).isNotNull()
+			.extracting(Pcb::getDatabaseName).isEqualTo("CLMDBD01");
+		assertThat(psb.getDatabasePcb(2)).isNotNull()
+			.extracting(Pcb::getDatabaseName).isEqualTo("CLMDBD03");
+		assertThat(psb.getDatabasePcb(3)).isNull();
+	}
 
-    /**
-     * A {@code PROCSEQ} is a second database the PCB names: the index the roots are walked in.
-     */
-    @Test
-    void aPcbProcessedThroughASecondaryIndex() {
-        Psb psb = psb(
-          "         PCB   TYPE=DB,DBDNAME=CLMDBD01,PROCSEQ=CLMDBX01,PROCOPT=G," + blanks(4) + "X\n" +
-          "               KEYLEN=14\n" +
-          "         SENSEG NAME=CLMROOT,PARENT=0,PROCOPT=G\n" +
-          "         PSBGEN LANG=COBOL,PSBNAME=CLMPSB03,IOASIZE=200\n" +
-          "         END\n");
+	/**
+	 * A {@code PROCSEQ} is a second database the PCB names: the index the roots are walked in.
+	 */
+	@Test
+	void aPcbProcessedThroughASecondaryIndex() {
+		Psb psb = psb(
+			"         PCB   TYPE=DB,DBDNAME=CLMDBD01,PROCSEQ=CLMDBX01,PROCOPT=G," + blanks(4) + "X\n" +
+				"               KEYLEN=14\n" +
+				"         SENSEG NAME=CLMROOT,PARENT=0,PROCOPT=G\n" +
+				"         PSBGEN LANG=COBOL,PSBNAME=CLMPSB03,IOASIZE=200\n" +
+				"         END\n");
 
-        Pcb pcb = psb.getPcbs().getFirst();
-        assertThat(pcb.getDatabaseName()).isEqualTo("CLMDBD01");
-        assertThat(pcb.getProcessingSequence()).isEqualTo("CLMDBX01");
-        assertThat(pcb.getKeyLength()).isEqualTo(14);
-    }
+		Pcb pcb = psb.getPcbs().getFirst();
+		assertThat(pcb.getDatabaseName()).isEqualTo("CLMDBD01");
+		assertThat(pcb.getProcessingSequence()).isEqualTo("CLMDBX01");
+		assertThat(pcb.getKeyLength()).isEqualTo(14);
+	}
 
-    /**
-     * CardDemo labels the macro in column 1 instead of writing {@code PCBNAME=}, and a program that
-     * reaches a PCB by name reaches that one.
-     */
-    @Test
-    void aPcbNamedByTheLabelInColumnOne() {
-        Psb psb = psb(
-          """
-          PAUTBPCB PCB   TYPE=DB,DBDNAME=DBPAUTP0,PROCOPT=AP,KEYLEN=14
-                   SENSEG  NAME=PAUTSUM0,PARENT=0
-                   PSBGEN  LANG=COBOL,PSBNAME=PSBPAUTB,CMPAT=YES
-                   END
-          """);
+	/**
+	 * CardDemo labels the macro in column 1 instead of writing {@code PCBNAME=}, and a program that
+	 * reaches a PCB by name reaches that one.
+	 */
+	@Test
+	void aPcbNamedByTheLabelInColumnOne() {
+		Psb psb = psb(
+			"""
+				PAUTBPCB PCB   TYPE=DB,DBDNAME=DBPAUTP0,PROCOPT=AP,KEYLEN=14
+				         SENSEG  NAME=PAUTSUM0,PARENT=0
+				         PSBGEN  LANG=COBOL,PSBNAME=PSBPAUTB,CMPAT=YES
+				         END
+				""");
 
-        assertThat(psb.getPcbs()).singleElement().extracting(Pcb::getName).isEqualTo("PAUTBPCB");
-        assertThat(psb.getPcb("PAUTBPCB")).isNotNull();
-    }
+		assertThat(psb.getPcbs()).singleElement().extracting(Pcb::getName).isEqualTo("PAUTBPCB");
+		assertThat(psb.getPcb("PAUTBPCB")).isNotNull();
+	}
 
-    @Test
-    void aDatabasePcbNamingItsDbdWithName() {
-        Psb psb = psb(
-          """
-                   PCB   TYPE=TP,NAME=CLMPRT01
-                   PCB   TYPE=TP,LTERM=CLMPRT02
-                   PCB   TYPE=DB,NAME=CLMDBD01,PROCOPT=A,KEYLEN=14
-                   SENSEG NAME=CLMROOT,PARENT=0
-                   PSBGEN LANG=COBOL,PSBNAME=CLMPSB07
-                   END
-          """);
+	@Test
+	void aDatabasePcbNamingItsDbdWithName() {
+		Psb psb = psb(
+			"""
+				         PCB   TYPE=TP,NAME=CLMPRT01
+				         PCB   TYPE=TP,LTERM=CLMPRT02
+				         PCB   TYPE=DB,NAME=CLMDBD01,PROCOPT=A,KEYLEN=14
+				         SENSEG NAME=CLMROOT,PARENT=0
+				         PSBGEN LANG=COBOL,PSBNAME=CLMPSB07
+				         END
+				""");
 
-        assertThat(psb.getPcbs()).extracting(Pcb::getDatabaseName, Pcb::getDestination)
-          .containsExactly(tuple(null, "CLMPRT01"), tuple(null, "CLMPRT02"), tuple("CLMDBD01", null));
-    }
+		assertThat(psb.getPcbs()).extracting(Pcb::getDatabaseName, Pcb::getDestination)
+			.containsExactly(tuple(null, "CLMPRT01"), tuple(null, "CLMPRT02"), tuple("CLMDBD01", null));
+	}
 
-    /**
-     * Every PCB knows the PSB that closes it, which is the only place the PSB's name is written.
-     */
-    @Test
-    void aPcbKnowsItsPsb() {
-        assertThat(psb(CONVERSATIONAL).getPcbs().get(2).getPsb()).isNotNull()
-          .extracting(Psb::getName).isEqualTo("CLMPSB02");
-    }
+	/**
+	 * Every PCB knows the PSB that closes it, which is the only place the PSB's name is written.
+	 */
+	@Test
+	void aPcbKnowsItsPsb() {
+		assertThat(psb(CONVERSATIONAL).getPcbs().get(2).getPsb()).isNotNull()
+			.extracting(Psb::getName).isEqualTo("CLMPSB02");
+	}
 
-    private static Psb psb(String source) {
-        List<SourceFile> parsed = ImsParser.builder().build()
-          .parseInputs(singletonList(input(source)), null, new InMemoryExecutionContext())
-          .collect(toList());
-        assertThat(parsed).hasSize(1);
-        assertThat(parsed.getFirst()).isInstanceOf(Ims.CompilationUnit.class);
-        assertThat(parsed.getFirst().printAll()).isEqualTo(source);
+	private static Psb psb(String source) {
+		List<SourceFile> parsed = ImsParser.builder().build()
+			.parseInputs(singletonList(input(source)), null, new InMemoryExecutionContext())
+			.collect(toList());
+		assertThat(parsed).hasSize(1);
+		assertThat(parsed.getFirst()).isInstanceOf(Ims.CompilationUnit.class);
+		assertThat(parsed.getFirst().printAll()).isEqualTo(source);
 
-        List<Psb> psbs = new Psb.Matcher().lower(parsed.getFirst()).collect(toList());
-        assertThat(psbs).hasSize(1);
-        return psbs.getFirst();
-    }
+		List<Psb> psbs = new Psb.Matcher().lower(parsed.getFirst()).collect(toList());
+		assertThat(psbs).hasSize(1);
+		return psbs.getFirst();
+	}
 
-    private static Parser.Input input(String source) {
-        return new Parser.Input(Path.of("CLMPSB01.psb"),
-          () -> new ByteArrayInputStream(source.getBytes(StandardCharsets.UTF_8)));
-    }
+	private static Parser.Input input(String source) {
+		return new Parser.Input(Path.of("CLMPSB01.psb"),
+			() -> new ByteArrayInputStream(source.getBytes(StandardCharsets.UTF_8)));
+	}
 
-    private static String blanks(int n) {
-        StringBuilder blanks = new StringBuilder();
-        for (int i = 0; i < n; i++) {
-            blanks.append(' ');
-        }
-        return blanks.toString();
-    }
+	private static String blanks(int n) {
+		StringBuilder blanks = new StringBuilder();
+		for (int i = 0; i < n; i++) {
+			blanks.append(' ');
+		}
+		return blanks.toString();
+	}
 }

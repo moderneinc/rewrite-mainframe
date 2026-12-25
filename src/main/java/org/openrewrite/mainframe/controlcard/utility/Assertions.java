@@ -28,42 +28,42 @@ import java.util.function.Consumer;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Assertions {
 
-    static void customizeExecutionContext(ExecutionContext ctx) {
-    }
+	static void customizeExecutionContext(ExecutionContext ctx) {
+	}
 
-    public static SourceSpecs utilityCard(@Nullable String before) {
-        return utilityCard(before, s -> {
-        });
-    }
+	public static SourceSpecs utilityCard(@Nullable String before) {
+		return utilityCard(before, s -> {
+		});
+	}
 
-    public static SourceSpecs utilityCard(@Nullable String before, Consumer<SourceSpec<Utility.CompilationUnit>> spec) {
-        SourceSpec<Utility.CompilationUnit> deck = new SourceSpec<>(
-                Utility.CompilationUnit.class, null, UtilityParser.builder(), before,
-                SourceSpec.ValidateSource.noop,
-                Assertions::customizeExecutionContext);
-        acceptSpec(spec, deck);
-        return deck;
-    }
+	public static SourceSpecs utilityCard(@Nullable String before, Consumer<SourceSpec<Utility.CompilationUnit>> spec) {
+		SourceSpec<Utility.CompilationUnit> deck = new SourceSpec<>(
+			Utility.CompilationUnit.class, null, UtilityParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			Assertions::customizeExecutionContext);
+		acceptSpec(spec, deck);
+		return deck;
+	}
 
-    public static SourceSpecs utilityCard(@Nullable String before, @Nullable String after) {
-        return utilityCard(before, after, s -> {
-        });
-    }
+	public static SourceSpecs utilityCard(@Nullable String before, @Nullable String after) {
+		return utilityCard(before, after, s -> {
+		});
+	}
 
-    public static SourceSpecs utilityCard(@Nullable String before, @Nullable String after,
-                                          Consumer<SourceSpec<Utility.CompilationUnit>> spec) {
-        SourceSpec<Utility.CompilationUnit> deck = new SourceSpec<>(
-                Utility.CompilationUnit.class, null, UtilityParser.builder(), before,
-                SourceSpec.ValidateSource.noop,
-                Assertions::customizeExecutionContext).after(s -> after);
-        acceptSpec(spec, deck);
-        return deck;
-    }
+	public static SourceSpecs utilityCard(@Nullable String before, @Nullable String after,
+		Consumer<SourceSpec<Utility.CompilationUnit>> spec) {
+		SourceSpec<Utility.CompilationUnit> deck = new SourceSpec<>(
+			Utility.CompilationUnit.class, null, UtilityParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			Assertions::customizeExecutionContext).after(s -> after);
+		acceptSpec(spec, deck);
+		return deck;
+	}
 
-    private static void acceptSpec(Consumer<SourceSpec<Utility.CompilationUnit>> spec,
-                                   SourceSpec<Utility.CompilationUnit> deck) {
-        Consumer<Utility.CompilationUnit> userSuppliedAfterRecipe = deck.getAfterRecipe();
-        deck.afterRecipe(userSuppliedAfterRecipe::accept);
-        spec.accept(deck);
-    }
+	private static void acceptSpec(Consumer<SourceSpec<Utility.CompilationUnit>> spec,
+		SourceSpec<Utility.CompilationUnit> deck) {
+		Consumer<Utility.CompilationUnit> userSuppliedAfterRecipe = deck.getAfterRecipe();
+		deck.afterRecipe(userSuppliedAfterRecipe::accept);
+		spec.accept(deck);
+	}
 }

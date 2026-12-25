@@ -28,41 +28,41 @@ import java.util.function.Consumer;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Assertions {
 
-    static void customizeExecutionContext(ExecutionContext ctx) {
-    }
+	static void customizeExecutionContext(ExecutionContext ctx) {
+	}
 
-    public static SourceSpecs idcamsCard(@Nullable String before) {
-        return idcamsCard(before, s -> {
-        });
-    }
+	public static SourceSpecs idcamsCard(@Nullable String before) {
+		return idcamsCard(before, s -> {
+		});
+	}
 
-    public static SourceSpecs idcamsCard(@Nullable String before, Consumer<SourceSpec<Idcams.CompilationUnit>> spec) {
-        SourceSpec<Idcams.CompilationUnit> idcams = new SourceSpec<>(
-                Idcams.CompilationUnit.class, null, IdcamsParser.builder(), before,
-                SourceSpec.ValidateSource.noop,
-                Assertions::customizeExecutionContext);
-        acceptSpec(spec, idcams);
-        return idcams;
-    }
+	public static SourceSpecs idcamsCard(@Nullable String before, Consumer<SourceSpec<Idcams.CompilationUnit>> spec) {
+		SourceSpec<Idcams.CompilationUnit> idcams = new SourceSpec<>(
+			Idcams.CompilationUnit.class, null, IdcamsParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			Assertions::customizeExecutionContext);
+		acceptSpec(spec, idcams);
+		return idcams;
+	}
 
-    public static SourceSpecs idcamsCard(@Nullable String before, @Nullable String after) {
-        return idcamsCard(before, after, s -> {
-        });
-    }
+	public static SourceSpecs idcamsCard(@Nullable String before, @Nullable String after) {
+		return idcamsCard(before, after, s -> {
+		});
+	}
 
-    public static SourceSpecs idcamsCard(@Nullable String before, @Nullable String after,
-                                         Consumer<SourceSpec<Idcams.CompilationUnit>> spec) {
-        SourceSpec<Idcams.CompilationUnit> idcams = new SourceSpec<>(
-                Idcams.CompilationUnit.class, null, IdcamsParser.builder(), before,
-                SourceSpec.ValidateSource.noop,
-                Assertions::customizeExecutionContext).after(s -> after);
-        acceptSpec(spec, idcams);
-        return idcams;
-    }
+	public static SourceSpecs idcamsCard(@Nullable String before, @Nullable String after,
+		Consumer<SourceSpec<Idcams.CompilationUnit>> spec) {
+		SourceSpec<Idcams.CompilationUnit> idcams = new SourceSpec<>(
+			Idcams.CompilationUnit.class, null, IdcamsParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			Assertions::customizeExecutionContext).after(s -> after);
+		acceptSpec(spec, idcams);
+		return idcams;
+	}
 
-    private static void acceptSpec(Consumer<SourceSpec<Idcams.CompilationUnit>> spec, SourceSpec<Idcams.CompilationUnit> idcams) {
-        Consumer<Idcams.CompilationUnit> userSuppliedAfterRecipe = idcams.getAfterRecipe();
-        idcams.afterRecipe(userSuppliedAfterRecipe::accept);
-        spec.accept(idcams);
-    }
+	private static void acceptSpec(Consumer<SourceSpec<Idcams.CompilationUnit>> spec, SourceSpec<Idcams.CompilationUnit> idcams) {
+		Consumer<Idcams.CompilationUnit> userSuppliedAfterRecipe = idcams.getAfterRecipe();
+		idcams.afterRecipe(userSuppliedAfterRecipe::accept);
+		spec.accept(idcams);
+	}
 }

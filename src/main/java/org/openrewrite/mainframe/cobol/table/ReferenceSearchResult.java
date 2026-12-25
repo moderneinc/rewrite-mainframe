@@ -22,29 +22,29 @@ import org.openrewrite.Recipe;
 
 public class ReferenceSearchResult extends DataTable<ReferenceSearchResult.Row> {
 
-    public ReferenceSearchResult(Recipe recipe) {
-        super(recipe, "COBOL reference search results",
-                "Identifier references found in COBOL, copybook, and JCL sources.");
-    }
+	public ReferenceSearchResult(Recipe recipe) {
+		super(recipe, "COBOL reference search results",
+			"Identifier references found in COBOL, copybook, and JCL sources.");
+	}
 
-    @Value
-    public static class Row {
-        @Column(displayName = "Source path",
-                description = "The source path of the file that contains the matching reference.")
-        String sourcePath;
+	@Value
+	public static class Row {
+		@Column(displayName = "Source path",
+			description = "The source path of the file that contains the matching reference.")
+		String sourcePath;
 
-        @Column(displayName = "Source type",
-                description = "The type of source where the reference was found.")
-        SourceType sourceType;
+		@Column(displayName = "Source type",
+			description = "The type of source where the reference was found.")
+		SourceType sourceType;
 
-        @Column(displayName = "Reference",
-                description = "The identifier text that matched the search criteria.")
-        String reference;
-    }
+		@Column(displayName = "Reference",
+			description = "The identifier text that matched the search criteria.")
+		String reference;
+	}
 
-    public enum SourceType {
-        COBOL,
-        COPYBOOK,
-        JCL
-    }
+	public enum SourceType {
+		COBOL,
+		COPYBOOK,
+		JCL
+	}
 }

@@ -24,40 +24,40 @@ import static org.openrewrite.mainframe.jcl.tree.ParserAssertions.jcl;
 
 class ProcTest implements RewriteTest {
 
-    @ParameterizedTest
-    @ValueSource(
-      strings = {
-        "NAME PROC",
-        "     PROC",
-        "     PROC                                                             commentArea"
-      }
-    )
-    void proc(String input) {
-        rewriteRun(
-          jcl(
-            "//%s".formatted(input)
-          )
-        );
-    }
+	@ParameterizedTest
+	@ValueSource(
+		strings = {
+			"NAME PROC",
+			"     PROC",
+			"     PROC                                                             commentArea"
+		}
+	)
+	void proc(String input) {
+		rewriteRun(
+			jcl(
+				"//%s".formatted(input)
+			)
+		);
+	}
 
-    @Test
-    void parameterAssignment() {
-        rewriteRun(
-          jcl("//Name PROC STATUS=OLD")
-        );
-    }
+	@Test
+	void parameterAssignment() {
+		rewriteRun(
+			jcl("//Name PROC STATUS=OLD")
+		);
+	}
 
-    @Test
-    void specialCharacters() {
-        rewriteRun(
-          jcl("//Name PROC PARM3='3400-6'")
-        );
-    }
+	@Test
+	void specialCharacters() {
+		rewriteRun(
+			jcl("//Name PROC PARM3='3400-6'")
+		);
+	}
 
-    @Test
-    void multipleParameterTypes() {
-        rewriteRun(
-          jcl("//Name PROC STATUS=OLD,LIBRARY=SYSLIB,NUMBER=777777")
-        );
-    }
+	@Test
+	void multipleParameterTypes() {
+		rewriteRun(
+			jcl("//Name PROC STATUS=OLD,LIBRARY=SYSLIB,NUMBER=777777")
+		);
+	}
 }

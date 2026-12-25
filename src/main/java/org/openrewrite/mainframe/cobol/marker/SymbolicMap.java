@@ -29,6 +29,6 @@ import java.util.UUID;
 @With
 @Value
 public class SymbolicMap implements Marker {
-    UUID id;
-    Path mapset;
+	UUID id;
+	Path mapset;
 }

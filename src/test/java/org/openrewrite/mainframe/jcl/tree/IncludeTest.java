@@ -23,26 +23,26 @@ import org.openrewrite.test.RewriteTest;
 import static org.openrewrite.mainframe.jcl.tree.ParserAssertions.jcl;
 
 class IncludeTest implements RewriteTest {
-    @ParameterizedTest
-    @ValueSource(
-      strings = {
-        "NAME INCLUDE",
-        "     INCLUDE",
-        "     INCLUDE                                                          commentArea"
-      }
-    )
-    void include(String input) {
-        rewriteRun(
-          jcl(
-            "//%s".formatted(input)
-          )
-        );
-    }
+	@ParameterizedTest
+	@ValueSource(
+		strings = {
+			"NAME INCLUDE",
+			"     INCLUDE",
+			"     INCLUDE                                                          commentArea"
+		}
+	)
+	void include(String input) {
+		rewriteRun(
+			jcl(
+				"//%s".formatted(input)
+			)
+		);
+	}
 
-    @Test
-    void member() {
-        rewriteRun(
-          jcl("//Name INCLUDE MEMBER=ALPHA.PGM")
-        );
-    }
+	@Test
+	void member() {
+		rewriteRun(
+			jcl("//Name INCLUDE MEMBER=ALPHA.PGM")
+		);
+	}
 }

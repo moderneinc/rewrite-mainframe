@@ -15,6 +15,7 @@
  */
 // Generated from src/main/antlr-bms/BMSParser.g4 by ANTLR 4.13.2
 package org.openrewrite.mainframe.bms.internal.grammar;
+
 import org.antlr.v4.runtime.tree.ParseTreeVisitor;
 
 /**
@@ -31,60 +32,70 @@ public interface BMSParserVisitor<T> extends ParseTreeVisitor<T> {
 	 * @return the visitor result
 	 */
 	T visitCompilationUnit(BMSParser.CompilationUnitContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link BMSParser#statement}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitStatement(BMSParser.StatementContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link BMSParser#bms}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitBms(BMSParser.BmsContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link BMSParser#bmsWord}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitBmsWord(BMSParser.BmsWordContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link BMSParser#bmsSequenceArea}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitBmsSequenceArea(BMSParser.BmsSequenceAreaContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link BMSParser#comment}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitComment(BMSParser.CommentContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link BMSParser#commentWord}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitCommentWord(BMSParser.CommentWordContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link BMSParser#commentSequenceArea}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitCommentSequenceArea(BMSParser.CommentSequenceAreaContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link BMSParser#unknown}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitUnknown(BMSParser.UnknownContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link BMSParser#unknownWord}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitUnknownWord(BMSParser.UnknownWordContext ctx);
+
 	/**
 	 * Visit a parse tree produced by {@link BMSParser#unknownSequenceArea}.
 	 * @param ctx the parse tree

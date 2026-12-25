@@ -43,6 +43,6 @@ import java.util.UUID;
 @With
 @Value
 public class ReplaceAdditiveWhitespace implements Marker {
-    UUID id;
-    Space prefix;
+	UUID id;
+	Space prefix;
 }

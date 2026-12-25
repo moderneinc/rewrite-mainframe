@@ -68,223 +68,223 @@ import static java.util.Collections.singletonList;
 @Value
 public class ExecutionPath implements Trait<Jcl.JobControlStatement> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    public Step getStep() {
-        return new Step(cursor);
-    }
+	public Step getStep() {
+		return new Step(cursor);
+	}
 
-    /**
-     * Whether every name the step is written with was followed. False leaves nothing to stand on:
-     * what the step runs is not in what was read.
-     */
-    public boolean isResolved() {
-        return getVerdict() != Verdict.UNRESOLVED;
-    }
+	/**
+	 * Whether every name the step is written with was followed. False leaves nothing to stand on:
+	 * what the step runs is not in what was read.
+	 */
+	public boolean isResolved() {
+		return getVerdict() != Verdict.UNRESOLVED;
+	}
 
-    public Verdict getVerdict() {
-        return verdictOf(getGaps());
-    }
+	public Verdict getVerdict() {
+		return verdictOf(getGaps());
+	}
 
-    /**
-     * The verdict a list of gaps adds up to, for a caller that already holds them — the worst one
-     * any of them carries, and {@link Verdict#RESOLVED} for none at all.
-     */
-    public static Verdict verdictOf(Collection<Gap> gaps) {
-        Verdict verdict = Verdict.RESOLVED;
-        for (Gap gap : gaps) {
-            if (gap.getKind().getVerdict().compareTo(verdict) > 0) {
-                verdict = gap.getKind().getVerdict();
-            }
-        }
-        return verdict;
-    }
+	/**
+	 * The verdict a list of gaps adds up to, for a caller that already holds them — the worst one
+	 * any of them carries, and {@link Verdict#RESOLVED} for none at all.
+	 */
+	public static Verdict verdictOf(Collection<Gap> gaps) {
+		Verdict verdict = Verdict.RESOLVED;
+		for (Gap gap : gaps) {
+			if (gap.getKind().getVerdict().compareTo(verdict) > 0) {
+				verdict = gap.getKind().getVerdict();
+			}
+		}
+		return verdict;
+	}
 
-    /**
-     * Every reason this step does not read, in the order they were found, the steps of a procedure it
-     * calls included. The same reason found twice is reported once.
-     */
-    public List<Gap> getGaps() {
-        Jcl.CompilationUnit cu = cursor.firstEnclosingOrThrow(Jcl.CompilationUnit.class);
-        Set<Gap> gaps = new LinkedHashSet<>();
-        collect(getStep(), cu, decksOf(cu), gaps);
-        return new ArrayList<>(gaps);
-    }
+	/**
+	 * Every reason this step does not read, in the order they were found, the steps of a procedure it
+	 * calls included. The same reason found twice is reported once.
+	 */
+	public List<Gap> getGaps() {
+		Jcl.CompilationUnit cu = cursor.firstEnclosingOrThrow(Jcl.CompilationUnit.class);
+		Set<Gap> gaps = new LinkedHashSet<>();
+		collect(getStep(), cu, decksOf(cu), gaps);
+		return new ArrayList<>(gaps);
+	}
 
-    private static @Nullable Gap gapOf(ExpandedMember member, String step) {
-        switch (member.getStatus()) {
-            case MISSING:
-            case NESTING_LIMIT:
-                return new Gap(Gap.Kind.PROCEDURE_MISSING, step, "", member.getMemberName());
-            case AMBIGUOUS:
-                return new Gap(Gap.Kind.PROCEDURE_AMBIGUOUS, step, "", member.getMemberName());
-            case NOT_A_PROCEDURE:
-                return new Gap(Gap.Kind.PROCEDURE_IS_A_JOB, step, "", member.getMemberName());
-            default:
-                return null;
-        }
-    }
+	private static @Nullable Gap gapOf(ExpandedMember member, String step) {
+		switch (member.getStatus()) {
+			case MISSING:
+			case NESTING_LIMIT:
+				return new Gap(Gap.Kind.PROCEDURE_MISSING, step, "", member.getMemberName());
+			case AMBIGUOUS:
+				return new Gap(Gap.Kind.PROCEDURE_AMBIGUOUS, step, "", member.getMemberName());
+			case NOT_A_PROCEDURE:
+				return new Gap(Gap.Kind.PROCEDURE_IS_A_JOB, step, "", member.getMemberName());
+			default:
+				return null;
+		}
+	}
 
-    private static void collect(Step step, Jcl.CompilationUnit cu, Map<UUID, InStreamCards> decks,
-                                Set<Gap> gaps) {
-        String name = step.getQualifiedName();
-        step.getTree().getMarkers().findFirst(ExpandedMember.class)
-                .map(member -> gapOf(member, name))
-                .ifPresent(gaps::add);
-        statuses(step.getTree(), name, "", gaps);
+	private static void collect(Step step, Jcl.CompilationUnit cu, Map<UUID, InStreamCards> decks,
+		Set<Gap> gaps) {
+		String name = step.getQualifiedName();
+		step.getTree().getMarkers().findFirst(ExpandedMember.class)
+			.map(member -> gapOf(member, name))
+			.ifPresent(gaps::add);
+		statuses(step.getTree(), name, "", gaps);
 
-        String ddName = "";
-        for (Statement statement : Steps.withinStep(step.getCursor())) {
-            // The procedure's cards are read as its own steps below. A card of a deck is read by the
-            // program rather than by the job: an unload deck's &DB. is written like a JCL symbol,
-            // resolves at run time, and nothing in the job was ever going to set it.
-            if (statement instanceof Jcl.Expansion || statement instanceof Jcl.DataDefinitionStream) {
-                continue;
-            }
-            if (Steps.isNamedDataDefinition(statement)) {
-                ddName = ((Jcl.JobControlStatement) statement).getSimpleName();
-            }
-            statuses(statement, name, ddName, gaps);
-        }
+		String ddName = "";
+		for (Statement statement : Steps.withinStep(step.getCursor())) {
+			// The procedure's cards are read as its own steps below. A card of a deck is read by the
+			// program rather than by the job: an unload deck's &DB. is written like a JCL symbol,
+			// resolves at run time, and nothing in the job was ever going to set it.
+			if (statement instanceof Jcl.Expansion || statement instanceof Jcl.DataDefinitionStream) {
+				continue;
+			}
+			if (Steps.isNamedDataDefinition(statement)) {
+				ddName = ((Jcl.JobControlStatement) statement).getSimpleName();
+			}
+			statuses(statement, name, ddName, gaps);
+		}
 
-        cards(step, cu, decks, gaps);
-        for (Step called : step.getProcedureSteps()) {
-            collect(called, cu, decks, gaps);
-        }
-    }
+		cards(step, cu, decks, gaps);
+		for (Step called : step.getProcedureSteps()) {
+			collect(called, cu, decks, gaps);
+		}
+	}
 
-    /**
-     * What the statuses left on a card say. A symbol nothing set and a member nobody supplied are
-     * both written on the parameter that named them, so one walk finds both.
-     */
-    private static void statuses(Statement statement, String step, String ddName, Set<Gap> gaps) {
-        new JclIsoVisitor<Integer>() {
-            @Override
-            public Markers visitMarkers(@Nullable Markers markers, Integer p) {
-                if (markers != null) {
-                    markers.findFirst(ResolvedText.class).ifPresent(resolved -> {
-                        for (Symbolic symbolic : resolved.getSymbolics()) {
-                            if (symbolic.getOrigin() == Symbolic.Origin.UNDEFINED) {
-                                gaps.add(new Gap(Gap.Kind.SYMBOL_UNDEFINED, step, ddName,
-                                        symbolic.getName()));
-                            }
-                        }
-                    });
-                    markers.findFirst(ParmMember.class)
-                            .filter(member -> member.getStatus() == ParmMember.Status.MISSING)
-                            .ifPresent(member -> gaps.add(new Gap(Gap.Kind.MEMBER_MISSING, step,
-                                    ddName, member.getMemberName())));
-                }
-                return super.visitMarkers(markers, p);
-            }
-        }.visit(statement, 0);
-    }
+	/**
+	 * What the statuses left on a card say. A symbol nothing set and a member nobody supplied are
+	 * both written on the parameter that named them, so one walk finds both.
+	 */
+	private static void statuses(Statement statement, String step, String ddName, Set<Gap> gaps) {
+		new JclIsoVisitor<Integer>() {
+			@Override
+			public Markers visitMarkers(@Nullable Markers markers, Integer p) {
+				if (markers != null) {
+					markers.findFirst(ResolvedText.class).ifPresent(resolved -> {
+						for (Symbolic symbolic : resolved.getSymbolics()) {
+							if (symbolic.getOrigin() == Symbolic.Origin.UNDEFINED) {
+								gaps.add(new Gap(Gap.Kind.SYMBOL_UNDEFINED, step, ddName,
+									symbolic.getName()));
+							}
+						}
+					});
+					markers.findFirst(ParmMember.class)
+						.filter(member -> member.getStatus() == ParmMember.Status.MISSING)
+						.ifPresent(member -> gaps.add(new Gap(Gap.Kind.MEMBER_MISSING, step,
+							ddName, member.getMemberName())));
+				}
+				return super.visitMarkers(markers, p);
+			}
+		}.visit(statement, 0);
+	}
 
-    /**
-     * What the cards the step is handed say about themselves. A Db2 utility deck is read here because
-     * it is the one control card language whose keywords may be answered somewhere else; a deck of
-     * another language is left to the reader that claims it.
-     */
-    private static void cards(Step step, Jcl.CompilationUnit cu, Map<UUID, InStreamCards> decks,
-                              Set<Gap> gaps) {
-        String name = step.getQualifiedName();
-        for (DataDefinition dd : step.getDataDefinitions()) {
-            InStreamCards cards = decks.get(dd.getTree().getId());
-            if (cards == null || !UtilityLineReader.isUtilityDeck(cards.getText())) {
-                continue;
-            }
-            Utility.CompilationUnit deck = read(cu, cards);
-            if (deck == null) {
-                gaps.add(new Gap(Gap.Kind.CARDS_NOT_READ, name, cards.getDdName(), ""));
-                continue;
-            }
-            new UnloadCommand.Matcher().lower(deck).forEach(unload -> {
-                for (String keyword : unload.getInheritedKeywords()) {
-                    gaps.add(new Gap(Gap.Kind.KEYWORD_INHERITED, name, cards.getDdName(), keyword));
-                }
-            });
-        }
-    }
+	/**
+	 * What the cards the step is handed say about themselves. A Db2 utility deck is read here because
+	 * it is the one control card language whose keywords may be answered somewhere else; a deck of
+	 * another language is left to the reader that claims it.
+	 */
+	private static void cards(Step step, Jcl.CompilationUnit cu, Map<UUID, InStreamCards> decks,
+		Set<Gap> gaps) {
+		String name = step.getQualifiedName();
+		for (DataDefinition dd : step.getDataDefinitions()) {
+			InStreamCards cards = decks.get(dd.getTree().getId());
+			if (cards == null || !UtilityLineReader.isUtilityDeck(cards.getText())) {
+				continue;
+			}
+			Utility.CompilationUnit deck = read(cu, cards);
+			if (deck == null) {
+				gaps.add(new Gap(Gap.Kind.CARDS_NOT_READ, name, cards.getDdName(), ""));
+				continue;
+			}
+			new UnloadCommand.Matcher().lower(deck).forEach(unload -> {
+				for (String keyword : unload.getInheritedKeywords()) {
+					gaps.add(new Gap(Gap.Kind.KEYWORD_INHERITED, name, cards.getDdName(), keyword));
+				}
+			});
+		}
+	}
 
-    /**
-     * The deck, or null where it does not read as one. It goes through the parser's inputs rather
-     * than its plain read of a deck, because that one reports a syntax error to an execution context
-     * that throws it away, and a deck read into half a tree would be reported here as one that says
-     * nothing is missing.
-     */
-    private static Utility.@Nullable CompilationUnit read(Jcl.CompilationUnit cu, InStreamCards cards) {
-        ExecutionContext ctx = new InMemoryExecutionContext(t -> {
-            throw new IllegalStateException(t);
-        });
-        SourceFile deck = UtilityParser.builder().build()
-                .parseInputs(singletonList(Parser.Input.fromString(cu.getSourcePath(), cards.getText())),
-                        null, ctx)
-                .findFirst().orElse(null);
-        return deck instanceof Utility.CompilationUnit ? (Utility.CompilationUnit) deck : null;
-    }
+	/**
+	 * The deck, or null where it does not read as one. It goes through the parser's inputs rather
+	 * than its plain read of a deck, because that one reports a syntax error to an execution context
+	 * that throws it away, and a deck read into half a tree would be reported here as one that says
+	 * nothing is missing.
+	 */
+	private static Utility.@Nullable CompilationUnit read(Jcl.CompilationUnit cu, InStreamCards cards) {
+		ExecutionContext ctx = new InMemoryExecutionContext(t -> {
+			throw new IllegalStateException(t);
+		});
+		SourceFile deck = UtilityParser.builder().build()
+			.parseInputs(singletonList(Parser.Input.fromString(cu.getSourcePath(), cards.getText())),
+				null, ctx)
+			.findFirst().orElse(null);
+		return deck instanceof Utility.CompilationUnit ? (Utility.CompilationUnit) deck : null;
+	}
 
-    /**
-     * The decks of the job by the DD each belongs to. Reading them costs a print of the job, so a job
-     * that hands no step any cards does not pay for it.
-     */
-    private static Map<UUID, InStreamCards> decksOf(Jcl.CompilationUnit cu) {
-        if (!hasCards(cu.getStatements())) {
-            return emptyMap();
-        }
-        Map<UUID, InStreamCards> decks = new HashMap<>();
-        for (InStreamCards cards : InStreamCards.of(cu)) {
-            decks.put(cards.getDataDefinition(), cards);
-        }
-        return decks;
-    }
+	/**
+	 * The decks of the job by the DD each belongs to. Reading them costs a print of the job, so a job
+	 * that hands no step any cards does not pay for it.
+	 */
+	private static Map<UUID, InStreamCards> decksOf(Jcl.CompilationUnit cu) {
+		if (!hasCards(cu.getStatements())) {
+			return emptyMap();
+		}
+		Map<UUID, InStreamCards> decks = new HashMap<>();
+		for (InStreamCards cards : InStreamCards.of(cu)) {
+			decks.put(cards.getDataDefinition(), cards);
+		}
+		return decks;
+	}
 
-    private static boolean hasCards(List<Statement> statements) {
-        for (Statement statement : statements) {
-            if (statement instanceof Jcl.DataDefinitionStream ||
-                (statement instanceof Jcl.Expansion &&
-                 hasCards(((Jcl.Expansion) statement).getStatements()))) {
-                return true;
-            }
-        }
-        return false;
-    }
+	private static boolean hasCards(List<Statement> statements) {
+		for (Statement statement : statements) {
+			if (statement instanceof Jcl.DataDefinitionStream ||
+				(statement instanceof Jcl.Expansion &&
+					hasCards(((Jcl.Expansion) statement).getStatements()))) {
+				return true;
+			}
+		}
+		return false;
+	}
 
-    /**
-     * How far a step reads, worst last: the order is what {@link #verdictOf} compares.
-     */
-    public enum Verdict {
+	/**
+	 * How far a step reads, worst last: the order is what {@link #verdictOf} compares.
+	 */
+	public enum Verdict {
 
-        /** Every name was followed and everything the step does is written in what was read. */
-        RESOLVED,
+		/** Every name was followed and everything the step does is written in what was read. */
+		RESOLVED,
 
-        /**
-         * Every name was followed, and something the step does is a setting written outside the
-         * source. The job runs; what it writes is not decided here.
-         */
-        INHERITED,
+		/**
+		 * Every name was followed, and something the step does is a setting written outside the
+		 * source. The job runs; what it writes is not decided here.
+		 */
+		INHERITED,
 
-        /** A name the step is written with was not followed, so what it runs is not known. */
-        UNRESOLVED
-    }
+		/** A name the step is written with was not followed, so what it runs is not known. */
+		UNRESOLVED
+	}
 
-    /**
-     * Only the steps written in the member being read. A step of a procedure is part of the path of
-     * the step that called it and is reported there, so matching both would report one execution
-     * twice.
-     */
-    public static class Matcher extends SimpleTraitMatcher<ExecutionPath> {
+	/**
+	 * Only the steps written in the member being read. A step of a procedure is part of the path of
+	 * the step that called it and is reported there, so matching both would report one execution
+	 * twice.
+	 */
+	public static class Matcher extends SimpleTraitMatcher<ExecutionPath> {
 
-        @Override
-        protected @Nullable ExecutionPath test(Cursor cursor) {
-            Object value = cursor.getValue();
-            return value instanceof Jcl.JobControlStatement &&
-                   ((Jcl.JobControlStatement) value).isOperation("EXEC") &&
-                   Steps.expansionOf(cursor) == null ? new ExecutionPath(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable ExecutionPath test(Cursor cursor) {
+			Object value = cursor.getValue();
+			return value instanceof Jcl.JobControlStatement &&
+				((Jcl.JobControlStatement) value).isOperation("EXEC") &&
+				Steps.expansionOf(cursor) == null ? new ExecutionPath(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return getVerdict() + " " + getStep().getName();
-    }
+	@Override
+	public String toString() {
+		return getVerdict() + " " + getStep().getName();
+	}
 }

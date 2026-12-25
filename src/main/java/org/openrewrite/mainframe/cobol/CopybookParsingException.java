@@ -23,8 +23,8 @@ public class CopybookParsingException extends RuntimeException {
 	@Getter
 	private final Path sourcePath;
 
-    public CopybookParsingException(Path sourcePath, String message, Throwable t) {
-        super(message, t);
-        this.sourcePath = sourcePath;
-    }
+	public CopybookParsingException(Path sourcePath, String message, Throwable t) {
+		super(message, t);
+		this.sourcePath = sourcePath;
+	}
 }

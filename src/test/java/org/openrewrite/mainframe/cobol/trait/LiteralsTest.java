@@ -30,47 +30,47 @@ import static org.openrewrite.test.RewriteTest.toRecipe;
 
 class LiteralsTest implements RewriteTest {
 
-    @Test
-    void readsTheKeywordAndNameOfACicsLiteral() {
-        var read = new ArrayList<String>();
-        rewriteRun(
-          spec -> spec.recipe(toRecipe(() -> new CobolIsoVisitor<ExecutionContext>() {
-              @Override
-              public Cobol.TableCall visitTableCall(Cobol.TableCall call, ExecutionContext ctx) {
-                  read.add(describe(Literals.cicsLiteralOf(call)));
-                  return super.visitTableCall(call, ctx);
-              }
+	@Test
+	void readsTheKeywordAndNameOfACicsLiteral() {
+		var read = new ArrayList<String>();
+		rewriteRun(
+			spec -> spec.recipe(toRecipe(() -> new CobolIsoVisitor<ExecutionContext>() {
+				@Override
+				public Cobol.TableCall visitTableCall(Cobol.TableCall call, ExecutionContext ctx) {
+					read.add(describe(Literals.cicsLiteralOf(call)));
+					return super.visitTableCall(call, ctx);
+				}
 
-              @Override
-              public Cobol.ConditionNameReference visitConditionNameReference(Cobol.ConditionNameReference reference,
-                                                                              ExecutionContext ctx) {
-                  read.add(describe(Literals.cicsLiteralOf(reference)));
-                  return super.visitConditionNameReference(reference, ctx);
-              }
-          })),
-          cobol(
-            """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. RESPPGM.                                            \s
-            000000 DATA DIVISION.                                                  \s
-            000000 WORKING-STORAGE SECTION.                                        \s
-            000000 01  WS-RESP   PIC S9(8) COMP.                                   \s
-            000000     88  RESP-NORMAL  VALUE DFHRESP(NORMAL).                     \s
-            000000 01  WS-TABLE  PIC X OCCURS 5.                                   \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000     IF WS-RESP = DFHVALUE(NORMAL) CONTINUE.                     \s
-            000000     IF WS-RESP = DFHRESP(NOTFND) OR DFHRESP(DUPKEY) CONTINUE.   \s
-            000000     if ws-resp = dfhresp(sysiderr) continue.                    \s
-            000000     MOVE WS-TABLE(1) TO WS-TABLE(2).                            \s
-            """
-          )
-        );
+				@Override
+				public Cobol.ConditionNameReference visitConditionNameReference(Cobol.ConditionNameReference reference,
+					ExecutionContext ctx) {
+					read.add(describe(Literals.cicsLiteralOf(reference)));
+					return super.visitConditionNameReference(reference, ctx);
+				}
+			})),
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.                                        \s
+					000000 PROGRAM-ID. RESPPGM.                                            \s
+					000000 DATA DIVISION.                                                  \s
+					000000 WORKING-STORAGE SECTION.                                        \s
+					000000 01  WS-RESP   PIC S9(8) COMP.                                   \s
+					000000     88  RESP-NORMAL  VALUE DFHRESP(NORMAL).                     \s
+					000000 01  WS-TABLE  PIC X OCCURS 5.                                   \s
+					000000 PROCEDURE DIVISION.                                             \s
+					000000     IF WS-RESP = DFHVALUE(NORMAL) CONTINUE.                     \s
+					000000     IF WS-RESP = DFHRESP(NOTFND) OR DFHRESP(DUPKEY) CONTINUE.   \s
+					000000     if ws-resp = dfhresp(sysiderr) continue.                    \s
+					000000     MOVE WS-TABLE(1) TO WS-TABLE(2).                            \s
+					"""
+			)
+		);
 
-        assertThat(read).containsExactly("DFHRESP NORMAL", "DFHVALUE NORMAL", "DFHRESP NOTFND", "DFHRESP DUPKEY",
-          "DFHRESP SYSIDERR", "-", "-");
-    }
+		assertThat(read).containsExactly("DFHRESP NORMAL", "DFHVALUE NORMAL", "DFHRESP NOTFND", "DFHRESP DUPKEY",
+			"DFHRESP SYSIDERR", "-", "-");
+	}
 
-    private static String describe(Literals.@Nullable CicsLiteral literal) {
-        return literal == null ? "-" : literal.getKeyword() + " " + literal.getName();
-    }
+	private static String describe(Literals.@Nullable CicsLiteral literal) {
+		return literal == null ? "-" : literal.getKeyword() + " " + literal.getName();
+	}
 }
