@@ -25,12 +25,11 @@ import java.util.UUID;
 @With
 @Value
 public class Column implements Marker {
-	UUID id;
-	Space prefix;
-	Location location;
-
-	public enum Location {
-		START,
-		END
-	}
+    UUID id;
+    Space prefix;
+    Location location;
+    public enum Location {
+        START,
+        END
+    }
 }

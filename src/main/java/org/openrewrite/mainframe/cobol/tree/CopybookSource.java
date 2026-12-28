@@ -19,6 +19,5 @@ import org.jspecify.annotations.Nullable;
 
 public interface CopybookSource {
 	CobolPreprocessor.@Nullable Copybook getCopybook();
-
-	<C extends CobolPreprocessor> C withCopybook(CobolPreprocessor.@Nullable Copybook copybook);
+     <C extends CobolPreprocessor> C withCopybook(CobolPreprocessor.@Nullable Copybook copybook);
 }

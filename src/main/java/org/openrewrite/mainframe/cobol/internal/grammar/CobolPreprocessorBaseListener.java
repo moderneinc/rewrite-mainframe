@@ -32,530 +32,456 @@ public class CobolPreprocessorBaseListener implements CobolPreprocessorListener 
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterCompilationUnit(CobolPreprocessorParser.CompilationUnitContext ctx) {}
-
+	@Override public void enterCompilationUnit(CobolPreprocessorParser.CompilationUnitContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitCompilationUnit(CobolPreprocessorParser.CompilationUnitContext ctx) {}
-
+	@Override public void exitCompilationUnit(CobolPreprocessorParser.CompilationUnitContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterCompilerOptions(CobolPreprocessorParser.CompilerOptionsContext ctx) {}
-
+	@Override public void enterCompilerOptions(CobolPreprocessorParser.CompilerOptionsContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitCompilerOptions(CobolPreprocessorParser.CompilerOptionsContext ctx) {}
-
+	@Override public void exitCompilerOptions(CobolPreprocessorParser.CompilerOptionsContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterCompilerXOpts(CobolPreprocessorParser.CompilerXOptsContext ctx) {}
-
+	@Override public void enterCompilerXOpts(CobolPreprocessorParser.CompilerXOptsContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitCompilerXOpts(CobolPreprocessorParser.CompilerXOptsContext ctx) {}
-
+	@Override public void exitCompilerXOpts(CobolPreprocessorParser.CompilerXOptsContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterCompilerOption(CobolPreprocessorParser.CompilerOptionContext ctx) {}
-
+	@Override public void enterCompilerOption(CobolPreprocessorParser.CompilerOptionContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitCompilerOption(CobolPreprocessorParser.CompilerOptionContext ctx) {}
-
+	@Override public void exitCompilerOption(CobolPreprocessorParser.CompilerOptionContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterExecCicsStatement(CobolPreprocessorParser.ExecCicsStatementContext ctx) {}
-
+	@Override public void enterExecCicsStatement(CobolPreprocessorParser.ExecCicsStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitExecCicsStatement(CobolPreprocessorParser.ExecCicsStatementContext ctx) {}
-
+	@Override public void exitExecCicsStatement(CobolPreprocessorParser.ExecCicsStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterExecDliStatement(CobolPreprocessorParser.ExecDliStatementContext ctx) {}
-
+	@Override public void enterExecDliStatement(CobolPreprocessorParser.ExecDliStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitExecDliStatement(CobolPreprocessorParser.ExecDliStatementContext ctx) {}
-
+	@Override public void exitExecDliStatement(CobolPreprocessorParser.ExecDliStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterExecSqlStatement(CobolPreprocessorParser.ExecSqlStatementContext ctx) {}
-
+	@Override public void enterExecSqlStatement(CobolPreprocessorParser.ExecSqlStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitExecSqlStatement(CobolPreprocessorParser.ExecSqlStatementContext ctx) {}
-
+	@Override public void exitExecSqlStatement(CobolPreprocessorParser.ExecSqlStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterExecSqlIncludeStatement(CobolPreprocessorParser.ExecSqlIncludeStatementContext ctx) {}
-
+	@Override public void enterExecSqlIncludeStatement(CobolPreprocessorParser.ExecSqlIncludeStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitExecSqlIncludeStatement(CobolPreprocessorParser.ExecSqlIncludeStatementContext ctx) {}
-
+	@Override public void exitExecSqlIncludeStatement(CobolPreprocessorParser.ExecSqlIncludeStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterExecSqlImsStatement(CobolPreprocessorParser.ExecSqlImsStatementContext ctx) {}
-
+	@Override public void enterExecSqlImsStatement(CobolPreprocessorParser.ExecSqlImsStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitExecSqlImsStatement(CobolPreprocessorParser.ExecSqlImsStatementContext ctx) {}
-
+	@Override public void exitExecSqlImsStatement(CobolPreprocessorParser.ExecSqlImsStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterCopyStatement(CobolPreprocessorParser.CopyStatementContext ctx) {}
-
+	@Override public void enterCopyStatement(CobolPreprocessorParser.CopyStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitCopyStatement(CobolPreprocessorParser.CopyStatementContext ctx) {}
-
+	@Override public void exitCopyStatement(CobolPreprocessorParser.CopyStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterCopySource(CobolPreprocessorParser.CopySourceContext ctx) {}
-
+	@Override public void enterCopySource(CobolPreprocessorParser.CopySourceContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitCopySource(CobolPreprocessorParser.CopySourceContext ctx) {}
-
+	@Override public void exitCopySource(CobolPreprocessorParser.CopySourceContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterCopyLibrary(CobolPreprocessorParser.CopyLibraryContext ctx) {}
-
+	@Override public void enterCopyLibrary(CobolPreprocessorParser.CopyLibraryContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitCopyLibrary(CobolPreprocessorParser.CopyLibraryContext ctx) {}
-
+	@Override public void exitCopyLibrary(CobolPreprocessorParser.CopyLibraryContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterReplacingPhrase(CobolPreprocessorParser.ReplacingPhraseContext ctx) {}
-
+	@Override public void enterReplacingPhrase(CobolPreprocessorParser.ReplacingPhraseContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitReplacingPhrase(CobolPreprocessorParser.ReplacingPhraseContext ctx) {}
-
+	@Override public void exitReplacingPhrase(CobolPreprocessorParser.ReplacingPhraseContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterReplaceArea(CobolPreprocessorParser.ReplaceAreaContext ctx) {}
-
+	@Override public void enterReplaceArea(CobolPreprocessorParser.ReplaceAreaContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitReplaceArea(CobolPreprocessorParser.ReplaceAreaContext ctx) {}
-
+	@Override public void exitReplaceArea(CobolPreprocessorParser.ReplaceAreaContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterReplaceByStatement(CobolPreprocessorParser.ReplaceByStatementContext ctx) {}
-
+	@Override public void enterReplaceByStatement(CobolPreprocessorParser.ReplaceByStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitReplaceByStatement(CobolPreprocessorParser.ReplaceByStatementContext ctx) {}
-
+	@Override public void exitReplaceByStatement(CobolPreprocessorParser.ReplaceByStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterReplaceOffStatement(CobolPreprocessorParser.ReplaceOffStatementContext ctx) {}
-
+	@Override public void enterReplaceOffStatement(CobolPreprocessorParser.ReplaceOffStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitReplaceOffStatement(CobolPreprocessorParser.ReplaceOffStatementContext ctx) {}
-
+	@Override public void exitReplaceOffStatement(CobolPreprocessorParser.ReplaceOffStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterReplaceClause(CobolPreprocessorParser.ReplaceClauseContext ctx) {}
-
+	@Override public void enterReplaceClause(CobolPreprocessorParser.ReplaceClauseContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitReplaceClause(CobolPreprocessorParser.ReplaceClauseContext ctx) {}
-
+	@Override public void exitReplaceClause(CobolPreprocessorParser.ReplaceClauseContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterDirectoryPhrase(CobolPreprocessorParser.DirectoryPhraseContext ctx) {}
-
+	@Override public void enterDirectoryPhrase(CobolPreprocessorParser.DirectoryPhraseContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitDirectoryPhrase(CobolPreprocessorParser.DirectoryPhraseContext ctx) {}
-
+	@Override public void exitDirectoryPhrase(CobolPreprocessorParser.DirectoryPhraseContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterFamilyPhrase(CobolPreprocessorParser.FamilyPhraseContext ctx) {}
-
+	@Override public void enterFamilyPhrase(CobolPreprocessorParser.FamilyPhraseContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitFamilyPhrase(CobolPreprocessorParser.FamilyPhraseContext ctx) {}
-
+	@Override public void exitFamilyPhrase(CobolPreprocessorParser.FamilyPhraseContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterReplaceable(CobolPreprocessorParser.ReplaceableContext ctx) {}
-
+	@Override public void enterReplaceable(CobolPreprocessorParser.ReplaceableContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitReplaceable(CobolPreprocessorParser.ReplaceableContext ctx) {}
-
+	@Override public void exitReplaceable(CobolPreprocessorParser.ReplaceableContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterReplacement(CobolPreprocessorParser.ReplacementContext ctx) {}
-
+	@Override public void enterReplacement(CobolPreprocessorParser.ReplacementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitReplacement(CobolPreprocessorParser.ReplacementContext ctx) {}
-
+	@Override public void exitReplacement(CobolPreprocessorParser.ReplacementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterIdentifierWords(CobolPreprocessorParser.IdentifierWordsContext ctx) {}
-
+	@Override public void enterIdentifierWords(CobolPreprocessorParser.IdentifierWordsContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitIdentifierWords(CobolPreprocessorParser.IdentifierWordsContext ctx) {}
-
+	@Override public void exitIdentifierWords(CobolPreprocessorParser.IdentifierWordsContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterCompilerDirective(CobolPreprocessorParser.CompilerDirectiveContext ctx) {}
-
+	@Override public void enterCompilerDirective(CobolPreprocessorParser.CompilerDirectiveContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitCompilerDirective(CobolPreprocessorParser.CompilerDirectiveContext ctx) {}
-
+	@Override public void exitCompilerDirective(CobolPreprocessorParser.CompilerDirectiveContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterEjectStatement(CobolPreprocessorParser.EjectStatementContext ctx) {}
-
+	@Override public void enterEjectStatement(CobolPreprocessorParser.EjectStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitEjectStatement(CobolPreprocessorParser.EjectStatementContext ctx) {}
-
+	@Override public void exitEjectStatement(CobolPreprocessorParser.EjectStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterSkipStatement(CobolPreprocessorParser.SkipStatementContext ctx) {}
-
+	@Override public void enterSkipStatement(CobolPreprocessorParser.SkipStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitSkipStatement(CobolPreprocessorParser.SkipStatementContext ctx) {}
-
+	@Override public void exitSkipStatement(CobolPreprocessorParser.SkipStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterTitleStatement(CobolPreprocessorParser.TitleStatementContext ctx) {}
-
+	@Override public void enterTitleStatement(CobolPreprocessorParser.TitleStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitTitleStatement(CobolPreprocessorParser.TitleStatementContext ctx) {}
-
+	@Override public void exitTitleStatement(CobolPreprocessorParser.TitleStatementContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterPseudoText(CobolPreprocessorParser.PseudoTextContext ctx) {}
-
+	@Override public void enterPseudoText(CobolPreprocessorParser.PseudoTextContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitPseudoText(CobolPreprocessorParser.PseudoTextContext ctx) {}
-
+	@Override public void exitPseudoText(CobolPreprocessorParser.PseudoTextContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterCharData(CobolPreprocessorParser.CharDataContext ctx) {}
-
+	@Override public void enterCharData(CobolPreprocessorParser.CharDataContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitCharData(CobolPreprocessorParser.CharDataContext ctx) {}
-
+	@Override public void exitCharData(CobolPreprocessorParser.CharDataContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterCharDataSql(CobolPreprocessorParser.CharDataSqlContext ctx) {}
-
+	@Override public void enterCharDataSql(CobolPreprocessorParser.CharDataSqlContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitCharDataSql(CobolPreprocessorParser.CharDataSqlContext ctx) {}
-
+	@Override public void exitCharDataSql(CobolPreprocessorParser.CharDataSqlContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterCharDataLine(CobolPreprocessorParser.CharDataLineContext ctx) {}
-
+	@Override public void enterCharDataLine(CobolPreprocessorParser.CharDataLineContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitCharDataLine(CobolPreprocessorParser.CharDataLineContext ctx) {}
-
+	@Override public void exitCharDataLine(CobolPreprocessorParser.CharDataLineContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterSubscript(CobolPreprocessorParser.SubscriptContext ctx) {}
-
+	@Override public void enterSubscript(CobolPreprocessorParser.SubscriptContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitSubscript(CobolPreprocessorParser.SubscriptContext ctx) {}
-
+	@Override public void exitSubscript(CobolPreprocessorParser.SubscriptContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterCobolWord(CobolPreprocessorParser.CobolWordContext ctx) {}
-
+	@Override public void enterCobolWord(CobolPreprocessorParser.CobolWordContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitCobolWord(CobolPreprocessorParser.CobolWordContext ctx) {}
-
+	@Override public void exitCobolWord(CobolPreprocessorParser.CobolWordContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterLiteral(CobolPreprocessorParser.LiteralContext ctx) {}
-
+	@Override public void enterLiteral(CobolPreprocessorParser.LiteralContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitLiteral(CobolPreprocessorParser.LiteralContext ctx) {}
-
+	@Override public void exitLiteral(CobolPreprocessorParser.LiteralContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterFilename(CobolPreprocessorParser.FilenameContext ctx) {}
-
+	@Override public void enterFilename(CobolPreprocessorParser.FilenameContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitFilename(CobolPreprocessorParser.FilenameContext ctx) {}
-
+	@Override public void exitFilename(CobolPreprocessorParser.FilenameContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterCommentEntry(CobolPreprocessorParser.CommentEntryContext ctx) {}
-
+	@Override public void enterCommentEntry(CobolPreprocessorParser.CommentEntryContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitCommentEntry(CobolPreprocessorParser.CommentEntryContext ctx) {}
-
+	@Override public void exitCommentEntry(CobolPreprocessorParser.CommentEntryContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterCharDataKeyword(CobolPreprocessorParser.CharDataKeywordContext ctx) {}
-
+	@Override public void enterCharDataKeyword(CobolPreprocessorParser.CharDataKeywordContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitCharDataKeyword(CobolPreprocessorParser.CharDataKeywordContext ctx) {}
+	@Override public void exitCharDataKeyword(CobolPreprocessorParser.CharDataKeywordContext ctx) { }
 
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterEveryRule(ParserRuleContext ctx) {}
-
+	@Override public void enterEveryRule(ParserRuleContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitEveryRule(ParserRuleContext ctx) {}
-
+	@Override public void exitEveryRule(ParserRuleContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void visitTerminal(TerminalNode node) {}
-
+	@Override public void visitTerminal(TerminalNode node) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void visitErrorNode(ErrorNode node) {}
+	@Override public void visitErrorNode(ErrorNode node) { }
 }
