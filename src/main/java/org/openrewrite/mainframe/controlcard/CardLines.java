@@ -35,30 +35,30 @@ import java.util.UUID;
  */
 public final class CardLines {
 
-    private final Map<UUID, Integer> lines = new HashMap<>();
-    private int line = 1;
+	private final Map<UUID, Integer> lines = new HashMap<>();
+	private int line = 1;
 
-    /**
-     * Counts the card breaks in the white space in front of the next word.
-     */
-    public void space(String whitespace) {
-        for (int i = 0; i < whitespace.length(); i++) {
-            if (whitespace.charAt(i) == '\n') {
-                line++;
-            }
-        }
-    }
+	/**
+	 * Counts the card breaks in the white space in front of the next word.
+	 */
+	public void space(String whitespace) {
+		for (int i = 0; i < whitespace.length(); i++) {
+			if (whitespace.charAt(i) == '\n') {
+				line++;
+			}
+		}
+	}
 
-    /**
-     * Puts the word standing here on the card the count has reached.
-     */
-    public void word(UUID id) {
-        lines.put(id, line);
-    }
+	/**
+	 * Puts the word standing here on the card the count has reached.
+	 */
+	public void word(UUID id) {
+		lines.put(id, line);
+	}
 
-    public static <T extends Tree> Map<UUID, Integer> of(Cursor cursor, Class<T> deckType,
-                                                         TreeVisitor<?, CardLines> words) {
-        T deck = cursor.firstEnclosingOrThrow(deckType);
-        return cursor.getRoot().computeMessageIfAbsent("cardLines." + deck.getId(), k -> words.reduce(deck, new CardLines()).lines);
-    }
+	public static <T extends Tree> Map<UUID, Integer> of(Cursor cursor, Class<T> deckType,
+		TreeVisitor<?, CardLines> words) {
+		T deck = cursor.firstEnclosingOrThrow(deckType);
+		return cursor.getRoot().computeMessageIfAbsent("cardLines." + deck.getId(), k -> words.reduce(deck, new CardLines()).lines);
+	}
 }

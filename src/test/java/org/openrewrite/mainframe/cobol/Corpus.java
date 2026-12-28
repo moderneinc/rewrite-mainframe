@@ -53,209 +53,209 @@ import static java.util.stream.Collectors.toList;
  */
 public final class Corpus {
 
-    private Corpus() {
-    }
+	private Corpus() {
+	}
 
-    /**
-     * The applications under the corpus root, one directory each, in name order.
-     */
-    public static List<Path> repositories(Path root) throws IOException {
-        try (Stream<Path> children = Files.list(root)) {
-            return children
-              .filter(Files::isDirectory)
-              .filter(p -> !p.getFileName().toString().startsWith("."))
-              .sorted()
-              .collect(toList());
-        }
-    }
+	/**
+	 * The applications under the corpus root, one directory each, in name order.
+	 */
+	public static List<Path> repositories(Path root) throws IOException {
+		try (Stream<Path> children = Files.list(root)) {
+			return children
+				.filter(Files::isDirectory)
+				.filter(p -> !p.getFileName().toString().startsWith("."))
+				.sorted()
+				.collect(toList());
+		}
+	}
 
-    /**
-     * moderneinc/mainframe-fixtures: the CLAIMS application, whose documents give the counts some tests
-     * check against.
-     */
-    public static final String MAINFRAME_FIXTURES = "mainframe-fixtures";
+	/**
+	 * moderneinc/mainframe-fixtures: the CLAIMS application, whose documents give the counts some tests
+	 * check against.
+	 */
+	public static final String MAINFRAME_FIXTURES = "mainframe-fixtures";
 
-    /**
-     * moderneinc/mainframe-fixtures-endevor: one system exported by Endevor Bridge for Git, which writes
-     * its folders at the repository root, so it cannot be a folder of mainframe-fixtures.
-     */
-    public static final String ENDEVOR_FIXTURES = "mainframe-fixtures-endevor";
+	/**
+	 * moderneinc/mainframe-fixtures-endevor: one system exported by Endevor Bridge for Git, which writes
+	 * its folders at the repository root, so it cannot be a folder of mainframe-fixtures.
+	 */
+	public static final String ENDEVOR_FIXTURES = "mainframe-fixtures-endevor";
 
-    /**
-     * Whether the repository is one of the fixtures, cloned beside the real applications. They are written
-     * so that every member of them parses, so the tests require that of them where they only measure the
-     * rest.
-     */
-    public static boolean isFixture(Path repository) {
-        String name = repository.getFileName().toString();
-        return MAINFRAME_FIXTURES.equals(name) || ENDEVOR_FIXTURES.equals(name);
-    }
+	/**
+	 * Whether the repository is one of the fixtures, cloned beside the real applications. They are written
+	 * so that every member of them parses, so the tests require that of them where they only measure the
+	 * rest.
+	 */
+	public static boolean isFixture(Path repository) {
+		String name = repository.getFileName().toString();
+		return MAINFRAME_FIXTURES.equals(name) || ENDEVOR_FIXTURES.equals(name);
+	}
 
-    public static Path fixture(Path root, String name) {
-        Path fixture = root.resolve(name);
-        if (!Files.isDirectory(fixture)) {
-            throw new IllegalStateException(name + " is not checked out under " + root);
-        }
-        return fixture;
-    }
+	public static Path fixture(Path root, String name) {
+		Path fixture = root.resolve(name);
+		if (!Files.isDirectory(fixture)) {
+			throw new IllegalStateException(name + " is not checked out under " + root);
+		}
+		return fixture;
+	}
 
-    public static List<Path> programs(Path repository) throws IOException {
-        return files(repository, CobolParser.builder().build());
-    }
+	public static List<Path> programs(Path repository) throws IOException {
+		return files(repository, CobolParser.builder().build());
+	}
 
-    public static List<Path> copybooks(Path repository) throws IOException {
-        return files(repository, CopybookParser.builder().build());
-    }
+	public static List<Path> copybooks(Path repository) throws IOException {
+		return files(repository, CopybookParser.builder().build());
+	}
 
-    public static List<Path> mapsets(Path repository) throws IOException {
-        return files(repository, BmsParser.builder().build());
-    }
+	public static List<Path> mapsets(Path repository) throws IOException {
+		return files(repository, BmsParser.builder().build());
+	}
 
-    /**
-     * DBDs, PSBs, format sets and stage 1 decks together: one reader takes all four gen libraries,
-     * since a member kept as {@code .asm} is typed by what it gens rather than by where it lives.
-     */
-    public static List<Path> imsDefinitions(Path repository) throws IOException {
-        return files(repository, ImsParser.builder().build());
-    }
+	/**
+	 * DBDs, PSBs, format sets and stage 1 decks together: one reader takes all four gen libraries,
+	 * since a member kept as {@code .asm} is typed by what it gens rather than by where it lives.
+	 */
+	public static List<Path> imsDefinitions(Path repository) throws IOException {
+		return files(repository, ImsParser.builder().build());
+	}
 
-    /**
-     * HLASM programs and macro library members together, which are one language: an {@code .asm} the
-     * IMS reader claims is a gen deck and is not among them.
-     */
-    public static List<Path> assemblerMembers(Path repository) throws IOException {
-        return files(repository, AssemblerParser.builder().build());
-    }
+	/**
+	 * HLASM programs and macro library members together, which are one language: an {@code .asm} the
+	 * IMS reader claims is a gen deck and is not among them.
+	 */
+	public static List<Path> assemblerMembers(Path repository) throws IOException {
+		return files(repository, AssemblerParser.builder().build());
+	}
 
-    /**
-     * SAS members. The member name is the only name a SAS program has, so a program a job writes
-     * in-stream is not among them and is reached through the job.
-     */
-    public static List<Path> sasPrograms(Path repository) throws IOException {
-        return members(repository, Members.Kind.SAS);
-    }
+	/**
+	 * SAS members. The member name is the only name a SAS program has, so a program a job writes
+	 * in-stream is not among them and is reached through the job.
+	 */
+	public static List<Path> sasPrograms(Path repository) throws IOException {
+		return members(repository, Members.Kind.SAS);
+	}
 
-    /**
-     * CLISTs and REXX execs together, which are one library to an application even where TSO keeps
-     * them in two: they call each other, and either kind submits the same jobs.
-     */
-    public static List<Path> scripts(Path repository) throws IOException {
-        return members(repository, Members.Kind.CLIST, Members.Kind.REXX);
-    }
+	/**
+	 * CLISTs and REXX execs together, which are one library to an application even where TSO keeps
+	 * them in two: they call each other, and either kind submits the same jobs.
+	 */
+	public static List<Path> scripts(Path repository) throws IOException {
+		return members(repository, Members.Kind.CLIST, Members.Kind.REXX);
+	}
 
-    public static List<Path> runBooks(Path repository) throws IOException {
-        return members(repository, Members.Kind.DOCUMENT);
-    }
+	public static List<Path> runBooks(Path repository) throws IOException {
+		return members(repository, Members.Kind.DOCUMENT);
+	}
 
-    public static List<Path> cSources(Path repository) throws IOException {
-        return members(repository, Members.Kind.C);
-    }
+	public static List<Path> cSources(Path repository) throws IOException {
+		return members(repository, Members.Kind.C);
+	}
 
-    public static List<Path> pliSources(Path repository) throws IOException {
-        return members(repository, Members.Kind.PLI);
-    }
+	public static List<Path> pliSources(Path repository) throws IOException {
+		return members(repository, Members.Kind.PLI);
+	}
 
-    public static List<Path> jobs(Path repository) throws IOException {
-        return files(repository, JclParser.builder().build());
-    }
+	public static List<Path> jobs(Path repository) throws IOException {
+		return files(repository, JclParser.builder().build());
+	}
 
-    public static List<Path> schedules(Path repository) throws IOException {
-        return files(repository, ControlMParser.builder().build());
-    }
+	public static List<Path> schedules(Path repository) throws IOException {
+		return files(repository, ControlMParser.builder().build());
+	}
 
-    public static List<Path> sqlScripts(Path repository) throws IOException {
-        return files(repository, Db2Parser.builder().build());
-    }
+	public static List<Path> sqlScripts(Path repository) throws IOException {
+		return files(repository, Db2Parser.builder().build());
+	}
 
-    public static List<Path> bindDecks(Path repository) throws IOException {
-        return files(repository, BindParser.builder().build());
-    }
+	public static List<Path> bindDecks(Path repository) throws IOException {
+		return files(repository, BindParser.builder().build());
+	}
 
-    public static List<Path> linkEditDecks(Path repository) throws IOException {
-        return files(repository, LinkEditParser.builder().build());
-    }
+	public static List<Path> linkEditDecks(Path repository) throws IOException {
+		return files(repository, LinkEditParser.builder().build());
+	}
 
-    public static List<Path> moduleListings(Path repository) throws IOException {
-        return members(repository, Members.Kind.LISTING);
-    }
+	public static List<Path> moduleListings(Path repository) throws IOException {
+		return members(repository, Members.Kind.LISTING);
+	}
 
-    public static List<Path> sortCards(Path repository) throws IOException {
-        return files(repository, SortParser.builder().build());
-    }
+	public static List<Path> sortCards(Path repository) throws IOException {
+		return files(repository, SortParser.builder().build());
+	}
 
-    public static List<Path> idcamsCards(Path repository) throws IOException {
-        return files(repository, IdcamsParser.builder().build());
-    }
+	public static List<Path> idcamsCards(Path repository) throws IOException {
+		return files(repository, IdcamsParser.builder().build());
+	}
 
-    public static List<Path> utilityCards(Path repository) throws IOException {
-        return files(repository, UtilityParser.builder().build());
-    }
+	public static List<Path> utilityCards(Path repository) throws IOException {
+		return files(repository, UtilityParser.builder().build());
+	}
 
-    /**
-     * The members an application keeps as text, of the kinds asked for.
-     */
-    public static List<Path> members(Path repository, Members.Kind... kinds) throws IOException {
-        Set<Members.Kind> wanted = EnumSet.copyOf(asList(kinds));
-        try (Stream<Path> paths = Files.walk(repository)) {
-            return paths
-              .filter(Files::isRegularFile)
-              .filter(p -> isSource(repository.relativize(p)))
-              .filter(p -> wanted.contains(Members.kindOfFile(p)))
-              .sorted()
-              .collect(toList());
-        }
-    }
+	/**
+	 * The members an application keeps as text, of the kinds asked for.
+	 */
+	public static List<Path> members(Path repository, Members.Kind... kinds) throws IOException {
+		Set<Members.Kind> wanted = EnumSet.copyOf(asList(kinds));
+		try (Stream<Path> paths = Files.walk(repository)) {
+			return paths
+				.filter(Files::isRegularFile)
+				.filter(p -> isSource(repository.relativize(p)))
+				.filter(p -> wanted.contains(Members.kindOfFile(p)))
+				.sorted()
+				.collect(toList());
+		}
+	}
 
-    /**
-     * The members an estate keeps as text, read the way a build reads them.
-     */
-    public static Parser plainTextReader() {
-        return Members.parser();
-    }
+	/**
+	 * The members an estate keeps as text, read the way a build reads them.
+	 */
+	public static Parser plainTextReader() {
+		return Members.parser();
+	}
 
-    public static List<Parser.Input> inputs(List<Path> paths) {
-        return paths.stream()
-          .map(p -> new Parser.Input(p, () -> {
-              try {
-                  return Files.newInputStream(p);
-              } catch (IOException e) {
-                  throw new UncheckedIOException(e);
-              }
-          }))
-          .collect(toList());
-    }
+	public static List<Parser.Input> inputs(List<Path> paths) {
+		return paths.stream()
+			.map(p -> new Parser.Input(p, () -> {
+				try {
+					return Files.newInputStream(p);
+				} catch (IOException e) {
+					throw new UncheckedIOException(e);
+				}
+			}))
+			.collect(toList());
+	}
 
-    /**
-     * Whether a file is corpus source rather than something a tool left behind.
-     * <p>
-     * The Moderne CLI writes each run's output under {@code <repo>/.moderne/run/<id>/after-fenced/},
-     * keeping the original directory layout — so once anybody has run a recipe over the corpus,
-     * walking it finds every program several times over, and the extra copies are recipe output with
-     * search markers printed into them. Measured on 2026-08-17 that was 734 of 847 {@code .cbl}
-     * files, and nothing failed: the corpus tests went on passing against four times the input they
-     * were written for, quietly reporting four times as much of everything.
-     * <p>
-     * The CLI itself is not exposed to this — {@code RepositoryDirectory.directoryExcludedByDefault}
-     * skips any directory whose name begins with a dot. Only these hand-rolled walks are, so they
-     * skip the same directories.
-     */
-    public static boolean isSource(Path path) {
-        for (Path element : path) {
-            if (element.toString().startsWith(".")) {
-                return false;
-            }
-        }
-        return true;
-    }
+	/**
+	 * Whether a file is corpus source rather than something a tool left behind.
+	 * <p>
+	 * The Moderne CLI writes each run's output under {@code <repo>/.moderne/run/<id>/after-fenced/},
+	 * keeping the original directory layout — so once anybody has run a recipe over the corpus,
+	 * walking it finds every program several times over, and the extra copies are recipe output with
+	 * search markers printed into them. Measured on 2026-08-17 that was 734 of 847 {@code .cbl}
+	 * files, and nothing failed: the corpus tests went on passing against four times the input they
+	 * were written for, quietly reporting four times as much of everything.
+	 * <p>
+	 * The CLI itself is not exposed to this — {@code RepositoryDirectory.directoryExcludedByDefault}
+	 * skips any directory whose name begins with a dot. Only these hand-rolled walks are, so they
+	 * skip the same directories.
+	 */
+	public static boolean isSource(Path path) {
+		for (Path element : path) {
+			if (element.toString().startsWith(".")) {
+				return false;
+			}
+		}
+		return true;
+	}
 
-    private static List<Path> files(Path repository, Parser parser) throws IOException {
-        try (Stream<Path> paths = Files.walk(repository)) {
-            return paths
-              .filter(Files::isRegularFile)
-              .filter(p -> isSource(repository.relativize(p)))
-              .filter(parser::accept)
-              .sorted()
-              .collect(toList());
-        }
-    }
+	private static List<Path> files(Path repository, Parser parser) throws IOException {
+		try (Stream<Path> paths = Files.walk(repository)) {
+			return paths
+				.filter(Files::isRegularFile)
+				.filter(p -> isSource(repository.relativize(p)))
+				.filter(parser::accept)
+				.sorted()
+				.collect(toList());
+		}
+	}
 }

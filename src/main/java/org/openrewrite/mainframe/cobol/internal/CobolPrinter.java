@@ -26,59 +26,62 @@ import org.openrewrite.mainframe.cobol.tree.Space;
  */
 public class CobolPrinter<P> extends CobolSourcePrinter<P> {
 
-    private final boolean printColumns;
-    private final boolean printOriginalSource;
-    private Replacement additiveReplacement = null;
+	private final boolean printColumns;
+	private final boolean printOriginalSource;
+	private Replacement additiveReplacement = null;
 
-    public CobolPrinter(boolean printColumns,
-                        boolean printOriginalSource) {
-        super(printColumns);
-        this.printColumns = printColumns;
-        this.printOriginalSource = printOriginalSource;
-    }
+	public CobolPrinter(boolean printColumns,
+		boolean printOriginalSource) {
+		super(printColumns);
+		this.printColumns = printColumns;
+		this.printOriginalSource = printOriginalSource;
+	}
 
-    @Override
-    public Cobol visitWord(Cobol.Word word, PrintOutputCapture<P> p) {
-        if (printOriginalSource) {
-            return super.visitWord(word, p);
-        }
+	@Override
+	public Cobol visitWord(Cobol.Word word, PrintOutputCapture<P> p) {
+		if (printOriginalSource) {
+			return super.visitWord(word, p);
+		}
 
-        if (printColumns && word.getLines() != null) {
-            for (CobolLine cobolLine : word.getLines()) {
-                visitMarkers(cobolLine.getMarkers(), p);
-                cobolLine.printCobolLine(this, getCursor(), p);
-            }
-        }
+		if (printColumns && word.getLines() != null) {
+			for (CobolLine cobolLine : word.getLines()) {
+				visitMarkers(cobolLine.getMarkers(), p);
+				cobolLine.printCobolLine(this, getCursor(), p);
+			}
+		}
 
-        if (additiveReplacement == null && word.getReplacement() != null && word.getReplacement().getType() == Replacement.Type.ADDITIVE) {
-            additiveReplacement = word.getReplacement();
-        } else if (additiveReplacement != null && word.getReplacement() != null && word.getReplacement().getType() == Replacement.Type.ADDITIVE && additiveReplacement.getId() != word.getReplacement().getId()) {
-            additiveReplacement = word.getReplacement();
-            p.append("\n");
-        } else if (additiveReplacement != null && word.getReplacement() == null) {
-            additiveReplacement = null;
-            p.append("\n");
-        }
+		if (additiveReplacement == null && word.getReplacement() != null && word.getReplacement().getType() == Replacement.Type.ADDITIVE) {
+			additiveReplacement = word.getReplacement();
+		}
+		else if (additiveReplacement != null && word.getReplacement() != null && word.getReplacement().getType() == Replacement.Type.ADDITIVE && additiveReplacement.getId() != word.getReplacement().getId()) {
+			additiveReplacement = word.getReplacement();
+			p.append("\n");
+		}
+		else if (additiveReplacement != null && word.getReplacement() == null) {
+			additiveReplacement = null;
+			p.append("\n");
+		}
 
-        if (word.getSequenceArea() != null) {
-            word.getSequenceArea().printColumnArea(this, getCursor(), printColumns, p);
-        }
-        if (word.getIndicatorArea() != null) {
-            word.getIndicatorArea().printColumnArea(this, getCursor(), printColumns, p);
-        }
+		if (word.getSequenceArea() != null) {
+			word.getSequenceArea().printColumnArea(this, getCursor(), printColumns, p);
+		}
+		if (word.getIndicatorArea() != null) {
+			word.getIndicatorArea().printColumnArea(this, getCursor(), printColumns, p);
+		}
 
-        if (word.getContinuation() != null && printColumns) {
-            word.getContinuation().printContinuation(this, getCursor(), word, printColumns, p);
-        } else {
-            beforeSyntax(word, Space.Location.WORD_PREFIX, p);
-            printWord(word, p);
-        }
+		if (word.getContinuation() != null && printColumns) {
+			word.getContinuation().printContinuation(this, getCursor(), word, printColumns, p);
+		}
+		else {
+			beforeSyntax(word, Space.Location.WORD_PREFIX, p);
+			printWord(word, p);
+		}
 
-        if (word.getCommentArea() != null && !word.getCommentArea().isAdded()) {
-            word.getCommentArea().printColumnArea(this, getCursor(), printColumns, p);
-        }
+		if (word.getCommentArea() != null && !word.getCommentArea().isAdded()) {
+			word.getCommentArea().printColumnArea(this, getCursor(), printColumns, p);
+		}
 
-        afterSyntax(word, p);
-        return word;
-    }
+		afterSyntax(word, p);
+		return word;
+	}
 }

@@ -38,91 +38,91 @@ import static java.util.Collections.emptyList;
 @Value
 public class MacroCall implements Trait<PlainText> {
 
-    /**
-     * The macro language's own statements, which begin with a {@code %} and invoke nothing.
-     */
-    private static final Set<String> STATEMENTS = new HashSet<>(Arrays.asList(
-            "%ABORT", "%COPY", "%DISPLAY", "%DO", "%ELSE", "%END", "%GLOBAL", "%GOTO", "%IF",
-            "%INCLUDE", "%INPUT", "%LET", "%LIST", "%LOCAL", "%MACRO", "%MEND", "%PUT", "%RETURN",
-            "%RUN", "%SYMDEL", "%SYSCALL", "%SYSEXEC", "%SYSLPUT", "%SYSMACDELETE", "%SYSRPUT",
-            "%THEN", "%WINDOW"));
+	/**
+	 * The macro language's own statements, which begin with a {@code %} and invoke nothing.
+	 */
+	private static final Set<String> STATEMENTS = new HashSet<>(Arrays.asList(
+		"%ABORT", "%COPY", "%DISPLAY", "%DO", "%ELSE", "%END", "%GLOBAL", "%GOTO", "%IF",
+		"%INCLUDE", "%INPUT", "%LET", "%LIST", "%LOCAL", "%MACRO", "%MEND", "%PUT", "%RETURN",
+		"%RUN", "%SYMDEL", "%SYSCALL", "%SYSEXEC", "%SYSLPUT", "%SYSMACDELETE", "%SYSRPUT",
+		"%THEN", "%WINDOW"));
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The macros the program invokes, in the order it invokes them.
-     */
-    public List<Reference> getReferences() {
-        List<Reference> references = new ArrayList<>();
-        for (Statements.Statement statement : Statements.in(getTree().getText())) {
-            String keyword = statement.getKeyword();
-            if (!keyword.startsWith("%") || keyword.length() < 2) {
-                continue;
-            }
-            int paren = keyword.indexOf('(');
-            String name = paren < 0 ? keyword : keyword.substring(0, paren);
-            if (!STATEMENTS.contains(name.toUpperCase(Locale.ROOT))) {
-                references.add(new Reference(name.substring(1), statement.getText(),
-                        statement.getLine()));
-            }
-        }
-        return references;
-    }
+	/**
+	 * The macros the program invokes, in the order it invokes them.
+	 */
+	public List<Reference> getReferences() {
+		List<Reference> references = new ArrayList<>();
+		for (Statements.Statement statement : Statements.in(getTree().getText())) {
+			String keyword = statement.getKeyword();
+			if (!keyword.startsWith("%") || keyword.length() < 2) {
+				continue;
+			}
+			int paren = keyword.indexOf('(');
+			String name = paren < 0 ? keyword : keyword.substring(0, paren);
+			if (!STATEMENTS.contains(name.toUpperCase(Locale.ROOT))) {
+				references.add(new Reference(name.substring(1), statement.getText(),
+					statement.getLine()));
+			}
+		}
+		return references;
+	}
 
-    @Value
-    public static class Reference {
+	@Value
+	public static class Reference {
 
-        /**
-         * The macro's name, without the {@code %}.
-         */
-        String name;
+		/**
+		 * The macro's name, without the {@code %}.
+		 */
+		String name;
 
-        /**
-         * The statement as written, which is where the arguments are read from.
-         */
-        String text;
+		/**
+		 * The statement as written, which is where the arguments are read from.
+		 */
+		String text;
 
-        int line;
+		int line;
 
-        /**
-         * The arguments, in order, or empty for a macro invoked without parentheses.
-         */
-        public List<String> getArguments() {
-            int open = text.indexOf('(');
-            int close = text.lastIndexOf(')');
-            return open < 0 || close < open ? emptyList() :
-                    Statements.argumentsOf(text.substring(open + 1, close));
-        }
+		/**
+		 * The arguments, in order, or empty for a macro invoked without parentheses.
+		 */
+		public List<String> getArguments() {
+			int open = text.indexOf('(');
+			int close = text.lastIndexOf(')');
+			return open < 0 || close < open ? emptyList() :
+				Statements.argumentsOf(text.substring(open + 1, close));
+		}
 
-        /**
-         * Whether one of {@code members} defines this macro. Member names are compared without regard
-         * to case, the way a mainframe library holds them.
-         */
-        public boolean isDefinedBy(Collection<String> members) {
-            for (String member : members) {
-                if (member.equalsIgnoreCase(name)) {
-                    return true;
-                }
-            }
-            return false;
-        }
+		/**
+		 * Whether one of {@code members} defines this macro. Member names are compared without regard
+		 * to case, the way a mainframe library holds them.
+		 */
+		public boolean isDefinedBy(Collection<String> members) {
+			for (String member : members) {
+				if (member.equalsIgnoreCase(name)) {
+					return true;
+				}
+			}
+			return false;
+		}
 
-        @Override
-        public String toString() {
-            return "%" + name;
-        }
-    }
+		@Override
+		public String toString() {
+			return "%" + name;
+		}
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<MacroCall> {
+	public static class Matcher extends SimpleTraitMatcher<MacroCall> {
 
-        @Override
-        protected @Nullable MacroCall test(Cursor cursor) {
-            return Statements.isProgram(cursor) ? new MacroCall(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable MacroCall test(Cursor cursor) {
+			return Statements.isProgram(cursor) ? new MacroCall(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "macros invoked by " + getTree().getSourcePath();
-    }
+	@Override
+	public String toString() {
+		return "macros invoked by " + getTree().getSourcePath();
+	}
 }

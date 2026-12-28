@@ -37,72 +37,72 @@ import java.util.Locale;
 @Value
 public class DevicePage implements Trait<Ims.MacroStatement> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The name a {@code LPAGE SOR=} reaches the page by, which is the label in column 1. Null for a
-     * page written without one, which a format set with only one may be.
-     */
-    public @Nullable String getName() {
-        String name = getTree().getSimpleName();
-        return name.isEmpty() ? null : name;
-    }
+	/**
+	 * The name a {@code LPAGE SOR=} reaches the page by, which is the label in column 1. Null for a
+	 * page written without one, which a format set with only one may be.
+	 */
+	public @Nullable String getName() {
+		String name = getTree().getSimpleName();
+		return name.isEmpty() ? null : name;
+	}
 
-    /**
-     * Where the cursor lands when the page arrives, from {@code CURSOR=((line,column))}. Null for a
-     * page nothing is typed into.
-     */
-    public @Nullable Position getCursorPosition() {
-        return Position.of(Operands.textOf(getTree(), "CURSOR"));
-    }
+	/**
+	 * Where the cursor lands when the page arrives, from {@code CURSOR=((line,column))}. Null for a
+	 * page nothing is typed into.
+	 */
+	public @Nullable Position getCursorPosition() {
+		return Position.of(Operands.textOf(getTree(), "CURSOR"));
+	}
 
-    /**
-     * What the operator's unfilled input fields are padded with, from {@code FILL=}: {@code PT} to
-     * leave what is there, {@code NULL} to clear it, {@code C'x'} for a character.
-     */
-    public @Nullable String getFill() {
-        return Operands.firstOf(getTree(), "FILL");
-    }
+	/**
+	 * What the operator's unfilled input fields are padded with, from {@code FILL=}: {@code PT} to
+	 * leave what is there, {@code NULL} to clear it, {@code C'x'} for a character.
+	 */
+	public @Nullable String getFill() {
+		return Operands.firstOf(getTree(), "FILL");
+	}
 
-    public List<DeviceField> getFields() {
-        List<DeviceField> fields = new ArrayList<>();
-        for (Statement statement : Definitions.withinDevicePage(cursor)) {
-            new DeviceField.Matcher().get(new Cursor(cursor.getParentOrThrow(), statement))
-                    .ifPresent(fields::add);
-        }
-        return fields;
-    }
+	public List<DeviceField> getFields() {
+		List<DeviceField> fields = new ArrayList<>();
+		for (Statement statement : Definitions.withinDevicePage(cursor)) {
+			new DeviceField.Matcher().get(new Cursor(cursor.getParentOrThrow(), statement))
+				.ifPresent(fields::add);
+		}
+		return fields;
+	}
 
-    public @Nullable DeviceField getField(String name) {
-        for (DeviceField field : getFields()) {
-            if (name.equalsIgnoreCase(field.getName())) {
-                return field;
-            }
-        }
-        return null;
-    }
+	public @Nullable DeviceField getField(String name) {
+		for (DeviceField field : getFields()) {
+			if (name.equalsIgnoreCase(field.getName())) {
+				return field;
+			}
+		}
+		return null;
+	}
 
-    public @Nullable FormatSet getFormatSet() {
-        return Definitions.formatSetOf(cursor);
-    }
+	public @Nullable FormatSet getFormatSet() {
+		return Definitions.formatSetOf(cursor);
+	}
 
-    public int getLine() {
-        return Definitions.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Definitions.lineOf(cursor, getTree().getOperation());
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<DevicePage> {
+	public static class Matcher extends SimpleTraitMatcher<DevicePage> {
 
-        @Override
-        protected @Nullable DevicePage test(Cursor cursor) {
-            Object value = cursor.getValue();
-            return value instanceof Ims.MacroStatement && ((Ims.MacroStatement) value).isOperation("DPAGE") ?
-                    new DevicePage(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable DevicePage test(Cursor cursor) {
+			Object value = cursor.getValue();
+			return value instanceof Ims.MacroStatement && ((Ims.MacroStatement) value).isOperation("DPAGE") ?
+				new DevicePage(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        String name = getName();
-        return "DPAGE" + (name == null ? "" : " " + name.toUpperCase(Locale.ROOT));
-    }
+	@Override
+	public String toString() {
+		String name = getName();
+		return "DPAGE" + (name == null ? "" : " " + name.toUpperCase(Locale.ROOT));
+	}
 }

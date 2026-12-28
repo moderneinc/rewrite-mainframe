@@ -42,192 +42,193 @@ import java.util.*;
 @Value
 public class Library implements Trait<PlainText> {
 
-    /**
-     * The keyword that named the libref.
-     */
-    public enum Kind {
-        /**
-         * The declaration, which gives the libref a data set or leaves it to the step.
-         */
-        LIBNAME,
-        /**
-         * {@code LIBRARY=} on a {@code PROC}, which names a libref and no data set in it.
-         */
-        LIBRARY,
-        /**
-         * {@code DATA=} on a {@code PROC}: the data set it reads, qualified by its libref.
-         */
-        DATA,
-        /**
-         * {@code OUT=} on a {@code PROC}: the data set it writes.
-         */
-        OUT,
-        /**
-         * {@code BASE=} on {@code PROC APPEND}: the data set it appends to.
-         */
-        BASE
-    }
+	/**
+	 * The keyword that named the libref.
+	 */
+	public enum Kind {
+		/**
+		 * The declaration, which gives the libref a data set or leaves it to the step.
+		 */
+		LIBNAME,
+		/**
+		 * {@code LIBRARY=} on a {@code PROC}, which names a libref and no data set in it.
+		 */
+		LIBRARY,
+		/**
+		 * {@code DATA=} on a {@code PROC}: the data set it reads, qualified by its libref.
+		 */
+		DATA,
+		/**
+		 * {@code OUT=} on a {@code PROC}: the data set it writes.
+		 */
+		OUT,
+		/**
+		 * {@code BASE=} on {@code PROC APPEND}: the data set it appends to.
+		 */
+		BASE
+	}
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The libraries the program names, in the order it names them.
-     */
-    public List<Reference> getReferences() {
-        List<Statements.Statement> statements = Statements.in(getTree().getText());
-        Set<String> declared = new HashSet<>();
-        for (Statements.Statement statement : statements) {
-            String libref = statement.getWordText(1);
-            if (statement.isKeyword("LIBNAME") && libref != null &&
-                Statements.literalIn(statement, 2) != null) {
-                declared.add(libref.toUpperCase(Locale.ROOT));
-            }
-        }
+	/**
+	 * The libraries the program names, in the order it names them.
+	 */
+	public List<Reference> getReferences() {
+		List<Statements.Statement> statements = Statements.in(getTree().getText());
+		Set<String> declared = new HashSet<>();
+		for (Statements.Statement statement : statements) {
+			String libref = statement.getWordText(1);
+			if (statement.isKeyword("LIBNAME") && libref != null &&
+				Statements.literalIn(statement, 2) != null) {
+				declared.add(libref.toUpperCase(Locale.ROOT));
+			}
+		}
 
-        List<Reference> references = new ArrayList<>();
-        for (Statements.Statement statement : statements) {
-            if (statement.isKeyword("LIBNAME") && statement.getWordText(1) != null) {
-                references.add(new Reference(Kind.LIBNAME, statement.getWordText(1),
-                        statement.getWordText(2), null, Statements.literalIn(statement, 2),
-                        statement.getLine()));
-            } else if (statement.isKeyword("PROC")) {
-                read(statement, declared, references);
-            }
-        }
-        return references;
-    }
+		List<Reference> references = new ArrayList<>();
+		for (Statements.Statement statement : statements) {
+			if (statement.isKeyword("LIBNAME") && statement.getWordText(1) != null) {
+				references.add(new Reference(Kind.LIBNAME, statement.getWordText(1),
+					statement.getWordText(2), null, Statements.literalIn(statement, 2),
+					statement.getLine()));
+			}
+			else if (statement.isKeyword("PROC")) {
+				read(statement, declared, references);
+			}
+		}
+		return references;
+	}
 
-    /**
-     * The librefs one {@code PROC} statement uses.
-     */
-    private static void read(Statements.Statement statement, Set<String> declared,
-                             List<Reference> references) {
-        for (String option : optionsOf(statement)) {
-            int equals = option.indexOf('=');
-            if (equals < 0) {
-                continue;
-            }
-            Kind kind = kindOf(option.substring(0, equals));
-            if (kind == null) {
-                continue;
-            }
-            // The parenthesised part is what to do with the data set, not part of its name.
-            String value = option.substring(equals + 1);
-            int open = value.indexOf('(');
-            value = open < 0 ? value : value.substring(0, open);
-            if (value.isEmpty() || value.charAt(0) == '\'' || value.charAt(0) == '"') {
-                continue;
-            }
+	/**
+	 * The librefs one {@code PROC} statement uses.
+	 */
+	private static void read(Statements.Statement statement, Set<String> declared,
+		List<Reference> references) {
+		for (String option : optionsOf(statement)) {
+			int equals = option.indexOf('=');
+			if (equals < 0) {
+				continue;
+			}
+			Kind kind = kindOf(option.substring(0, equals));
+			if (kind == null) {
+				continue;
+			}
+			// The parenthesised part is what to do with the data set, not part of its name.
+			String value = option.substring(equals + 1);
+			int open = value.indexOf('(');
+			value = open < 0 ? value : value.substring(0, open);
+			if (value.isEmpty() || value.charAt(0) == '\'' || value.charAt(0) == '"') {
+				continue;
+			}
 
-            int dot = value.indexOf('.');
-            String libref = kind == Kind.LIBRARY ? value : dot < 0 ? null : value.substring(0, dot);
-            String member = kind == Kind.LIBRARY || dot < 0 ? null : value.substring(dot + 1);
-            if (libref != null && !declared.contains(libref.toUpperCase(Locale.ROOT))) {
-                references.add(new Reference(kind, libref, null, member, null, statement.getLine()));
-            }
-        }
-    }
+			int dot = value.indexOf('.');
+			String libref = kind == Kind.LIBRARY ? value : dot < 0 ? null : value.substring(0, dot);
+			String member = kind == Kind.LIBRARY || dot < 0 ? null : value.substring(dot + 1);
+			if (libref != null && !declared.contains(libref.toUpperCase(Locale.ROOT))) {
+				references.add(new Reference(kind, libref, null, member, null, statement.getLine()));
+			}
+		}
+	}
 
-    private static @Nullable Kind kindOf(String keyword) {
-        for (Kind kind : Kind.values()) {
-            if (kind != Kind.LIBNAME && kind.name().equalsIgnoreCase(keyword)) {
-                return kind;
-            }
-        }
-        return null;
-    }
+	private static @Nullable Kind kindOf(String keyword) {
+		for (Kind kind : Kind.values()) {
+			if (kind != Kind.LIBNAME && kind.name().equalsIgnoreCase(keyword)) {
+				return kind;
+			}
+		}
+		return null;
+	}
 
-    /**
-     * The {@code KEYWORD=value} options a statement writes, glued back together where the blanks SAS
-     * allows around the equals sign left them in words of their own.
-     */
-    private static List<String> optionsOf(Statements.Statement statement) {
-        List<String> words = statement.getWordTexts();
-        List<String> options = new ArrayList<>(words.size());
-        for (int i = 0; i < words.size(); i++) {
-            StringBuilder option = new StringBuilder(words.get(i));
-            if (option.indexOf("=") < 0 && i + 1 < words.size() && words.get(i + 1).startsWith("=")) {
-                option.append(words.get(++i));
-            }
-            if (option.charAt(option.length() - 1) == '=' && i + 1 < words.size()) {
-                option.append(words.get(++i));
-            }
-            options.add(option.toString());
-        }
-        return options;
-    }
+	/**
+	 * The {@code KEYWORD=value} options a statement writes, glued back together where the blanks SAS
+	 * allows around the equals sign left them in words of their own.
+	 */
+	private static List<String> optionsOf(Statements.Statement statement) {
+		List<String> words = statement.getWordTexts();
+		List<String> options = new ArrayList<>(words.size());
+		for (int i = 0; i < words.size(); i++) {
+			StringBuilder option = new StringBuilder(words.get(i));
+			if (option.indexOf("=") < 0 && i + 1 < words.size() && words.get(i + 1).startsWith("=")) {
+				option.append(words.get(++i));
+			}
+			if (option.charAt(option.length() - 1) == '=' && i + 1 < words.size()) {
+				option.append(words.get(++i));
+			}
+			options.add(option.toString());
+		}
+		return options;
+	}
 
-    @Value
-    public static class Reference {
+	@Value
+	public static class Reference {
 
-        Kind kind;
+		Kind kind;
 
-        @Nullable
-        String libref;
+		@Nullable
+		String libref;
 
-        /**
-         * The word between the libref and the data set, which is the engine where it is one.
-         */
-        @Nullable
-        String engineWord;
+		/**
+		 * The word between the libref and the data set, which is the engine where it is one.
+		 */
+		@Nullable
+		String engineWord;
 
-        /**
-         * The data set inside the library, for a {@code PROC} that named one — {@code CLMDAY} of
-         * {@code DATA=CLMSAS.CLMDAY}. Nothing outside the library has heard of it: it is not a z/OS
-         * data set of its own.
-         */
-        @Nullable
-        String member;
+		/**
+		 * The data set inside the library, for a {@code PROC} that named one — {@code CLMDAY} of
+		 * {@code DATA=CLMSAS.CLMDAY}. Nothing outside the library has heard of it: it is not a z/OS
+		 * data set of its own.
+		 */
+		@Nullable
+		String member;
 
-        /**
-         * The data set the statement names, or null where it names none.
-         */
-        @Nullable
-        String path;
+		/**
+		 * The data set the statement names, or null where it names none.
+		 */
+		@Nullable
+		String path;
 
-        int line;
+		int line;
 
-        /**
-         * The libref.
-         */
-        public String getName() {
-            return libref == null ? "" : libref.toUpperCase(Locale.ROOT);
-        }
+		/**
+		 * The libref.
+		 */
+		public String getName() {
+			return libref == null ? "" : libref.toUpperCase(Locale.ROOT);
+		}
 
-        /**
-         * The DD the step has to allocate for this libref to resolve, or null for a library the
-         * program names itself.
-         */
-        public @Nullable String getDdName() {
-            return path == null && !getName().isEmpty() ? getName() : null;
-        }
+		/**
+		 * The DD the step has to allocate for this libref to resolve, or null for a library the
+		 * program names itself.
+		 */
+		public @Nullable String getDdName() {
+			return path == null && !getName().isEmpty() ? getName() : null;
+		}
 
-        /**
-         * The engine written between the libref and the data set, or null where the statement leaves
-         * it to SAS.
-         */
-        public @Nullable String getEngine() {
-            return engineWord == null || engineWord.startsWith("'") || engineWord.startsWith("\"") ||
-                   engineWord.indexOf('=') >= 0 || engineWord.startsWith("(") ?
-                    null : engineWord.toUpperCase(Locale.ROOT);
-        }
+		/**
+		 * The engine written between the libref and the data set, or null where the statement leaves
+		 * it to SAS.
+		 */
+		public @Nullable String getEngine() {
+			return engineWord == null || engineWord.startsWith("'") || engineWord.startsWith("\"") ||
+				engineWord.indexOf('=') >= 0 || engineWord.startsWith("(") ?
+				null : engineWord.toUpperCase(Locale.ROOT);
+		}
 
-        @Override
-        public String toString() {
-            return kind + " " + getName() + (member == null ? "" : "." + member);
-        }
-    }
+		@Override
+		public String toString() {
+			return kind + " " + getName() + (member == null ? "" : "." + member);
+		}
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<Library> {
+	public static class Matcher extends SimpleTraitMatcher<Library> {
 
-        @Override
-        protected @Nullable Library test(Cursor cursor) {
-            return Statements.isProgram(cursor) ? new Library(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable Library test(Cursor cursor) {
+			return Statements.isProgram(cursor) ? new Library(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "librefs of " + getTree().getSourcePath();
-    }
+	@Override
+	public String toString() {
+		return "librefs of " + getTree().getSourcePath();
+	}
 }

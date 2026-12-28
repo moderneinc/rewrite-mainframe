@@ -32,34 +32,34 @@ import org.openrewrite.trait.Trait;
 @Value
 public class Copy implements Trait<Assembler.Instruction> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The member copied in.
-     */
-    public String getMember() {
-        String member = getTree().getOperandText(0);
-        return member == null ? "" : member;
-    }
+	/**
+	 * The member copied in.
+	 */
+	public String getMember() {
+		String member = getTree().getOperandText(0);
+		return member == null ? "" : member;
+	}
 
-    public int getLine() {
-        return Statements.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Statements.lineOf(cursor, getTree().getOperation());
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<Copy> {
+	public static class Matcher extends SimpleTraitMatcher<Copy> {
 
-        @Override
-        protected @Nullable Copy test(Cursor cursor) {
-            Object value = cursor.getValue();
-            return value instanceof Assembler.Instruction &&
-                   ((Assembler.Instruction) value).isOperation("COPY") &&
-                   ((Assembler.Instruction) value).getOperandText(0) != null ?
-                    new Copy(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable Copy test(Cursor cursor) {
+			Object value = cursor.getValue();
+			return value instanceof Assembler.Instruction &&
+				((Assembler.Instruction) value).isOperation("COPY") &&
+				((Assembler.Instruction) value).getOperandText(0) != null ?
+				new Copy(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "COPY " + getMember();
-    }
+	@Override
+	public String toString() {
+		return "COPY " + getMember();
+	}
 }

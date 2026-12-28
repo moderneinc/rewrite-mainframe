@@ -34,52 +34,52 @@ import java.util.Locale;
 @Value
 public class SensitiveField implements Trait<Ims.MacroStatement> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    public String getName() {
-        String name = Operands.firstOf(getTree(), "NAME");
-        return name == null ? "" : name;
-    }
+	public String getName() {
+		String name = Operands.firstOf(getTree(), "NAME");
+		return name == null ? "" : name;
+	}
 
-    /**
-     * Where the field begins in the I/O area, one based, from {@code START=}. This is an offset into
-     * what the program sees and not into the segment.
-     */
-    public @Nullable Integer getStart() {
-        return Operands.integerOf(getTree(), "START");
-    }
+	/**
+	 * Where the field begins in the I/O area, one based, from {@code START=}. This is an offset into
+	 * what the program sees and not into the segment.
+	 */
+	public @Nullable Integer getStart() {
+		return Operands.integerOf(getTree(), "START");
+	}
 
-    /**
-     * Whether the program may replace the field, from {@code REPL=}. Left out it may.
-     */
-    public boolean isReplaceable() {
-        return !"NO".equalsIgnoreCase(Operands.firstOf(getTree(), "REPL"));
-    }
+	/**
+	 * Whether the program may replace the field, from {@code REPL=}. Left out it may.
+	 */
+	public boolean isReplaceable() {
+		return !"NO".equalsIgnoreCase(Operands.firstOf(getTree(), "REPL"));
+	}
 
-    public @Nullable SensitiveSegment getSegment() {
-        return Definitions.sensitiveSegmentOf(cursor);
-    }
+	public @Nullable SensitiveSegment getSegment() {
+		return Definitions.sensitiveSegmentOf(cursor);
+	}
 
-    public int getLine() {
-        return Definitions.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Definitions.lineOf(cursor, getTree().getOperation());
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<SensitiveField> {
+	public static class Matcher extends SimpleTraitMatcher<SensitiveField> {
 
-        @Override
-        protected @Nullable SensitiveField test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (!(value instanceof Ims.MacroStatement)) {
-                return null;
-            }
-            Ims.MacroStatement statement = (Ims.MacroStatement) value;
-            return statement.isOperation("SENFLD") && Operands.firstOf(statement, "NAME") != null ?
-                    new SensitiveField(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable SensitiveField test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (!(value instanceof Ims.MacroStatement)) {
+				return null;
+			}
+			Ims.MacroStatement statement = (Ims.MacroStatement) value;
+			return statement.isOperation("SENFLD") && Operands.firstOf(statement, "NAME") != null ?
+				new SensitiveField(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "SENFLD " + getName().toUpperCase(Locale.ROOT);
-    }
+	@Override
+	public String toString() {
+		return "SENFLD " + getName().toUpperCase(Locale.ROOT);
+	}
 }

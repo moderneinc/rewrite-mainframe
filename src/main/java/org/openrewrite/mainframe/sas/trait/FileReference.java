@@ -39,89 +39,89 @@ import java.util.Locale;
 @Value
 public class FileReference implements Trait<PlainText> {
 
-    public enum Kind {
-        /**
-         * The file a DATA step reads.
-         */
-        INFILE,
-        /**
-         * The file a DATA step writes.
-         */
-        FILE,
-        /**
-         * A declaration, which binds a fileref to a data set without reading or writing it.
-         */
-        FILENAME
-    }
+	public enum Kind {
+		/**
+		 * The file a DATA step reads.
+		 */
+		INFILE,
+		/**
+		 * The file a DATA step writes.
+		 */
+		FILE,
+		/**
+		 * A declaration, which binds a fileref to a data set without reading or writing it.
+		 */
+		FILENAME
+	}
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The files the program names, in the order it names them.
-     */
-    public List<Reference> getReferences() {
-        List<Reference> references = new ArrayList<>();
-        for (Statements.Statement statement : Statements.in(getTree().getText())) {
-            if (statement.getWordText(1) == null) {
-                continue;
-            }
-            for (Kind kind : Kind.values()) {
-                if (statement.isKeyword(kind.name())) {
-                    references.add(new Reference(kind, statement.getWordText(1),
-                            Statements.literalIn(statement, 1), statement.getLine()));
-                }
-            }
-        }
-        return references;
-    }
+	/**
+	 * The files the program names, in the order it names them.
+	 */
+	public List<Reference> getReferences() {
+		List<Reference> references = new ArrayList<>();
+		for (Statements.Statement statement : Statements.in(getTree().getText())) {
+			if (statement.getWordText(1) == null) {
+				continue;
+			}
+			for (Kind kind : Kind.values()) {
+				if (statement.isKeyword(kind.name())) {
+					references.add(new Reference(kind, statement.getWordText(1),
+						Statements.literalIn(statement, 1), statement.getLine()));
+				}
+			}
+		}
+		return references;
+	}
 
-    @Value
-    public static class Reference {
-        Kind kind;
+	@Value
+	public static class Reference {
+		Kind kind;
 
-        @Nullable
-        String fileref;
+		@Nullable
+		String fileref;
 
-        /**
-         * The data set the statement names, or null where it names none.
-         */
-        @Nullable
-        String path;
+		/**
+		 * The data set the statement names, or null where it names none.
+		 */
+		@Nullable
+		String path;
 
-        int line;
+		int line;
 
-        /**
-         * The fileref, or empty for a statement that names a data set directly.
-         */
-        public String getName() {
-            return fileref == null || fileref.startsWith("'") || fileref.startsWith("\"") ?
-                    "" : fileref.toUpperCase(Locale.ROOT);
-        }
+		/**
+		 * The fileref, or empty for a statement that names a data set directly.
+		 */
+		public String getName() {
+			return fileref == null || fileref.startsWith("'") || fileref.startsWith("\"") ?
+				"" : fileref.toUpperCase(Locale.ROOT);
+		}
 
-        /**
-         * The DD the step has to allocate for this reference to resolve, or null for a file the
-         * program names itself.
-         */
-        public @Nullable String getDdName() {
-            return path == null && !getName().isEmpty() ? getName() : null;
-        }
+		/**
+		 * The DD the step has to allocate for this reference to resolve, or null for a file the
+		 * program names itself.
+		 */
+		public @Nullable String getDdName() {
+			return path == null && !getName().isEmpty() ? getName() : null;
+		}
 
-        @Override
-        public String toString() {
-            return kind + " " + (path == null ? getName() : "'" + path + "'");
-        }
-    }
+		@Override
+		public String toString() {
+			return kind + " " + (path == null ? getName() : "'" + path + "'");
+		}
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<FileReference> {
+	public static class Matcher extends SimpleTraitMatcher<FileReference> {
 
-        @Override
-        protected @Nullable FileReference test(Cursor cursor) {
-            return Statements.isProgram(cursor) ? new FileReference(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable FileReference test(Cursor cursor) {
+			return Statements.isProgram(cursor) ? new FileReference(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "files of " + getTree().getSourcePath();
-    }
+	@Override
+	public String toString() {
+		return "files of " + getTree().getSourcePath();
+	}
 }

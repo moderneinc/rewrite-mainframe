@@ -30,30 +30,30 @@ import org.jspecify.annotations.Nullable;
 @Value
 public class Symbolic {
 
-    /**
-     * The symbol, without its leading {@code &}: {@code HLQ}, {@code SYSUID}.
-     */
-    String name;
+	/**
+	 * The symbol, without its leading {@code &}: {@code HLQ}, {@code SYSUID}.
+	 */
+	String name;
 
-    /**
-     * What it stands for, or null when nothing in the job says — a system symbol, or one referred
-     * to and never set.
-     */
-    @Nullable
-    String value;
+	/**
+	 * What it stands for, or null when nothing in the job says — a system symbol, or one referred
+	 * to and never set.
+	 */
+	@Nullable
+	String value;
 
-    Origin origin;
+	Origin origin;
 
-    public enum Origin {
-        /** A {@code SET} statement in the job, or in a member it included. */
-        SET,
-        /** The default on the {@code PROC} statement of the procedure being run. */
-        PROCEDURE,
-        /** A parameter on the {@code EXEC} statement that called the procedure. */
-        OVERRIDE,
-        /** A system symbol such as {@code &SYSUID}, whose value the system supplies at run time. */
-        SYSTEM,
-        /** Referred to and never set. */
-        UNDEFINED
-    }
+	public enum Origin {
+		/** A {@code SET} statement in the job, or in a member it included. */
+		SET,
+		/** The default on the {@code PROC} statement of the procedure being run. */
+		PROCEDURE,
+		/** A parameter on the {@code EXEC} statement that called the procedure. */
+		OVERRIDE,
+		/** A system symbol such as {@code &SYSUID}, whose value the system supplies at run time. */
+		SYSTEM,
+		/** Referred to and never set. */
+		UNDEFINED
+	}
 }

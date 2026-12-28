@@ -39,73 +39,73 @@ import static java.util.Collections.singletonList;
 @Value
 public class EntryPoint implements Trait<Assembler.Instruction> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    public Kind getKind() {
-        String operation = getTree().getOperation().getUpperText();
-        if ("ENTRY".equals(operation)) {
-            return Kind.ENTRY;
-        }
-        return "END".equals(operation) ? Kind.END : Kind.SECTION;
-    }
+	public Kind getKind() {
+		String operation = getTree().getOperation().getUpperText();
+		if ("ENTRY".equals(operation)) {
+			return Kind.ENTRY;
+		}
+		return "END".equals(operation) ? Kind.END : Kind.SECTION;
+	}
 
-    /**
-     * The names offered. A section or an {@code END} names one; an {@code ENTRY} may name several.
-     */
-    public List<String> getNames() {
-        if (getKind() == Kind.SECTION) {
-            return singletonList(getTree().getSimpleName());
-        }
-        List<String> names = new ArrayList<>(getTree().getOperandTexts());
-        names.removeIf(String::isEmpty);
-        return names;
-    }
+	/**
+	 * The names offered. A section or an {@code END} names one; an {@code ENTRY} may name several.
+	 */
+	public List<String> getNames() {
+		if (getKind() == Kind.SECTION) {
+			return singletonList(getTree().getSimpleName());
+		}
+		List<String> names = new ArrayList<>(getTree().getOperandTexts());
+		names.removeIf(String::isEmpty);
+		return names;
+	}
 
-    public int getLine() {
-        return Statements.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Statements.lineOf(cursor, getTree().getOperation());
+	}
 
-    /**
-     * Where the name was written, which says what kind of name it is.
-     */
-    public enum Kind {
-        /**
-         * The label of a {@code CSECT}, {@code RSECT} or {@code START}: the section itself.
-         */
-        SECTION,
-        /**
-         * An {@code ENTRY} statement, which offers a name part way into a section.
-         */
-        ENTRY,
-        /**
-         * The operand of the {@code END}, which is where control begins when the module is given it.
-         */
-        END
-    }
+	/**
+	 * Where the name was written, which says what kind of name it is.
+	 */
+	public enum Kind {
+		/**
+		 * The label of a {@code CSECT}, {@code RSECT} or {@code START}: the section itself.
+		 */
+		SECTION,
+		/**
+		 * An {@code ENTRY} statement, which offers a name part way into a section.
+		 */
+		ENTRY,
+		/**
+		 * The operand of the {@code END}, which is where control begins when the module is given it.
+		 */
+		END
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<EntryPoint> {
+	public static class Matcher extends SimpleTraitMatcher<EntryPoint> {
 
-        @Override
-        protected @Nullable EntryPoint test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (!(value instanceof Assembler.Instruction)) {
-                return null;
-            }
-            Assembler.Instruction instruction = (Assembler.Instruction) value;
-            String operation = instruction.getOperation().getUpperText();
-            if ("ENTRY".equals(operation) || "END".equals(operation)) {
-                String name = instruction.getOperandText(0);
-                return name == null || Statements.isVariable(name) ? null : new EntryPoint(cursor);
-            }
-            boolean section = "CSECT".equals(operation) || "RSECT".equals(operation) ||
-                              "START".equals(operation);
-            return section && !instruction.getSimpleName().isEmpty() &&
-                   !Statements.isVariable(instruction.getSimpleName()) ? new EntryPoint(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable EntryPoint test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (!(value instanceof Assembler.Instruction)) {
+				return null;
+			}
+			Assembler.Instruction instruction = (Assembler.Instruction) value;
+			String operation = instruction.getOperation().getUpperText();
+			if ("ENTRY".equals(operation) || "END".equals(operation)) {
+				String name = instruction.getOperandText(0);
+				return name == null || Statements.isVariable(name) ? null : new EntryPoint(cursor);
+			}
+			boolean section = "CSECT".equals(operation) || "RSECT".equals(operation) ||
+				"START".equals(operation);
+			return section && !instruction.getSimpleName().isEmpty() &&
+				!Statements.isVariable(instruction.getSimpleName()) ? new EntryPoint(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return getKind() + " " + getNames();
-    }
+	@Override
+	public String toString() {
+		return getKind() + " " + getNames();
+	}
 }

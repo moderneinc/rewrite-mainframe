@@ -28,16 +28,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class LexerStartStateTest {
 
-    @Test
-    void everyTokenStartsFromTheCachedStartState() {
-        for (Lexer lexer : List.of(
-          new CobolPreprocessorLexer(CharStreams.fromString("       MOVE A TO B.\n")),
-          new CobolLexer(CharStreams.fromString("MOVE A TO B.\n")),
-          new DB2Lexer(CharStreams.fromString("* A COMMENT\nSELECT * FROM T;\n")))) {
-            lexer.getAllTokens();
-            assertThat(lexer.getInterpreter().decisionToDFA[Lexer.DEFAULT_MODE].s0)
-              .as(lexer.getGrammarFileName())
-              .isNotNull();
-        }
-    }
+	@Test
+	void everyTokenStartsFromTheCachedStartState() {
+		for (Lexer lexer : List.of(
+			new CobolPreprocessorLexer(CharStreams.fromString("       MOVE A TO B.\n")),
+			new CobolLexer(CharStreams.fromString("MOVE A TO B.\n")),
+			new DB2Lexer(CharStreams.fromString("* A COMMENT\nSELECT * FROM T;\n")))) {
+			lexer.getAllTokens();
+			assertThat(lexer.getInterpreter().decisionToDFA[Lexer.DEFAULT_MODE].s0)
+				.as(lexer.getGrammarFileName())
+				.isNotNull();
+		}
+	}
 }

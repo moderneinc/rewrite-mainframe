@@ -28,310 +28,310 @@ import static org.openrewrite.test.RewriteTest.toRecipe;
 
 class CicsCommandTest implements RewriteTest {
 
-    private List<CicsCommand> parse(String source) {
-        var found = new ArrayList<CicsCommand>();
-        rewriteRun(
-          spec -> spec.recipe(toRecipe(() -> new CicsCommand.Matcher().<ExecutionContext>asVisitor((command, ctx) -> {
-              found.add(command);
-              return command.getTree();
-          }))),
-          cobol(source)
-        );
-        return found;
-    }
+	private List<CicsCommand> parse(String source) {
+		var found = new ArrayList<CicsCommand>();
+		rewriteRun(
+			spec -> spec.recipe(toRecipe(() -> new CicsCommand.Matcher().<ExecutionContext>asVisitor((command, ctx) -> {
+				found.add(command);
+				return command.getTree();
+			}))),
+			cobol(source)
+		);
+		return found;
+	}
 
-    @Test
-    void decomposesAFileRead() {
-        var commands = parse(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. CICSPGM.                                            \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000     EXEC CICS READ FILE('ACCTFILE') INTO(WS-REC)                \s
-            000000          RIDFLD(WS-KEY) RESP(WS-RESP) END-EXEC.                 \s
-            000000     STOP RUN.                                                   \s
-            """
-        );
+	@Test
+	void decomposesAFileRead() {
+		var commands = parse(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. CICSPGM.                                            \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000     EXEC CICS READ FILE('ACCTFILE') INTO(WS-REC)                \s
+				000000          RIDFLD(WS-KEY) RESP(WS-RESP) END-EXEC.                 \s
+				000000     STOP RUN.                                                   \s
+				"""
+		);
 
-        assertThat(commands).hasSize(1);
-        CicsCommand read = commands.getFirst();
-        assertThat(read.getVerb()).isEqualTo("READ");
-        assertThat(read.getQualifier()).isNull();
-        assertThat(read.getCommand()).isEqualTo("READ");
-        assertThat(read.getOption("FILE")).isEqualTo("'ACCTFILE'");
-        assertThat(read.operand("FILE")).isEqualTo("ACCTFILE");
-        assertThat(read.getOptions()).containsOnlyKeys("FILE", "INTO", "RIDFLD", "RESP");
-    }
+		assertThat(commands).hasSize(1);
+		CicsCommand read = commands.getFirst();
+		assertThat(read.getVerb()).isEqualTo("READ");
+		assertThat(read.getQualifier()).isNull();
+		assertThat(read.getCommand()).isEqualTo("READ");
+		assertThat(read.getOption("FILE")).isEqualTo("'ACCTFILE'");
+		assertThat(read.operand("FILE")).isEqualTo("ACCTFILE");
+		assertThat(read.getOptions()).containsOnlyKeys("FILE", "INTO", "RIDFLD", "RESP");
+	}
 
-    @Test
-    void readsQualifiersThatChangeMeaning() {
-        var commands = parse(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. CICSPGM.                                            \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000     EXEC CICS WRITEQ TS QUEUE('SESSION1') FROM(WS-D) END-EXEC.  \s
-            000000     EXEC CICS WRITEQ TD QUEUE('AUDITLOG') FROM(WS-D) END-EXEC.  \s
-            000000     EXEC CICS SEND MAP('ACCTM') MAPSET('ACCTMS') END-EXEC.      \s
-            000000     STOP RUN.                                                   \s
-            """
-        );
+	@Test
+	void readsQualifiersThatChangeMeaning() {
+		var commands = parse(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. CICSPGM.                                            \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000     EXEC CICS WRITEQ TS QUEUE('SESSION1') FROM(WS-D) END-EXEC.  \s
+				000000     EXEC CICS WRITEQ TD QUEUE('AUDITLOG') FROM(WS-D) END-EXEC.  \s
+				000000     EXEC CICS SEND MAP('ACCTM') MAPSET('ACCTMS') END-EXEC.      \s
+				000000     STOP RUN.                                                   \s
+				"""
+		);
 
-        assertThat(commands).hasSize(3);
-        assertThat(commands.getFirst().getCommand()).isEqualTo("WRITEQ TS");
-        assertThat(commands.getFirst().getResources()).singleElement()
-          .satisfies(a -> assertThat(a.getKind()).isEqualTo(CicsResourceAccess.Kind.TS_QUEUE));
-        assertThat(commands.get(1).getCommand()).isEqualTo("WRITEQ TD");
-        assertThat(commands.get(1).getResources()).singleElement()
-          .satisfies(a -> assertThat(a.getKind()).isEqualTo(CicsResourceAccess.Kind.TD_QUEUE));
-        assertThat(commands.get(2).getCommand()).isEqualTo("SEND MAP");
-    }
+		assertThat(commands).hasSize(3);
+		assertThat(commands.getFirst().getCommand()).isEqualTo("WRITEQ TS");
+		assertThat(commands.getFirst().getResources()).singleElement()
+			.satisfies(a -> assertThat(a.getKind()).isEqualTo(CicsResourceAccess.Kind.TS_QUEUE));
+		assertThat(commands.get(1).getCommand()).isEqualTo("WRITEQ TD");
+		assertThat(commands.get(1).getResources()).singleElement()
+			.satisfies(a -> assertThat(a.getKind()).isEqualTo(CicsResourceAccess.Kind.TD_QUEUE));
+		assertThat(commands.get(2).getCommand()).isEqualTo("SEND MAP");
+	}
 
-    /// `SEND MAP('ACCTM')` writes the qualifier and an option of the same name once, so reading
-    /// it only as the qualifier lost the map. Over the corpus that was every one of them: 131 mapsets
-    /// and no maps at all.
-    @Test
-    void readsAQualifierThatIsAlsoAnOption() {
-        var commands = parse(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. CICSPGM.                                            \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000     EXEC CICS SEND MAP('ACCTM') MAPSET('ACCTMS') END-EXEC.      \s
-            000000     EXEC CICS WAIT EVENT(WS-ECB) END-EXEC.                      \s
-            000000     STOP RUN.                                                   \s
-            """
-        );
+	/// `SEND MAP('ACCTM')` writes the qualifier and an option of the same name once, so reading
+	// it only as the qualifier lost the map. Over the corpus that was every one of them: 131 mapsets
+	// and no maps at all.
+	@Test
+	void readsAQualifierThatIsAlsoAnOption() {
+		var commands = parse(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. CICSPGM.                                            \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000     EXEC CICS SEND MAP('ACCTM') MAPSET('ACCTMS') END-EXEC.      \s
+				000000     EXEC CICS WAIT EVENT(WS-ECB) END-EXEC.                      \s
+				000000     STOP RUN.                                                   \s
+				"""
+		);
 
-        assertThat(commands.getFirst().getCommand()).isEqualTo("SEND MAP");
-        assertThat(commands.getFirst().operand("MAP")).isEqualTo("ACCTM");
-        assertThat(commands.getFirst().getResources()).extracting(CicsResourceAccess::getKind)
-          .containsExactly(CicsResourceAccess.Kind.MAP, CicsResourceAccess.Kind.MAPSET);
+		assertThat(commands.getFirst().getCommand()).isEqualTo("SEND MAP");
+		assertThat(commands.getFirst().operand("MAP")).isEqualTo("ACCTM");
+		assertThat(commands.getFirst().getResources()).extracting(CicsResourceAccess::getKind)
+			.containsExactly(CicsResourceAccess.Kind.MAP, CicsResourceAccess.Kind.MAPSET);
 
-        assertThat(commands.get(1).getCommand()).isEqualTo("WAIT EVENT");
-        assertThat(commands.get(1).getOption("EVENT")).isEqualTo("WS-ECB");
-    }
+		assertThat(commands.get(1).getCommand()).isEqualTo("WAIT EVENT");
+		assertThat(commands.get(1).getOption("EVENT")).isEqualTo("WS-ECB");
+	}
 
-    @Test
-    void readsOptionsWithoutOperands() {
-        var commands = parse(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. CICSPGM.                                            \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000     EXEC CICS READ FILE('ACCT') INTO(WS-R) RIDFLD(WS-K)         \s
-            000000          UPDATE END-EXEC.                                       \s
-            000000     STOP RUN.                                                   \s
-            """
-        );
+	@Test
+	void readsOptionsWithoutOperands() {
+		var commands = parse(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. CICSPGM.                                            \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000     EXEC CICS READ FILE('ACCT') INTO(WS-R) RIDFLD(WS-K)         \s
+				000000          UPDATE END-EXEC.                                       \s
+				000000     STOP RUN.                                                   \s
+				"""
+		);
 
-        assertThat(commands).hasSize(1);
-        assertThat(commands.getFirst().hasOption("UPDATE")).isTrue();
-        assertThat(commands.getFirst().getOption("UPDATE")).isEmpty();
-    }
+		assertThat(commands).hasSize(1);
+		assertThat(commands.getFirst().hasOption("UPDATE")).isTrue();
+		assertThat(commands.getFirst().getOption("UPDATE")).isEmpty();
+	}
 
-    @Test
-    void readsSubscriptedOperands() {
-        var commands = parse(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. CICSPGM.                                            \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000     EXEC CICS LINK PROGRAM(WS-TAB(1)) END-EXEC.                 \s
-            000000     STOP RUN.                                                   \s
-            """
-        );
+	@Test
+	void readsSubscriptedOperands() {
+		var commands = parse(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. CICSPGM.                                            \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000     EXEC CICS LINK PROGRAM(WS-TAB(1)) END-EXEC.                 \s
+				000000     STOP RUN.                                                   \s
+				"""
+		);
 
-        assertThat(commands).hasSize(1);
-        assertThat(commands.getFirst().getOption("PROGRAM")).isEqualTo("WS-TAB(1)");
-    }
+		assertThat(commands).hasSize(1);
+		assertThat(commands.getFirst().getOption("PROGRAM")).isEqualTo("WS-TAB(1)");
+	}
 
-    /// A blank inside an operand. Read off the words alone it disappears, so a field a program names
-    /// only here reads as one long name and belongs to no data item.
-    @Test
-    void keepsTheBlanksInsideAnOperand() {
-        var commands = parse(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. CICSPGM.                                            \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000     EXEC CICS ASSIGN APPLID(APPLIDO OF COSGN0AO) END-EXEC.      \s
-            000000     EXEC CICS RETURN TRANSID(WS-TRANID)                         \s
-            000000          LENGTH(LENGTH OF CARDDEMO-COMMAREA) END-EXEC.          \s
-            000000     STOP RUN.                                                   \s
-            """
-        );
+	/// A blank inside an operand. Read off the words alone it disappears, so a field a program names
+	// only here reads as one long name and belongs to no data item.
+	@Test
+	void keepsTheBlanksInsideAnOperand() {
+		var commands = parse(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. CICSPGM.                                            \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000     EXEC CICS ASSIGN APPLID(APPLIDO OF COSGN0AO) END-EXEC.      \s
+				000000     EXEC CICS RETURN TRANSID(WS-TRANID)                         \s
+				000000          LENGTH(LENGTH OF CARDDEMO-COMMAREA) END-EXEC.          \s
+				000000     STOP RUN.                                                   \s
+				"""
+		);
 
-        assertThat(commands).hasSize(2);
-        assertThat(commands.getFirst().getOption("APPLID")).isEqualTo("APPLIDO OF COSGN0AO");
-        assertThat(commands.getFirst().getOptionsText()).isEqualTo("APPLID(APPLIDO OF COSGN0AO)");
-        assertThat(commands.get(1).getOption("LENGTH")).isEqualTo("LENGTH OF CARDDEMO-COMMAREA");
-    }
+		assertThat(commands).hasSize(2);
+		assertThat(commands.getFirst().getOption("APPLID")).isEqualTo("APPLIDO OF COSGN0AO");
+		assertThat(commands.getFirst().getOptionsText()).isEqualTo("APPLID(APPLIDO OF COSGN0AO)");
+		assertThat(commands.get(1).getOption("LENGTH")).isEqualTo("LENGTH OF CARDDEMO-COMMAREA");
+	}
 
-    /// Only the blanks that were written. A subscript list keeps the one after its comma and nothing
-    /// where the name meets its brackets.
-    @Test
-    void keepsOnlyTheBlanksThatWereWritten() {
-        var commands = parse(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. CICSPGM.                                            \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000     EXEC CICS LINK COMMAREA(WS-TAB(WS-I, WS-J)) END-EXEC.       \s
-            000000     EXEC CICS LINK COMMAREA(WS-TAB(WS-I,WS-J)) END-EXEC.        \s
-            000000     STOP RUN.                                                   \s
-            """
-        );
+	/// Only the blanks that were written. A subscript list keeps the one after its comma and nothing
+	// where the name meets its brackets.
+	@Test
+	void keepsOnlyTheBlanksThatWereWritten() {
+		var commands = parse(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. CICSPGM.                                            \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000     EXEC CICS LINK COMMAREA(WS-TAB(WS-I, WS-J)) END-EXEC.       \s
+				000000     EXEC CICS LINK COMMAREA(WS-TAB(WS-I,WS-J)) END-EXEC.        \s
+				000000     STOP RUN.                                                   \s
+				"""
+		);
 
-        assertThat(commands).hasSize(2);
-        assertThat(commands.getFirst().getOption("COMMAREA")).isEqualTo("WS-TAB(WS-I, WS-J)");
-        // The same list written without the blank, which is not put back.
-        assertThat(commands.get(1).getOption("COMMAREA")).isEqualTo("WS-TAB(WS-I,WS-J)");
-    }
+		assertThat(commands).hasSize(2);
+		assertThat(commands.getFirst().getOption("COMMAREA")).isEqualTo("WS-TAB(WS-I, WS-J)");
+		// The same list written without the blank, which is not put back.
+		assertThat(commands.get(1).getOption("COMMAREA")).isEqualTo("WS-TAB(WS-I,WS-J)");
+	}
 
-    @Test
-    void classifiesFileAccess() {
-        var commands = parse(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. CICSPGM.                                            \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000     EXEC CICS READ FILE('ACCT') INTO(WS-R) UPDATE END-EXEC.     \s
-            000000     EXEC CICS REWRITE FILE('ACCT') FROM(WS-R) END-EXEC.         \s
-            000000     EXEC CICS DELETE FILE('ACCT') END-EXEC.                     \s
-            000000     EXEC CICS LINK PROGRAM('SUBPGM') END-EXEC.                  \s
-            000000     STOP RUN.                                                   \s
-            """
-        );
+	@Test
+	void classifiesFileAccess() {
+		var commands = parse(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. CICSPGM.                                            \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000     EXEC CICS READ FILE('ACCT') INTO(WS-R) UPDATE END-EXEC.     \s
+				000000     EXEC CICS REWRITE FILE('ACCT') FROM(WS-R) END-EXEC.         \s
+				000000     EXEC CICS DELETE FILE('ACCT') END-EXEC.                     \s
+				000000     EXEC CICS LINK PROGRAM('SUBPGM') END-EXEC.                  \s
+				000000     STOP RUN.                                                   \s
+				"""
+		);
 
-        assertThat(commands).hasSize(4);
-        assertThat(commands.getFirst().getResources())
-          .singleElement()
-          .satisfies(a -> {
-              assertThat(a.getKind()).isEqualTo(CicsResourceAccess.Kind.FILE);
-              assertThat(a.getName()).isEqualTo("ACCT");
-              // READ ... UPDATE reserves the record, so it is not a plain read.
-              assertThat(a.getAccess()).isEqualTo(CicsResourceAccess.Access.UPDATE);
-              assertThat(a.isDynamic()).isFalse();
-          });
-        assertThat(commands.get(1).getResources().getFirst().getAccess())
-          .isEqualTo(CicsResourceAccess.Access.UPDATE);
-        assertThat(commands.get(2).getResources().getFirst().getAccess())
-          .isEqualTo(CicsResourceAccess.Access.DELETE);
-        assertThat(commands.get(3).getResources())
-          .singleElement()
-          .satisfies(a -> {
-              assertThat(a.getKind()).isEqualTo(CicsResourceAccess.Kind.PROGRAM);
-              assertThat(a.getName()).isEqualTo("SUBPGM");
-              assertThat(a.getAccess()).isEqualTo(CicsResourceAccess.Access.LINK);
-          });
-    }
+		assertThat(commands).hasSize(4);
+		assertThat(commands.getFirst().getResources())
+			.singleElement()
+			.satisfies(a -> {
+				assertThat(a.getKind()).isEqualTo(CicsResourceAccess.Kind.FILE);
+				assertThat(a.getName()).isEqualTo("ACCT");
+				// READ ... UPDATE reserves the record, so it is not a plain read.
+				assertThat(a.getAccess()).isEqualTo(CicsResourceAccess.Access.UPDATE);
+				assertThat(a.isDynamic()).isFalse();
+			});
+		assertThat(commands.get(1).getResources().getFirst().getAccess())
+			.isEqualTo(CicsResourceAccess.Access.UPDATE);
+		assertThat(commands.get(2).getResources().getFirst().getAccess())
+			.isEqualTo(CicsResourceAccess.Access.DELETE);
+		assertThat(commands.get(3).getResources())
+			.singleElement()
+			.satisfies(a -> {
+				assertThat(a.getKind()).isEqualTo(CicsResourceAccess.Kind.PROGRAM);
+				assertThat(a.getName()).isEqualTo("SUBPGM");
+				assertThat(a.getAccess()).isEqualTo(CicsResourceAccess.Access.LINK);
+			});
+	}
 
-    @Test
-    void marksDynamicResourceNames() {
-        var commands = parse(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. CICSPGM.                                            \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000     EXEC CICS LINK PROGRAM(WS-PGM) END-EXEC.                    \s
-            000000     STOP RUN.                                                   \s
-            """
-        );
+	@Test
+	void marksDynamicResourceNames() {
+		var commands = parse(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. CICSPGM.                                            \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000     EXEC CICS LINK PROGRAM(WS-PGM) END-EXEC.                    \s
+				000000     STOP RUN.                                                   \s
+				"""
+		);
 
-        assertThat(commands.getFirst().getResources())
-          .singleElement()
-          .satisfies(a -> {
-              assertThat(a.getName()).isEqualTo("WS-PGM");
-              assertThat(a.isDynamic()).isTrue();
-          });
-    }
+		assertThat(commands.getFirst().getResources())
+			.singleElement()
+			.satisfies(a -> {
+				assertThat(a.getName()).isEqualTo("WS-PGM");
+				assertThat(a.isDynamic()).isTrue();
+			});
+	}
 
-    @Test
-    void givesAnOperandAsTheDataNameItIsWrittenAs() {
-        var commands = parse(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. CICSPGM.                                            \s
-            000000 DATA DIVISION.                                                  \s
-            000000 WORKING-STORAGE SECTION.                                        \s
-            000000 01  WS-AREA.                                                    \s
-            000000     05  WS-COMM   PIC X(100).                                   \s
-            000000 01  WS-TARGET     PIC X(8).                                     \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000     EXEC CICS LINK PROGRAM(WS-TARGET)                           \s
-            000000          COMMAREA(WS-COMM OF WS-AREA)                           \s
-            000000          LENGTH(LENGTH OF WS-TARGET) SYSID('SYS1') END-EXEC.    \s
-            000000     STOP RUN.                                                   \s
-            """
-        );
+	@Test
+	void givesAnOperandAsTheDataNameItIsWrittenAs() {
+		var commands = parse(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. CICSPGM.                                            \s
+				000000 DATA DIVISION.                                                  \s
+				000000 WORKING-STORAGE SECTION.                                        \s
+				000000 01  WS-AREA.                                                    \s
+				000000     05  WS-COMM   PIC X(100).                                   \s
+				000000 01  WS-TARGET     PIC X(8).                                     \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000     EXEC CICS LINK PROGRAM(WS-TARGET)                           \s
+				000000          COMMAREA(WS-COMM OF WS-AREA)                           \s
+				000000          LENGTH(LENGTH OF WS-TARGET) SYSID('SYS1') END-EXEC.    \s
+				000000     STOP RUN.                                                   \s
+				"""
+		);
 
-        CicsCommand link = commands.getFirst();
-        assertThat(link.getOptionDataName("program")).extracting(DataName::getName).isEqualTo("WS-TARGET");
-        assertThat(link.getOptionDataName("COMMAREA")).extracting(DataName::getName).isEqualTo("WS-COMM");
-        assertThat(link.getOptionDataName("LENGTH")).isNull();
-        assertThat(link.getOptionDataName("SYSID")).isNull();
-    }
+		CicsCommand link = commands.getFirst();
+		assertThat(link.getOptionDataName("program")).extracting(DataName::getName).isEqualTo("WS-TARGET");
+		assertThat(link.getOptionDataName("COMMAREA")).extracting(DataName::getName).isEqualTo("WS-COMM");
+		assertThat(link.getOptionDataName("LENGTH")).isNull();
+		assertThat(link.getOptionDataName("SYSID")).isNull();
+	}
 
-    @Test
-    void readsMultiLineCommands() {
-        var commands = parse(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. CICSPGM.                                            \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000     EXEC CICS LINK                                              \s
-            000000          PROGRAM('SUBPGM1')                                     \s
-            000000          COMMAREA(WS-COMM)                                      \s
-            000000          LENGTH(100)                                            \s
-            000000     END-EXEC.                                                   \s
-            """
-        );
+	@Test
+	void readsMultiLineCommands() {
+		var commands = parse(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. CICSPGM.                                            \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000     EXEC CICS LINK                                              \s
+				000000          PROGRAM('SUBPGM1')                                     \s
+				000000          COMMAREA(WS-COMM)                                      \s
+				000000          LENGTH(100)                                            \s
+				000000     END-EXEC.                                                   \s
+				"""
+		);
 
-        assertThat(commands).hasSize(1);
-        assertThat(commands.getFirst().getVerb()).isEqualTo("LINK");
-        assertThat(commands.getFirst().operand("PROGRAM")).isEqualTo("SUBPGM1");
-        assertThat(commands.getFirst().getOption("LENGTH")).isEqualTo("100");
-    }
+		assertThat(commands).hasSize(1);
+		assertThat(commands.getFirst().getVerb()).isEqualTo("LINK");
+		assertThat(commands.getFirst().operand("PROGRAM")).isEqualTo("SUBPGM1");
+		assertThat(commands.getFirst().getOption("LENGTH")).isEqualTo("100");
+	}
 
-    /// A block in the procedure division parses to a statement whose words each answer with the block
-    /// they came from, so asking every word what it carries hears about one command a dozen times.
-    /// Matching the stand-in is what makes it one.
-    @Test
-    void readsABlockInAParagraphOnce() {
-        var commands = parse(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. CICSPGM.                                            \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000 MAIN-PARA.                                                      \s
-            000000     EXEC CICS READ FILE('ACCTFILE') INTO(WS-REC) END-EXEC.      \s
-            000000     EXEC CICS WRITEQ TS QUEUE('ACCTQ') FROM(WS-REC) END-EXEC.   \s
-            000000     GOBACK.                                                     \s
-            """
-        );
+	/// A block in the procedure division parses to a statement whose words each answer with the block
+	// they came from, so asking every word what it carries hears about one command a dozen times.
+	// Matching the stand-in is what makes it one.
+	@Test
+	void readsABlockInAParagraphOnce() {
+		var commands = parse(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. CICSPGM.                                            \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000 MAIN-PARA.                                                      \s
+				000000     EXEC CICS READ FILE('ACCTFILE') INTO(WS-REC) END-EXEC.      \s
+				000000     EXEC CICS WRITEQ TS QUEUE('ACCTQ') FROM(WS-REC) END-EXEC.   \s
+				000000     GOBACK.                                                     \s
+				"""
+		);
 
-        assertThat(commands).extracting(CicsCommand::getCommand)
-          .containsExactly("READ", "WRITEQ TS");
-    }
+		assertThat(commands).extracting(CicsCommand::getCommand)
+			.containsExactly("READ", "WRITEQ TS");
+	}
 
-    /// The command is on the word that stands in for the block, so that is what a caller marks. The
-    /// block's own text prints from the preprocessor statement and would not carry a marker.
-    @Test
-    void isAnchoredOnTheStandInWord() {
-        var commands = parse(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. CICSPGM.                                            \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000 MAIN-PARA.                                                      \s
-            000000     EXEC CICS LINK PROGRAM('SUBPGM') END-EXEC.                  \s
-            """
-        );
+	/// The command is on the word that stands in for the block, so that is what a caller marks. The
+	// block's own text prints from the preprocessor statement and would not carry a marker.
+	@Test
+	void isAnchoredOnTheStandInWord() {
+		var commands = parse(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. CICSPGM.                                            \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000 MAIN-PARA.                                                      \s
+				000000     EXEC CICS LINK PROGRAM('SUBPGM') END-EXEC.                  \s
+				"""
+		);
 
-        assertThat(commands).hasSize(1);
-        assertThat(commands.getFirst().getTree().getWord()).isEmpty();
-        assertThat(Program.nameOf(commands.getFirst().getCursor())).isEqualTo("CICSPGM");
-        assertThat(Procedure.nameOf(commands.getFirst().getCursor())).isEqualTo("MAIN-PARA");
-    }
+		assertThat(commands).hasSize(1);
+		assertThat(commands.getFirst().getTree().getWord()).isEmpty();
+		assertThat(Program.nameOf(commands.getFirst().getCursor())).isEqualTo("CICSPGM");
+		assertThat(Procedure.nameOf(commands.getFirst().getCursor())).isEqualTo("MAIN-PARA");
+	}
 }

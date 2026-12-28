@@ -30,11 +30,11 @@ import java.nio.file.Path;
  * this way.
  */
 public class WrongLanguageException extends RuntimeException {
-    @Getter
-    private final Path sourcePath;
+	@Getter
+	private final Path sourcePath;
 
-    public WrongLanguageException(Path sourcePath, String message, @Nullable Throwable cause) {
-        super(message, cause);
-        this.sourcePath = sourcePath;
-    }
+	public WrongLanguageException(Path sourcePath, String message, @Nullable Throwable cause) {
+		super(message, cause);
+		this.sourcePath = sourcePath;
+	}
 }

@@ -46,84 +46,84 @@ import static org.assertj.core.api.Assertions.assertThat;
 @EnabledIfEnvironmentVariable(named = "JCL_CORPUS", matches = ".+")
 class ExecutionPathCorpusTest {
 
-    private static final List<String> JOBS =
-            List.of("CLMUNLB", "CLMUNLD", "CLMUNLF", "CLMUNLH", "CLMUNLP");
+	private static final List<String> JOBS =
+		List.of("CLMUNLB", "CLMUNLD", "CLMUNLF", "CLMUNLH", "CLMUNLP");
 
-    @Test
-    void readsTheUnloadJobsOfTheFixture() throws IOException {
-        Path fixture = Corpus.fixture(Path.of(System.getenv("JCL_CORPUS")), Corpus.MAINFRAME_FIXTURES);
-        List<Path> jobs = Corpus.jobs(fixture);
-        List<SourceFile> parsed = JclParser.builder()
-                .procedureLibrary(jobs)
-                .parmMembers(Corpus.utilityCards(fixture))
-                .build()
-                .parseInputs(Corpus.inputs(jobs), fixture, new InMemoryExecutionContext())
-                .collect(toList());
+	@Test
+	void readsTheUnloadJobsOfTheFixture() throws IOException {
+		Path fixture = Corpus.fixture(Path.of(System.getenv("JCL_CORPUS")), Corpus.MAINFRAME_FIXTURES);
+		List<Path> jobs = Corpus.jobs(fixture);
+		List<SourceFile> parsed = JclParser.builder()
+			.procedureLibrary(jobs)
+			.parmMembers(Corpus.utilityCards(fixture))
+			.build()
+			.parseInputs(Corpus.inputs(jobs), fixture, new InMemoryExecutionContext())
+			.collect(toList());
 
-        Map<String, List<ExecutionPath>> unloads = new LinkedHashMap<>();
-        for (SourceFile source : parsed) {
-            String member = source instanceof Jcl.CompilationUnit ?
-                    memberName(source.getSourcePath()) : "";
-            // The procedure they call is a member of the library and not a job of its own.
-            if (JOBS.contains(member)) {
-                unloads.put(member, new ExecutionPath.Matcher()
-                        .lower(source).collect(toList()));
-            }
-        }
+		Map<String, List<ExecutionPath>> unloads = new LinkedHashMap<>();
+		for (SourceFile source : parsed) {
+			String member = source instanceof Jcl.CompilationUnit ?
+				memberName(source.getSourcePath()) : "";
+			// The procedure they call is a member of the library and not a job of its own.
+			if (JOBS.contains(member)) {
+				unloads.put(member, new ExecutionPath.Matcher()
+					.lower(source).collect(toList()));
+			}
+		}
 
-        assertThat(unloads).containsOnlyKeys(JOBS.toArray(new String[0]));
+		assertThat(unloads).containsOnlyKeys(JOBS.toArray(new String[0]));
 
-        // The base utility's defaults are published and the same everywhere, so a deck written in its
-        // dialect says everything it does. Nothing here has to be asked of the shop.
-        assertThat(verdicts(unloads.get("CLMUNLB")))
-                .containsExactly(ExecutionPath.Verdict.RESOLVED);
+		// The base utility's defaults are published and the same everywhere, so a deck written in its
+		// dialect says everything it does. Nothing here has to be asked of the shop.
+		assertThat(verdicts(unloads.get("CLMUNLB")))
+			.containsExactly(ExecutionPath.Verdict.RESOLVED);
 
-        // The other four run the unload product, whose parmlib member on INFPLIB answers the four
-        // keywords that decide what an unload writes and how it reads. Every deck but
-        // ctlcard/UNLCLM04 says which of the four it wants, so jcl/CLMUNLD is the one job here
-        // nobody may translate without asking the shop.
-        assertThat(verdicts(unloads.get("CLMUNLP")))
-                .containsExactly(ExecutionPath.Verdict.RESOLVED);
-        assertThat(verdicts(unloads.get("CLMUNLH")))
-                .containsExactly(ExecutionPath.Verdict.RESOLVED);
-        assertThat(verdicts(unloads.get("CLMUNLD")))
-                .containsExactly(ExecutionPath.Verdict.INHERITED);
-        // Two steps: the fan out reads the table space, the second step an image copy of it, which
-        // may code neither LOCK nor QUIESCE and is not asked for either.
-        assertThat(verdicts(unloads.get("CLMUNLF")))
-                .containsExactly(ExecutionPath.Verdict.RESOLVED, ExecutionPath.Verdict.RESOLVED);
+		// The other four run the unload product, whose parmlib member on INFPLIB answers the four
+		// keywords that decide what an unload writes and how it reads. Every deck but
+		// ctlcard/UNLCLM04 says which of the four it wants, so jcl/CLMUNLD is the one job here
+		// nobody may translate without asking the shop.
+		assertThat(verdicts(unloads.get("CLMUNLP")))
+			.containsExactly(ExecutionPath.Verdict.RESOLVED);
+		assertThat(verdicts(unloads.get("CLMUNLH")))
+			.containsExactly(ExecutionPath.Verdict.RESOLVED);
+		assertThat(verdicts(unloads.get("CLMUNLD")))
+			.containsExactly(ExecutionPath.Verdict.INHERITED);
+		// Two steps: the fan out reads the table space, the second step an image copy of it, which
+		// may code neither LOCK nor QUIESCE and is not asked for either.
+		assertThat(verdicts(unloads.get("CLMUNLF")))
+			.containsExactly(ExecutionPath.Verdict.RESOLVED, ExecutionPath.Verdict.RESOLVED);
 
-        // No line of CLMUNLD says which table it unloads: the member is the value of DECK=, the
-        // SYSIN that reads it is written in proc CLMUNL, and the gap is reported against that step.
-        assertThat(unloads.get("CLMUNLD").getFirst().getGaps())
-                .allSatisfy(gap -> assertThat(gap.getStep()).isEqualTo("UNLPOL.UNL"));
+		// No line of CLMUNLD says which table it unloads: the member is the value of DECK=, the
+		// SYSIN that reads it is written in proc CLMUNL, and the gap is reported against that step.
+		assertThat(unloads.get("CLMUNLD").getFirst().getGaps())
+			.allSatisfy(gap -> assertThat(gap.getStep()).isEqualTo("UNLPOL.UNL"));
 
-        // CLMUNLD is the one whose four load bearing keywords are all uncoded, which is what the
-        // fixture wrote it for; CLMUNLP codes each of them.
-        assertThat(names(unloads.get("CLMUNLD").getFirst()))
-                .containsExactly("FORMAT", "DB2", "QUIESCE", "LOCK");
-        assertThat(names(unloads.get("CLMUNLP").getFirst())).isEmpty();
-    }
+		// CLMUNLD is the one whose four load bearing keywords are all uncoded, which is what the
+		// fixture wrote it for; CLMUNLP codes each of them.
+		assertThat(names(unloads.get("CLMUNLD").getFirst()))
+			.containsExactly("FORMAT", "DB2", "QUIESCE", "LOCK");
+		assertThat(names(unloads.get("CLMUNLP").getFirst())).isEmpty();
+	}
 
-    private static List<ExecutionPath.Verdict> verdicts(List<ExecutionPath> paths) {
-        List<ExecutionPath.Verdict> verdicts = new ArrayList<>(paths.size());
-        for (ExecutionPath path : paths) {
-            verdicts.add(path.getVerdict());
-        }
-        return verdicts;
-    }
+	private static List<ExecutionPath.Verdict> verdicts(List<ExecutionPath> paths) {
+		List<ExecutionPath.Verdict> verdicts = new ArrayList<>(paths.size());
+		for (ExecutionPath path : paths) {
+			verdicts.add(path.getVerdict());
+		}
+		return verdicts;
+	}
 
-    private static List<String> names(ExecutionPath path) {
-        List<String> names = new ArrayList<>();
-        for (Gap gap : path.getGaps()) {
-            names.add(gap.getName());
-        }
-        return names;
-    }
+	private static List<String> names(ExecutionPath path) {
+		List<String> names = new ArrayList<>();
+		for (Gap gap : path.getGaps()) {
+			names.add(gap.getName());
+		}
+		return names;
+	}
 
-    private static String memberName(Path path) {
-        String fileName = path.getFileName().toString();
-        int dot = fileName.lastIndexOf('.');
-        return dot < 0 ? fileName : fileName.substring(0, dot);
-    }
+	private static String memberName(Path path) {
+		String fileName = path.getFileName().toString();
+		int dot = fileName.lastIndexOf('.');
+		return dot < 0 ? fileName : fileName.substring(0, dot);
+	}
 }

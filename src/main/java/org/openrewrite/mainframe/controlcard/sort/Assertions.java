@@ -28,41 +28,41 @@ import java.util.function.Consumer;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Assertions {
 
-    static void customizeExecutionContext(ExecutionContext ctx) {
-    }
+	static void customizeExecutionContext(ExecutionContext ctx) {
+	}
 
-    public static SourceSpecs sortCard(@Nullable String before) {
-        return sortCard(before, s -> {
-        });
-    }
+	public static SourceSpecs sortCard(@Nullable String before) {
+		return sortCard(before, s -> {
+		});
+	}
 
-    public static SourceSpecs sortCard(@Nullable String before, Consumer<SourceSpec<Sort.CompilationUnit>> spec) {
-        SourceSpec<Sort.CompilationUnit> sort = new SourceSpec<>(
-                Sort.CompilationUnit.class, null, SortParser.builder(), before,
-                SourceSpec.ValidateSource.noop,
-                Assertions::customizeExecutionContext);
-        acceptSpec(spec, sort);
-        return sort;
-    }
+	public static SourceSpecs sortCard(@Nullable String before, Consumer<SourceSpec<Sort.CompilationUnit>> spec) {
+		SourceSpec<Sort.CompilationUnit> sort = new SourceSpec<>(
+			Sort.CompilationUnit.class, null, SortParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			Assertions::customizeExecutionContext);
+		acceptSpec(spec, sort);
+		return sort;
+	}
 
-    public static SourceSpecs sortCard(@Nullable String before, @Nullable String after) {
-        return sortCard(before, after, s -> {
-        });
-    }
+	public static SourceSpecs sortCard(@Nullable String before, @Nullable String after) {
+		return sortCard(before, after, s -> {
+		});
+	}
 
-    public static SourceSpecs sortCard(@Nullable String before, @Nullable String after,
-                                       Consumer<SourceSpec<Sort.CompilationUnit>> spec) {
-        SourceSpec<Sort.CompilationUnit> sort = new SourceSpec<>(
-                Sort.CompilationUnit.class, null, SortParser.builder(), before,
-                SourceSpec.ValidateSource.noop,
-                Assertions::customizeExecutionContext).after(s -> after);
-        acceptSpec(spec, sort);
-        return sort;
-    }
+	public static SourceSpecs sortCard(@Nullable String before, @Nullable String after,
+		Consumer<SourceSpec<Sort.CompilationUnit>> spec) {
+		SourceSpec<Sort.CompilationUnit> sort = new SourceSpec<>(
+			Sort.CompilationUnit.class, null, SortParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			Assertions::customizeExecutionContext).after(s -> after);
+		acceptSpec(spec, sort);
+		return sort;
+	}
 
-    private static void acceptSpec(Consumer<SourceSpec<Sort.CompilationUnit>> spec, SourceSpec<Sort.CompilationUnit> sort) {
-        Consumer<Sort.CompilationUnit> userSuppliedAfterRecipe = sort.getAfterRecipe();
-        sort.afterRecipe(userSuppliedAfterRecipe::accept);
-        spec.accept(sort);
-    }
+	private static void acceptSpec(Consumer<SourceSpec<Sort.CompilationUnit>> spec, SourceSpec<Sort.CompilationUnit> sort) {
+		Consumer<Sort.CompilationUnit> userSuppliedAfterRecipe = sort.getAfterRecipe();
+		sort.afterRecipe(userSuppliedAfterRecipe::accept);
+		spec.accept(sort);
+	}
 }

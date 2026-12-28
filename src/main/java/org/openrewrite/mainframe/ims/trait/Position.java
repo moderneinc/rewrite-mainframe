@@ -26,29 +26,29 @@ import java.util.List;
 @Value
 public class Position {
 
-    int line;
-    int column;
+	int line;
+	int column;
 
-    /**
-     * Reads {@code (line,column)}, and a one member list holding one: a {@code DPAGE} writes its
-     * cursor as {@code CURSOR=((line,column))}, a position per physical page. A third value, the
-     * physical page a {@code POS} is on, is ignored.
-     */
-    static @Nullable Position of(@Nullable String text) {
-        List<String> parts = Operands.membersOf(text);
-        if (parts.size() == 1) {
-            parts = Operands.membersOf(parts.get(0));
-        }
-        if (parts.size() < 2) {
-            return null;
-        }
-        Integer line = Operands.integerOf(parts.get(0));
-        Integer column = Operands.integerOf(parts.get(1));
-        return line == null || column == null ? null : new Position(line, column);
-    }
+	/**
+	 * Reads {@code (line,column)}, and a one member list holding one: a {@code DPAGE} writes its
+	 * cursor as {@code CURSOR=((line,column))}, a position per physical page. A third value, the
+	 * physical page a {@code POS} is on, is ignored.
+	 */
+	static @Nullable Position of(@Nullable String text) {
+		List<String> parts = Operands.membersOf(text);
+		if (parts.size() == 1) {
+			parts = Operands.membersOf(parts.get(0));
+		}
+		if (parts.size() < 2) {
+			return null;
+		}
+		Integer line = Operands.integerOf(parts.get(0));
+		Integer column = Operands.integerOf(parts.get(1));
+		return line == null || column == null ? null : new Position(line, column);
+	}
 
-    @Override
-    public String toString() {
-        return "(" + line + "," + column + ")";
-    }
+	@Override
+	public String toString() {
+		return "(" + line + "," + column + ")";
+	}
 }

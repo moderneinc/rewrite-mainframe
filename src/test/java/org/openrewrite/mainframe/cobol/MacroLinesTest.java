@@ -21,21 +21,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class MacroLinesTest {
 
-    @Test
-    void theFirstOperationLooksPastTheListingControls() {
-        assertThat(MacroLines.firstOperation(
-          """
-          ***********************
-                   TITLE   'ASSEMBLE OF DBDNAME=DBPAUTP0 '
-                 DBD     NAME=DBPAUTP0,ACCESS=(HIDAM,VSAM)
-          """)).isEqualTo("DBD");
+	@Test
+	void theFirstOperationLooksPastTheListingControls() {
+		assertThat(MacroLines.firstOperation(
+			"""
+				***********************
+				         TITLE   'ASSEMBLE OF DBDNAME=DBPAUTP0 '
+				       DBD     NAME=DBPAUTP0,ACCESS=(HIDAM,VSAM)
+				""")).isEqualTo("DBD");
 
-        assertThat(MacroLines.firstOperation(
-          """
-                   COPY  CLMREGS
-          CLMROOTD DSECT
-          """)).isEqualTo("COPY");
+		assertThat(MacroLines.firstOperation(
+			"""
+				         COPY  CLMREGS
+				CLMROOTD DSECT
+				""")).isEqualTo("COPY");
 
-        assertThat(MacroLines.firstOperation("* nothing but a comment\n")).isNull();
-    }
+		assertThat(MacroLines.firstOperation("* nothing but a comment\n")).isNull();
+	}
 }

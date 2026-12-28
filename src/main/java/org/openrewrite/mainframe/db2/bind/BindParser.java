@@ -48,136 +48,136 @@ import java.util.stream.Stream;
 import static java.util.Collections.singletonList;
 
 public class BindParser implements Parser {
-    /**
-     * Compared case-insensitively.
-     */
-    public static final List<String> BIND_FILE_EXTENSIONS = singletonList(".bnd");
+	/**
+	 * Compared case-insensitively.
+	 */
+	public static final List<String> BIND_FILE_EXTENSIONS = singletonList(".bnd");
 
-    @Override
-    public Stream<SourceFile> parseInputs(Iterable<Input> sourceFiles, @Nullable Path relativeTo, ExecutionContext ctx) {
-        ParsingExecutionContextView pctx = ParsingExecutionContextView.view(ctx);
-        ParsingEventListener parsingListener = pctx.getParsingListener();
+	@Override
+	public Stream<SourceFile> parseInputs(Iterable<Input> sourceFiles, @Nullable Path relativeTo, ExecutionContext ctx) {
+		ParsingExecutionContextView pctx = ParsingExecutionContextView.view(ctx);
+		ParsingEventListener parsingListener = pctx.getParsingListener();
 
-        return acceptedInputs(sourceFiles)
-                .map(sourceFile -> {
-                    Timer.Builder timer = Timer.builder("rewrite.parse")
-                            .description("The time spent parsing a bind card file")
-                            .tag("file.type", "Bind");
-                    Timer.Sample sample = Timer.start();
-                    Path path = sourceFile.getRelativePath(relativeTo);
-                    try {
-                        EncodingDetectingInputStream is = sourceFile.getSource(ctx);
-                        String sourceStr = is.readFully();
-                        // The grammar reads any command deck, so a member named .bnd that binds,
-                        // runs and frees nothing has to be refused before it.
-                        if (!sourceFile.isSynthetic() && !BindLineReader.isDsnDeck(sourceStr)) {
-                            throw new WrongLanguageException(sourceFile.getPath(),
-                                    sourceFile.getPath() + " is not a bind deck: it has no BIND, REBIND, RUN or FREE subcommand.", null);
-                        }
-                        Bind.CompilationUnit cu = parse(path, sourceFile.getFileAttributes(), sourceStr,
-                                is.getCharset(), is.isCharsetBomMarked(),
-                                new ForwardingErrorListener(sourceFile.getPath(), ctx), ctx);
+		return acceptedInputs(sourceFiles)
+			.map(sourceFile -> {
+				Timer.Builder timer = Timer.builder("rewrite.parse")
+					.description("The time spent parsing a bind card file")
+					.tag("file.type", "Bind");
+				Timer.Sample sample = Timer.start();
+				Path path = sourceFile.getRelativePath(relativeTo);
+				try {
+					EncodingDetectingInputStream is = sourceFile.getSource(ctx);
+					String sourceStr = is.readFully();
+					// The grammar reads any command deck, so a member named .bnd that binds,
+					// runs and frees nothing has to be refused before it.
+					if (!sourceFile.isSynthetic() && !BindLineReader.isDsnDeck(sourceStr)) {
+						throw new WrongLanguageException(sourceFile.getPath(),
+							sourceFile.getPath() + " is not a bind deck: it has no BIND, REBIND, RUN or FREE subcommand.", null);
+					}
+					Bind.CompilationUnit cu = parse(path, sourceFile.getFileAttributes(), sourceStr,
+						is.getCharset(), is.isCharsetBomMarked(),
+						new ForwardingErrorListener(sourceFile.getPath(), ctx), ctx);
 
-                        sample.stop(MetricsHelper.successTags(timer).register(Metrics.globalRegistry));
-                        parsingListener.parsed(sourceFile, cu);
-                        return requirePrintEqualsInput(cu, sourceFile, relativeTo, ctx);
-                    } catch (Throwable t) {
-                        sample.stop(MetricsHelper.errorTags(timer, t).register(Metrics.globalRegistry));
-                        return ParseError.build(this, sourceFile, relativeTo, pctx, t);
-                    }
-                });
-    }
+					sample.stop(MetricsHelper.successTags(timer).register(Metrics.globalRegistry));
+					parsingListener.parsed(sourceFile, cu);
+					return requirePrintEqualsInput(cu, sourceFile, relativeTo, ctx);
+				} catch (Throwable t) {
+					sample.stop(MetricsHelper.errorTags(timer, t).register(Metrics.globalRegistry));
+					return ParseError.build(this, sourceFile, relativeTo, pctx, t);
+				}
+			});
+	}
 
-    /**
-     * Reads a deck that has no file of its own — the in-stream data of a {@code SYSTSIN} DD, which is
-     * held in the job's own LST and reaches here as the text it prints back to.
-     */
-    public static Bind.CompilationUnit parse(Path sourcePath, String source) {
-        ExecutionContext ctx = new InMemoryExecutionContext();
-        return parse(sourcePath, null, source, StandardCharsets.UTF_8, false,
-                new ForwardingErrorListener(sourcePath, ctx), ctx);
-    }
+	/**
+	 * Reads a deck that has no file of its own — the in-stream data of a {@code SYSTSIN} DD, which is
+	 * held in the job's own LST and reaches here as the text it prints back to.
+	 */
+	public static Bind.CompilationUnit parse(Path sourcePath, String source) {
+		ExecutionContext ctx = new InMemoryExecutionContext();
+		return parse(sourcePath, null, source, StandardCharsets.UTF_8, false,
+			new ForwardingErrorListener(sourcePath, ctx), ctx);
+	}
 
-    private static Bind.CompilationUnit parse(Path path, @Nullable FileAttributes fileAttributes, String source,
-                                              Charset charset, boolean charsetBomMarked,
-                                              ANTLRErrorListener errorListener, ExecutionContext ctx) {
-        CommonTokenStream tokens = new CommonTokenStream(new BindLexer(
-                CharStreams.fromString(BindLineReader.readLines(source))));
-        org.openrewrite.mainframe.db2.bind.internal.grammar.BindParser parser =
-                new org.openrewrite.mainframe.db2.bind.internal.grammar.BindParser(tokens);
+	private static Bind.CompilationUnit parse(Path path, @Nullable FileAttributes fileAttributes, String source,
+		Charset charset, boolean charsetBomMarked,
+		ANTLRErrorListener errorListener, ExecutionContext ctx) {
+		CommonTokenStream tokens = new CommonTokenStream(new BindLexer(
+			CharStreams.fromString(BindLineReader.readLines(source))));
+		org.openrewrite.mainframe.db2.bind.internal.grammar.BindParser parser =
+			new org.openrewrite.mainframe.db2.bind.internal.grammar.BindParser(tokens);
 
-        parser.removeErrorListeners();
-        parser.addErrorListener(errorListener);
-        PredictionListener.addTo(parser, ctx);
+		parser.removeErrorListeners();
+		parser.addErrorListener(errorListener);
+		PredictionListener.addTo(parser, ctx);
 
-        return new BindParserVisitor(
-                path,
-                fileAttributes,
-                source,
-                charset,
-                charsetBomMarked,
-                tokens
-        ).visitCompilationUnit(parser.compilationUnit());
-    }
+		return new BindParserVisitor(
+			path,
+			fileAttributes,
+			source,
+			charset,
+			charsetBomMarked,
+			tokens
+		).visitCompilationUnit(parser.compilationUnit());
+	}
 
-    @Override
-    public boolean accept(Path path) {
-        String name = path.getFileName().toString().toLowerCase();
-        for (String extension : BIND_FILE_EXTENSIONS) {
-            if (name.endsWith(extension)) {
-                return true;
-            }
-        }
-        // A CARDLIB member is a PDS member, so it reaches a repository with no extension at all and
-        // is known by nothing but its first subcommand.
-        if (name.indexOf('.') < 0) {
-            return Files.isRegularFile(path) && BindLineReader.isBindDeck(ControlCards.head(path));
-        }
-        // A deck kept with the other control cards, as one a TSO batch step runs a program by, is a
-        // .ctl member that opens with DSN.
-        if (name.endsWith(".ctl") && Files.isRegularFile(path)) {
-            String head = ControlCards.head(path);
-            return BindLineReader.opensWithDsn(head) && BindLineReader.isDsnDeck(head);
-        }
-        return false;
-    }
+	@Override
+	public boolean accept(Path path) {
+		String name = path.getFileName().toString().toLowerCase();
+		for (String extension : BIND_FILE_EXTENSIONS) {
+			if (name.endsWith(extension)) {
+				return true;
+			}
+		}
+		// A CARDLIB member is a PDS member, so it reaches a repository with no extension at all and
+		// is known by nothing but its first subcommand.
+		if (name.indexOf('.') < 0) {
+			return Files.isRegularFile(path) && BindLineReader.isBindDeck(ControlCards.head(path));
+		}
+		// A deck kept with the other control cards, as one a TSO batch step runs a program by, is a
+		// .ctl member that opens with DSN.
+		if (name.endsWith(".ctl") && Files.isRegularFile(path)) {
+			String head = ControlCards.head(path);
+			return BindLineReader.opensWithDsn(head) && BindLineReader.isDsnDeck(head);
+		}
+		return false;
+	}
 
-    @Override
-    public Path sourcePathFromSourceText(Path prefix, String sourceCode) {
-        return prefix.resolve("file.bnd");
-    }
+	@Override
+	public Path sourcePathFromSourceText(Path prefix, String sourceCode) {
+		return prefix.resolve("file.bnd");
+	}
 
-    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-    private static class ForwardingErrorListener extends BaseErrorListener {
-        private final Path sourcePath;
-        private final ExecutionContext ctx;
+	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+	private static class ForwardingErrorListener extends BaseErrorListener {
+		private final Path sourcePath;
+		private final ExecutionContext ctx;
 
-        @Override
-        public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol,
-                                int line, int charPositionInLine, String msg, RecognitionException e) {
-            ctx.getOnError().accept(new BindParsingException(sourcePath,
-                    String.format("Syntax error in %s at line %d:%d %s.", sourcePath, line, charPositionInLine, msg), e));
-        }
-    }
+		@Override
+		public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol,
+			int line, int charPositionInLine, String msg, RecognitionException e) {
+			ctx.getOnError().accept(new BindParsingException(sourcePath,
+				String.format("Syntax error in %s at line %d:%d %s.", sourcePath, line, charPositionInLine, msg), e));
+		}
+	}
 
-    public static BindParser.Builder builder() {
-        return new BindParser.Builder();
-    }
+	public static BindParser.Builder builder() {
+		return new BindParser.Builder();
+	}
 
-    public static class Builder extends org.openrewrite.Parser.Builder {
+	public static class Builder extends org.openrewrite.Parser.Builder {
 
-        public Builder() {
-            super(Bind.CompilationUnit.class);
-        }
+		public Builder() {
+			super(Bind.CompilationUnit.class);
+		}
 
-        @Override
-        public BindParser build() {
-            return new BindParser();
-        }
+		@Override
+		public BindParser build() {
+			return new BindParser();
+		}
 
-        @Override
-        public String getDslName() {
-            return "bind";
-        }
-    }
+		@Override
+		public String getDslName() {
+			return "bind";
+		}
+	}
 }

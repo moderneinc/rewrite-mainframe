@@ -36,28 +36,28 @@ import java.util.function.UnaryOperator;
 @With
 public class Db2LeftPadded<T> {
 
-    Space before;
-    T element;
-    Markers markers;
+	Space before;
+	T element;
+	Markers markers;
 
-    public Db2LeftPadded<T> map(UnaryOperator<T> map) {
-        return withElement(map.apply(element));
-    }
+	public Db2LeftPadded<T> map(UnaryOperator<T> map) {
+		return withElement(map.apply(element));
+	}
 
-    public static <T> Db2LeftPadded<T> build(T element) {
-        return new Db2LeftPadded<>(Space.EMPTY, element, Markers.EMPTY);
-    }
+	public static <T> Db2LeftPadded<T> build(T element) {
+		return new Db2LeftPadded<>(Space.EMPTY, element, Markers.EMPTY);
+	}
 
-    public static <T> @Nullable Db2LeftPadded<T> withElement(@Nullable Db2LeftPadded<T> before,
-                                                            @Nullable T element) {
-        if (element == null) {
-            return null;
-        }
-        return before == null ? build(element) : before.withElement(element);
-    }
+	public static <T> @Nullable Db2LeftPadded<T> withElement(@Nullable Db2LeftPadded<T> before,
+		@Nullable T element) {
+		if (element == null) {
+			return null;
+		}
+		return before == null ? build(element) : before.withElement(element);
+	}
 
-    @Override
-    public String toString() {
-        return "Db2LeftPadded(before=" + before + ", element=" + element.getClass().getSimpleName() + ')';
-    }
+	@Override
+	public String toString() {
+		return "Db2LeftPadded(before=" + before + ", element=" + element.getClass().getSimpleName() + ')';
+	}
 }

@@ -32,124 +32,124 @@ import static org.openrewrite.test.RewriteTest.toRecipe;
 /// meant extending a base class to get at it and meant the answer outlived what it was about.
 class ProcedureTest implements RewriteTest {
 
-    /// Every `DISPLAY` in the source, as "program/procedure".
-    private List<String> locations(String source) {
-        var found = new ArrayList<String>();
-        rewriteRun(
-          spec -> spec.recipe(toRecipe(() -> new CobolIsoVisitor<ExecutionContext>() {
-              @Override
-              public Cobol.Display visitDisplay(Cobol.Display display, ExecutionContext ctx) {
-                  found.add(Program.nameOf(getCursor()) + "/" + Procedure.nameOf(getCursor()));
-                  return super.visitDisplay(display, ctx);
-              }
-          })),
-          cobol(source)
-        );
-        return found;
-    }
+	/// Every `DISPLAY` in the source, as "program/procedure".
+	private List<String> locations(String source) {
+		var found = new ArrayList<String>();
+		rewriteRun(
+			spec -> spec.recipe(toRecipe(() -> new CobolIsoVisitor<ExecutionContext>() {
+				@Override
+				public Cobol.Display visitDisplay(Cobol.Display display, ExecutionContext ctx) {
+					found.add(Program.nameOf(getCursor()) + "/" + Procedure.nameOf(getCursor()));
+					return super.visitDisplay(display, ctx);
+				}
+			})),
+			cobol(source)
+		);
+		return found;
+	}
 
-    /// A paragraph within a section answers with the paragraph: it is the finer of the two names, and
-    /// the one a `PERFORM` would have to use to reach the statement.
-    @Test
-    void readsTheParagraphWithinASection() {
-        assertThat(locations(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. SECTPGM.                                            \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000 MAIN-SECTION SECTION.                                           \s
-            000000 FIRST-PARA.                                                     \s
-            000000     DISPLAY 'ONE'.                                              \s
-            000000 SECOND-PARA.                                                    \s
-            000000     DISPLAY 'TWO'.                                              \s
-            """
-        )).containsExactly("SECTPGM/FIRST-PARA", "SECTPGM/SECOND-PARA");
-    }
+	/// A paragraph within a section answers with the paragraph: it is the finer of the two names, and
+	// the one a `PERFORM` would have to use to reach the statement.
+	@Test
+	void readsTheParagraphWithinASection() {
+		assertThat(locations(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. SECTPGM.                                            \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000 MAIN-SECTION SECTION.                                           \s
+				000000 FIRST-PARA.                                                     \s
+				000000     DISPLAY 'ONE'.                                              \s
+				000000 SECOND-PARA.                                                    \s
+				000000     DISPLAY 'TWO'.                                              \s
+				"""
+		)).containsExactly("SECTPGM/FIRST-PARA", "SECTPGM/SECOND-PARA");
+	}
 
-    /// The name stops applying at the end of what it names. Tracked as visitor state it did not: a
-    /// statement after the last paragraph kept reporting that paragraph.
-    @Test
-    void readsNothingOutsideAnyProcedure() {
-        assertThat(locations(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. FLATPGM.                                            \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000     DISPLAY 'ONE'.                                              \s
-            """
-        )).containsExactly("FLATPGM/");
-    }
+	/// The name stops applying at the end of what it names. Tracked as visitor state it did not: a
+	// statement after the last paragraph kept reporting that paragraph.
+	@Test
+	void readsNothingOutsideAnyProcedure() {
+		assertThat(locations(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. FLATPGM.                                            \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000     DISPLAY 'ONE'.                                              \s
+				"""
+		)).containsExactly("FLATPGM/");
+	}
 
-    /// An analysis that reports once per file asks at the compilation unit, where there is no program
-    /// above to find.
-    @Test
-    void readsTheProgramOfTheFileItself() {
-        var found = new ArrayList<String>();
-        rewriteRun(
-          spec -> spec.recipe(toRecipe(() -> new CobolIsoVisitor<ExecutionContext>() {
-              @Override
-              public Cobol.CompilationUnit visitCompilationUnit(Cobol.CompilationUnit cu, ExecutionContext ctx) {
-                  found.add(Program.nameOf(getCursor()));
-                  return super.visitCompilationUnit(cu, ctx);
-              }
-          })),
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.                                        \s
-              000000 PROGRAM-ID. FILEPGM.                                            \s
-              000000 PROCEDURE DIVISION.                                             \s
-              000000     GOBACK.                                                     \s
-              """
-          )
-        );
+	/// An analysis that reports once per file asks at the compilation unit, where there is no program
+	// above to find.
+	@Test
+	void readsTheProgramOfTheFileItself() {
+		var found = new ArrayList<String>();
+		rewriteRun(
+			spec -> spec.recipe(toRecipe(() -> new CobolIsoVisitor<ExecutionContext>() {
+				@Override
+				public Cobol.CompilationUnit visitCompilationUnit(Cobol.CompilationUnit cu, ExecutionContext ctx) {
+					found.add(Program.nameOf(getCursor()));
+					return super.visitCompilationUnit(cu, ctx);
+				}
+			})),
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.                                        \s
+					000000 PROGRAM-ID. FILEPGM.                                            \s
+					000000 PROCEDURE DIVISION.                                             \s
+					000000     GOBACK.                                                     \s
+					"""
+			)
+		);
 
-        assertThat(found).containsExactly("FILEPGM");
-    }
+		assertThat(found).containsExactly("FILEPGM");
+	}
 
-    @Test
-    void readsTheInnermostProgram() {
-        assertThat(locations(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. OUTERPGM.                                           \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000 OUTER-PARA.                                                     \s
-            000000     DISPLAY 'OUTER'.                                            \s
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. INNERPGM.                                           \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000 INNER-PARA.                                                     \s
-            000000     DISPLAY 'INNER'.                                            \s
-            000000 END PROGRAM INNERPGM.                                           \s
-            000000 END PROGRAM OUTERPGM.                                           \s
-            """
-        )).containsExactly("OUTERPGM/OUTER-PARA", "INNERPGM/INNER-PARA");
-    }
+	@Test
+	void readsTheInnermostProgram() {
+		assertThat(locations(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. OUTERPGM.                                           \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000 OUTER-PARA.                                                     \s
+				000000     DISPLAY 'OUTER'.                                            \s
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. INNERPGM.                                           \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000 INNER-PARA.                                                     \s
+				000000     DISPLAY 'INNER'.                                            \s
+				000000 END PROGRAM INNERPGM.                                           \s
+				000000 END PROGRAM OUTERPGM.                                           \s
+				"""
+		)).containsExactly("OUTERPGM/OUTER-PARA", "INNERPGM/INNER-PARA");
+	}
 
-    @Test
-    void readsADeclarativeSection() {
-        var source = """
-          000000 IDENTIFICATION DIVISION.                                        \s
-          000000 PROGRAM-ID. DECLPGM.                                            \s
-          000000 PROCEDURE DIVISION.                                             \s
-          000000 DECLARATIVES.                                                   \s
-          000000 IO-ERROR SECTION.                                               \s
-          000000     USE AFTER STANDARD ERROR PROCEDURE ON INPUT.                \s
-          000000     DISPLAY 'IO ERROR'.                                         \s
-          000000 END DECLARATIVES.                                               \s
-          000000 MAIN-PARA.                                                      \s
-          000000     DISPLAY 'MAIN'.                                             \s
-          """;
-        assertThat(locations(source)).containsExactly("DECLPGM/IO-ERROR", "DECLPGM/MAIN-PARA");
+	@Test
+	void readsADeclarativeSection() {
+		var source = """
+			000000 IDENTIFICATION DIVISION.                                        \s
+			000000 PROGRAM-ID. DECLPGM.                                            \s
+			000000 PROCEDURE DIVISION.                                             \s
+			000000 DECLARATIVES.                                                   \s
+			000000 IO-ERROR SECTION.                                               \s
+			000000     USE AFTER STANDARD ERROR PROCEDURE ON INPUT.                \s
+			000000     DISPLAY 'IO ERROR'.                                         \s
+			000000 END DECLARATIVES.                                               \s
+			000000 MAIN-PARA.                                                      \s
+			000000     DISPLAY 'MAIN'.                                             \s
+			""";
+		assertThat(locations(source)).containsExactly("DECLPGM/IO-ERROR", "DECLPGM/MAIN-PARA");
 
-        var matched = new ArrayList<String>();
-        rewriteRun(
-          spec -> spec.recipe(toRecipe(() -> new Procedure.Matcher().<ExecutionContext>asVisitor((procedure, ctx) -> {
-              matched.add(procedure.toString());
-              return procedure.getTree();
-          }))),
-          cobol(source)
-        );
-        assertThat(matched).containsExactly("IO-ERROR SECTION", "MAIN-PARA");
-    }
+		var matched = new ArrayList<String>();
+		rewriteRun(
+			spec -> spec.recipe(toRecipe(() -> new Procedure.Matcher().<ExecutionContext>asVisitor((procedure, ctx) -> {
+				matched.add(procedure.toString());
+				return procedure.getTree();
+			}))),
+			cobol(source)
+		);
+		assertThat(matched).containsExactly("IO-ERROR SECTION", "MAIN-PARA");
+	}
 }

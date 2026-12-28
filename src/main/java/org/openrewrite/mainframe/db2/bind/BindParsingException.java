@@ -20,11 +20,11 @@ import lombok.Getter;
 import java.nio.file.Path;
 
 public class BindParsingException extends Exception {
-    @Getter
-    private final Path sourcePath;
+	@Getter
+	private final Path sourcePath;
 
-    public BindParsingException(Path sourcePath, String message, Throwable t) {
-        super(message, t);
-        this.sourcePath = sourcePath;
-    }
+	public BindParsingException(Path sourcePath, String message, Throwable t) {
+		super(message, t);
+		this.sourcePath = sourcePath;
+	}
 }

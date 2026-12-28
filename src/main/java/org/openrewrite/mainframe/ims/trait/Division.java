@@ -34,45 +34,45 @@ import java.util.Locale;
 @Value
 public class Division implements Trait<Ims.MacroStatement> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * From {@code TYPE=}: {@code INOUT}, {@code INPUT} or {@code OUTPUT}.
-     */
-    public @Nullable String getType() {
-        return Operands.firstOf(getTree(), "TYPE");
-    }
+	/**
+	 * From {@code TYPE=}: {@code INOUT}, {@code INPUT} or {@code OUTPUT}.
+	 */
+	public @Nullable String getType() {
+		return Operands.firstOf(getTree(), "TYPE");
+	}
 
-    /**
-     * Whether the device pages under it are ever received from, which rules out a printer and a
-     * notice.
-     */
-    public boolean isInput() {
-        String type = getType();
-        return type != null && !"OUTPUT".equalsIgnoreCase(type);
-    }
+	/**
+	 * Whether the device pages under it are ever received from, which rules out a printer and a
+	 * notice.
+	 */
+	public boolean isInput() {
+		String type = getType();
+		return type != null && !"OUTPUT".equalsIgnoreCase(type);
+	}
 
-    public @Nullable FormatSet getFormatSet() {
-        return Definitions.formatSetOf(cursor);
-    }
+	public @Nullable FormatSet getFormatSet() {
+		return Definitions.formatSetOf(cursor);
+	}
 
-    public int getLine() {
-        return Definitions.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Definitions.lineOf(cursor, getTree().getOperation());
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<Division> {
+	public static class Matcher extends SimpleTraitMatcher<Division> {
 
-        @Override
-        protected @Nullable Division test(Cursor cursor) {
-            Object value = cursor.getValue();
-            return value instanceof Ims.MacroStatement && ((Ims.MacroStatement) value).isOperation("DIV") ?
-                    new Division(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable Division test(Cursor cursor) {
+			Object value = cursor.getValue();
+			return value instanceof Ims.MacroStatement && ((Ims.MacroStatement) value).isOperation("DIV") ?
+				new Division(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        String type = getType();
-        return "DIV " + (type == null ? "" : type.toUpperCase(Locale.ROOT));
-    }
+	@Override
+	public String toString() {
+		String type = getType();
+		return "DIV " + (type == null ? "" : type.toUpperCase(Locale.ROOT));
+	}
 }

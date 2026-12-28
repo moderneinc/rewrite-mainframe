@@ -21,54 +21,54 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class ImsLineReaderTest {
 
-    @Test
-    void classifiesLines() {
-        String read = ImsLineReader.readLines(
-          """
-          * a comment
-          DSG001 DATASET DD1=CLMDB01
-                   SEGM  NAME=CLMROOT,PARENT=0
-          """);
-        assertThat(read).isEqualTo(
-          """
-          ^^COMMENT^^* a comment
-          ^^IMS_NAMED^^DSG001 DATASET DD1=CLMDB01
-          ^^IMS^^         SEGM  NAME=CLMROOT,PARENT=0
-          """);
-    }
+	@Test
+	void classifiesLines() {
+		String read = ImsLineReader.readLines(
+			"""
+				* a comment
+				DSG001 DATASET DD1=CLMDB01
+				         SEGM  NAME=CLMROOT,PARENT=0
+				""");
+		assertThat(read).isEqualTo(
+			"""
+				^^COMMENT^^* a comment
+				^^IMS_NAMED^^DSG001 DATASET DD1=CLMDB01
+				^^IMS^^         SEGM  NAME=CLMROOT,PARENT=0
+				""");
+	}
 
-    /**
-     * A line continues the one above it because of column 72, and nothing in its own text says so.
-     * One column short and the operands become an operation of their own, which still prints back.
-     */
-    @Test
-    void continuationComesFromColumnSeventyTwo() {
-        String continued =
-          "         DBD   NAME=CLMDBD01,ACCESS=(HDAM,VSAM)," + blanks(23) + "X\n" +
-          "               RMNAME=(DFSHDC40,5,500,824)\n";
-        assertThat(ImsLineReader.readLines(continued)).contains("^^IMS_CONT^^               RMNAME=");
+	/**
+	 * A line continues the one above it because of column 72, and nothing in its own text says so.
+	 * One column short and the operands become an operation of their own, which still prints back.
+	 */
+	@Test
+	void continuationComesFromColumnSeventyTwo() {
+		String continued =
+			"         DBD   NAME=CLMDBD01,ACCESS=(HDAM,VSAM)," + blanks(23) + "X\n" +
+				"               RMNAME=(DFSHDC40,5,500,824)\n";
+		assertThat(ImsLineReader.readLines(continued)).contains("^^IMS_CONT^^               RMNAME=");
 
-        String oneColumnShort =
-          "         DBD   NAME=CLMDBD01,ACCESS=(HDAM,VSAM)," + blanks(22) + "X\n" +
-          "               RMNAME=(DFSHDC40,5,500,824)\n";
-        assertThat(ImsLineReader.readLines(oneColumnShort)).contains("^^IMS^^               RMNAME=");
-    }
+		String oneColumnShort =
+			"         DBD   NAME=CLMDBD01,ACCESS=(HDAM,VSAM)," + blanks(22) + "X\n" +
+				"               RMNAME=(DFSHDC40,5,500,824)\n";
+		assertThat(ImsLineReader.readLines(oneColumnShort)).contains("^^IMS^^               RMNAME=");
+	}
 
-    @Test
-    void sequenceAreaIsSplitOffOnlyWhenItHoldsSomething() {
-        String padded = "         SEGM  NAME=CLMROOT" + blanks(53) + "\n";
-        assertThat(ImsLineReader.readLines(padded)).doesNotContain("^^CA_START^^");
+	@Test
+	void sequenceAreaIsSplitOffOnlyWhenItHoldsSomething() {
+		String padded = "         SEGM  NAME=CLMROOT" + blanks(53) + "\n";
+		assertThat(ImsLineReader.readLines(padded)).doesNotContain("^^CA_START^^");
 
-        String numbered = "         SEGM  NAME=CLMROOT" + blanks(45) + "CLMDBD01\n";
-        assertThat(ImsLineReader.readLines(numbered)).isEqualTo(
-          "^^IMS^^         SEGM  NAME=CLMROOT" + blanks(45) + "^^CA_START^^CLMDBD01\n");
-    }
+		String numbered = "         SEGM  NAME=CLMROOT" + blanks(45) + "CLMDBD01\n";
+		assertThat(ImsLineReader.readLines(numbered)).isEqualTo(
+			"^^IMS^^         SEGM  NAME=CLMROOT" + blanks(45) + "^^CA_START^^CLMDBD01\n");
+	}
 
-    private static String blanks(int n) {
-        StringBuilder blanks = new StringBuilder();
-        for (int i = 0; i < n; i++) {
-            blanks.append(' ');
-        }
-        return blanks.toString();
-    }
+	private static String blanks(int n) {
+		StringBuilder blanks = new StringBuilder();
+		for (int i = 0; i < n; i++) {
+			blanks.append(' ');
+		}
+		return blanks.toString();
+	}
 }

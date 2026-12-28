@@ -29,41 +29,41 @@ import static org.openrewrite.mainframe.cobol.Assertions.cobol;
 /// diff attributed to whichever of them was seen last.
 class CompilationUnitIdentityTest extends CobolTest {
 
-    @Test
-    void twoProgramsAreTwoSourceFiles() {
-        var ids = new LinkedHashSet<UUID>();
-        rewriteRun(
-          cobol(
-            """
-              000001 IDENTIFICATION DIVISION.                                        \s
-              000002 PROGRAM-ID. ONE.                                                \s
-              """,
-            spec -> spec.path("ONE.CBL").afterRecipe(cu -> ids.add(cu.getId()))
-          ),
-          cobol(
-            """
-              000001 IDENTIFICATION DIVISION.                                        \s
-              000002 PROGRAM-ID. TWO.                                                \s
-              """,
-            spec -> spec.path("TWO.CBL").afterRecipe(cu -> ids.add(cu.getId()))
-          )
-        );
-        assertThat(ids).hasSize(2);
-    }
+	@Test
+	void twoProgramsAreTwoSourceFiles() {
+		var ids = new LinkedHashSet<UUID>();
+		rewriteRun(
+			cobol(
+				"""
+					000001 IDENTIFICATION DIVISION.                                        \s
+					000002 PROGRAM-ID. ONE.                                                \s
+					""",
+				spec -> spec.path("ONE.CBL").afterRecipe(cu -> ids.add(cu.getId()))
+			),
+			cobol(
+				"""
+					000001 IDENTIFICATION DIVISION.                                        \s
+					000002 PROGRAM-ID. TWO.                                                \s
+					""",
+				spec -> spec.path("TWO.CBL").afterRecipe(cu -> ids.add(cu.getId()))
+			)
+		);
+		assertThat(ids).hasSize(2);
+	}
 
-    /// A moved file is the same file at a different path, and that is only readable while the id
-    /// stays put — which is why identity is a field rather than something derived from the path.
-    @Test
-    void theIdSurvivesARename() {
-        rewriteRun(
-          cobol(
-            """
-              000001 IDENTIFICATION DIVISION.                                        \s
-              000002 PROGRAM-ID. ONE.                                                \s
-              """,
-            spec -> spec.path("ONE.CBL").afterRecipe(cu ->
-              assertThat(cu.withSourcePath(Path.of("moved/ONE.CBL")).getId()).isEqualTo(cu.getId()))
-          )
-        );
-    }
+	/// A moved file is the same file at a different path, and that is only readable while the id
+	// stays put — which is why identity is a field rather than something derived from the path.
+	@Test
+	void theIdSurvivesARename() {
+		rewriteRun(
+			cobol(
+				"""
+					000001 IDENTIFICATION DIVISION.                                        \s
+					000002 PROGRAM-ID. ONE.                                                \s
+					""",
+				spec -> spec.path("ONE.CBL").afterRecipe(cu ->
+					assertThat(cu.withSourcePath(Path.of("moved/ONE.CBL")).getId()).isEqualTo(cu.getId()))
+			)
+		);
+	}
 }

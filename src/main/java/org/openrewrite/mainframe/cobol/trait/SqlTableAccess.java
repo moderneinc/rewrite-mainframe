@@ -28,41 +28,41 @@ import java.util.List;
 @Value
 public class SqlTableAccess {
 
-    /**
-     * The name as DB2 folds it, with delimiters stripped and in upper case: {@code CLM.POLICY} for
-     * {@code clm."POLICY"} as much as for {@code CLM.POLICY}.
-     */
-    String name;
+	/**
+	 * The name as DB2 folds it, with delimiters stripped and in upper case: {@code CLM.POLICY} for
+	 * {@code clm."POLICY"} as much as for {@code CLM.POLICY}.
+	 */
+	String name;
 
-    /**
-     * The location of a three-part name, or null.
-     */
-    @Nullable
-    String location;
+	/**
+	 * The location of a three-part name, or null.
+	 */
+	@Nullable
+	String location;
 
-    /**
-     * The schema the name is qualified with, or null where it is not qualified.
-     */
-    @Nullable
-    String schema;
+	/**
+	 * The schema the name is qualified with, or null where it is not qualified.
+	 */
+	@Nullable
+	String schema;
 
-    /**
-     * The table's own name, without the schema or location qualifying it.
-     */
-    String simpleName;
+	/**
+	 * The table's own name, without the schema or location qualifying it.
+	 */
+	String simpleName;
 
-    /**
-     * What the statement does to this table. The table an {@code INSERT}, {@code UPDATE},
-     * {@code DELETE} or {@code MERGE} writes takes the statement's access, and the tables of a
-     * {@code DECLARE} take {@link SqlStatement.Access#DECLARE}. Every other table is read, as the
-     * table of a subquery is.
-     */
-    SqlStatement.Access access;
+	/**
+	 * What the statement does to this table. The table an {@code INSERT}, {@code UPDATE},
+	 * {@code DELETE} or {@code MERGE} writes takes the statement's access, and the tables of a
+	 * {@code DECLARE} take {@link SqlStatement.Access#DECLARE}. Every other table is read, as the
+	 * table of a subquery is.
+	 */
+	SqlStatement.Access access;
 
-    /**
-     * The words the name was written in, first to last, which is more than one where SQL's one name
-     * reaches COBOL as several: {@code CLM.CLAIM_HIST} arrives as {@code CLM.CLAIM}, {@code _} and
-     * {@code HIST}. Empty for a name no word of the statement spells.
-     */
-    List<Cobol.Word> words;
+	/**
+	 * The words the name was written in, first to last, which is more than one where SQL's one name
+	 * reaches COBOL as several: {@code CLM.CLAIM_HIST} arrives as {@code CLM.CLAIM}, {@code _} and
+	 * {@code HIST}. Empty for a name no word of the statement spells.
+	 */
+	List<Cobol.Word> words;
 }

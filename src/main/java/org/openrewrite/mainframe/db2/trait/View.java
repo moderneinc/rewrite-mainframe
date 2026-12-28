@@ -32,47 +32,47 @@ import java.util.List;
 @Value
 public class View implements Trait<Db2.CreateView> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The schema, or null for a view created unqualified.
-     */
-    public @Nullable String getSchema() {
-        return getTree().getName().getQualifier();
-    }
+	/**
+	 * The schema, or null for a view created unqualified.
+	 */
+	public @Nullable String getSchema() {
+		return getTree().getName().getQualifier();
+	}
 
-    public String getName() {
-        return getTree().getName().getSimpleName();
-    }
+	public String getName() {
+		return getTree().getName().getSimpleName();
+	}
 
-    /**
-     * Schema and name, upper cased, as the COBOL that reads the view writes it.
-     */
-    public String getQualifiedName() {
-        return getTree().getName().getFullName();
-    }
+	/**
+	 * Schema and name, upper cased, as the COBOL that reads the view writes it.
+	 */
+	public String getQualifiedName() {
+		return getTree().getName().getFullName();
+	}
 
-    /**
-     * The column names the view declares, in order, or empty for one whose columns are its query's.
-     */
-    public List<String> getColumns() {
-        return Constraints.columnNames(getTree().getColumns());
-    }
+	/**
+	 * The column names the view declares, in order, or empty for one whose columns are its query's.
+	 */
+	public List<String> getColumns() {
+		return Constraints.columnNames(getTree().getColumns());
+	}
 
-    public Query getQuery() {
-        return new Query(new Cursor(cursor, getTree().getQuery().getElement()));
-    }
+	public Query getQuery() {
+		return new Query(new Cursor(cursor, getTree().getQuery().getElement()));
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<View> {
+	public static class Matcher extends SimpleTraitMatcher<View> {
 
-        @Override
-        protected @Nullable View test(Cursor cursor) {
-            return cursor.getValue() instanceof Db2.CreateView ? new View(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable View test(Cursor cursor) {
+			return cursor.getValue() instanceof Db2.CreateView ? new View(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "VIEW " + getQualifiedName();
-    }
+	@Override
+	public String toString() {
+		return "VIEW " + getQualifiedName();
+	}
 }

@@ -36,82 +36,82 @@ import static java.util.Collections.emptyList;
 @Value
 public class MacroDefinition implements Trait<PlainText> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The macros the program defines, in the order it defines them.
-     */
-    public List<Macro> getMacros() {
-        List<Macro> macros = new ArrayList<>();
-        for (Statements.Statement statement : Statements.in(getTree().getText())) {
-            if (statement.isKeyword("%MACRO") && statement.getWordText(1) != null) {
-                macros.add(new Macro(statement.getWordText(1), statement.getText(),
-                        statement.getLine()));
-            }
-        }
-        return macros;
-    }
+	/**
+	 * The macros the program defines, in the order it defines them.
+	 */
+	public List<Macro> getMacros() {
+		List<Macro> macros = new ArrayList<>();
+		for (Statements.Statement statement : Statements.in(getTree().getText())) {
+			if (statement.isKeyword("%MACRO") && statement.getWordText(1) != null) {
+				macros.add(new Macro(statement.getWordText(1), statement.getText(),
+					statement.getLine()));
+			}
+		}
+		return macros;
+	}
 
-    @Value
-    public static class Macro {
+	@Value
+	public static class Macro {
 
-        /**
-         * The prototype as written: the name, and the parameters where the macro takes any.
-         */
-        @Nullable
-        String prototype;
+		/**
+		 * The prototype as written: the name, and the parameters where the macro takes any.
+		 */
+		@Nullable
+		String prototype;
 
-        /**
-         * The statement as written, which is where the parameters are read from.
-         */
-        String text;
+		/**
+		 * The statement as written, which is where the parameters are read from.
+		 */
+		String text;
 
-        int line;
+		int line;
 
-        public String getName() {
-            String written = prototype == null ? "" : prototype;
-            int paren = written.indexOf('(');
-            return (paren < 0 ? written : written.substring(0, paren)).toUpperCase(Locale.ROOT);
-        }
+		public String getName() {
+			String written = prototype == null ? "" : prototype;
+			int paren = written.indexOf('(');
+			return (paren < 0 ? written : written.substring(0, paren)).toUpperCase(Locale.ROOT);
+		}
 
-        /**
-         * The parameter names, positional and keyword alike, in the order the prototype writes them.
-         * A keyword parameter's default is left off: {@code SUBTTL=} is a parameter that defaults to
-         * nothing.
-         */
-        public List<String> getParameters() {
-            int open = text.indexOf('(');
-            int close = text.lastIndexOf(')');
-            if (open < 0 || close < open) {
-                return emptyList();
-            }
-            List<String> parameters = new ArrayList<>();
-            for (String argument : Statements.argumentsOf(text.substring(open + 1, close))) {
-                int equals = argument.indexOf('=');
-                String name = equals < 0 ? argument : argument.substring(0, equals);
-                if (!name.trim().isEmpty()) {
-                    parameters.add(name.trim().toUpperCase(Locale.ROOT));
-                }
-            }
-            return parameters;
-        }
+		/**
+		 * The parameter names, positional and keyword alike, in the order the prototype writes them.
+		 * A keyword parameter's default is left off: {@code SUBTTL=} is a parameter that defaults to
+		 * nothing.
+		 */
+		public List<String> getParameters() {
+			int open = text.indexOf('(');
+			int close = text.lastIndexOf(')');
+			if (open < 0 || close < open) {
+				return emptyList();
+			}
+			List<String> parameters = new ArrayList<>();
+			for (String argument : Statements.argumentsOf(text.substring(open + 1, close))) {
+				int equals = argument.indexOf('=');
+				String name = equals < 0 ? argument : argument.substring(0, equals);
+				if (!name.trim().isEmpty()) {
+					parameters.add(name.trim().toUpperCase(Locale.ROOT));
+				}
+			}
+			return parameters;
+		}
 
-        @Override
-        public String toString() {
-            return "%MACRO " + getName();
-        }
-    }
+		@Override
+		public String toString() {
+			return "%MACRO " + getName();
+		}
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<MacroDefinition> {
+	public static class Matcher extends SimpleTraitMatcher<MacroDefinition> {
 
-        @Override
-        protected @Nullable MacroDefinition test(Cursor cursor) {
-            return Statements.isProgram(cursor) ? new MacroDefinition(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable MacroDefinition test(Cursor cursor) {
+			return Statements.isProgram(cursor) ? new MacroDefinition(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "%MACRO of " + getTree().getSourcePath();
-    }
+	@Override
+	public String toString() {
+		return "%MACRO of " + getTree().getSourcePath();
+	}
 }

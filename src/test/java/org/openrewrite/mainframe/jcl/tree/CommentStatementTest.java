@@ -22,93 +22,94 @@ import static org.openrewrite.mainframe.jcl.tree.ParserAssertions.jcl;
 
 class CommentStatementTest implements RewriteTest {
 
-    @Test
-    void commentStatement() {
-        rewriteRun(
-          jcl("//* some comment")
-        );
-    }
+	@Test
+	void commentStatement() {
+		rewriteRun(
+			jcl("//* some comment")
+		);
+	}
 
-    @Test
-    void multipleComments() {
-        rewriteRun(
-          jcl(
-            """
-            //* THE COMMENT STATEMENT CANNOT BE CONTINUED,
-            //* BUT IF YOU HAVE A LOT TO SAY, YOU CAN FOLLOW A
-            //* COMMENT STATEMENT WITH MORE COMMENT
-            //* STATEMENTS.
-            """
-          )
-        );
-    }
+	@Test
+	void multipleComments() {
+		rewriteRun(
+			jcl(
+				"""
+					//* THE COMMENT STATEMENT CANNOT BE CONTINUED,
+					//* BUT IF YOU HAVE A LOT TO SAY, YOU CAN FOLLOW A
+					//* COMMENT STATEMENT WITH MORE COMMENT
+					//* STATEMENTS.
+					"""
+			)
+		);
+	}
 
-    @Test
-    void semiColons() {
-        rewriteRun(
-          jcl(
-            """
-            //* THE COMMENT ; STATEMENT CANNOT BE CONTINUED,
-            //* BUT IF YOU HAVE;  A LOT TO SAY, YOU CAN FOLLOW A
-            //* COMMENT STATEMENT ; WITH MORE ; COMMENT
-            //* STATEMENTS; .
-            """
-          )
-        );
-    }
-    @Test
-    void slashes() {
-        rewriteRun(
-          jcl(
-			"""
-              //* FOO/BAR/BUZ
-              """
-          )
-        );
-    }
+	@Test
+	void semiColons() {
+		rewriteRun(
+			jcl(
+				"""
+					//* THE COMMENT ; STATEMENT CANNOT BE CONTINUED,
+					//* BUT IF YOU HAVE;  A LOT TO SAY, YOU CAN FOLLOW A
+					//* COMMENT STATEMENT ; WITH MORE ; COMMENT
+					//* STATEMENTS; .
+					"""
+			)
+		);
+	}
 
-    @Test
-    void emptyCommentWithCommentArea() {
-        rewriteRun(
-          jcl(
-			"""
-              //*
-              //*                                                                     commentArea
-              //*
-              """
-          )
-        );
-    }
+	@Test
+	void slashes() {
+		rewriteRun(
+			jcl(
+				"""
+					//* FOO/BAR/BUZ
+					"""
+			)
+		);
+	}
 
-    @Test
-    void lineComments() {
-        rewriteRun(
-          jcl(
-			"""
-              //*====================================================================*
-              //*                                                                    *
-              //*====================================================================*
-              //*
-              //**********************************************************************
-              //* C2                                                                 *
-              //**********************************************************************
-              //NAME EXEC PGM=IEFBR14
-              //JOB DD DSN=&&NAME,DISP=(NEW,PASS),UNIT=SYSDA,SPACE=(TRK,(1,1))
-              """
-          )
-        );
-    }
+	@Test
+	void emptyCommentWithCommentArea() {
+		rewriteRun(
+			jcl(
+				"""
+					//*
+					//*                                                                     commentArea
+					//*
+					"""
+			)
+		);
+	}
 
-    @Test
-    void crlf() {
-        rewriteRun(
-          jcl("//*\r\n" +
-              "//*\r\n" +
-              "//Name JCLLIB ORDER=NAME\r\n" +
-              "//*\r\n" +
-              "// SET NAME=%%OTHER\r\n" +
-              "//*\r\n"
-          )
-        );
-    }
+	@Test
+	void lineComments() {
+		rewriteRun(
+			jcl(
+				"""
+					//*====================================================================*
+					//*                                                                    *
+					//*====================================================================*
+					//*
+					//**********************************************************************
+					//* C2                                                                 *
+					//**********************************************************************
+					//NAME EXEC PGM=IEFBR14
+					//JOB DD DSN=&&NAME,DISP=(NEW,PASS),UNIT=SYSDA,SPACE=(TRK,(1,1))
+					"""
+			)
+		);
+	}
+
+	@Test
+	void crlf() {
+		rewriteRun(
+			jcl("//*\r\n" +
+				"//*\r\n" +
+				"//Name JCLLIB ORDER=NAME\r\n" +
+				"//*\r\n" +
+				"// SET NAME=%%OTHER\r\n" +
+				"//*\r\n"
+			)
+		);
+	}
 }

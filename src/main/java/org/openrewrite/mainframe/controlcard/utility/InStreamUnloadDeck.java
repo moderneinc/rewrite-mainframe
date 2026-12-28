@@ -35,42 +35,42 @@ import java.util.List;
 @With
 public class InStreamUnloadDeck {
 
-    /**
-     * Where the deck was read from, and where {@link #write} puts it back.
-     */
-    InStreamCards cards;
+	/**
+	 * Where the deck was read from, and where {@link #write} puts it back.
+	 */
+	InStreamCards cards;
 
-    Utility.CompilationUnit deck;
+	Utility.CompilationUnit deck;
 
-    /**
-     * The DD the deck was written under, usually {@code SYSIN}.
-     */
-    public String getDdName() {
-        return cards.getDdName();
-    }
+	/**
+	 * The DD the deck was written under, usually {@code SYSIN}.
+	 */
+	public String getDdName() {
+		return cards.getDdName();
+	}
 
-    /**
-     * The one-based line of the job the deck's first card is written on.
-     */
-    public int getLine() {
-        return cards.getLine();
-    }
+	/**
+	 * The one-based line of the job the deck's first card is written on.
+	 */
+	public int getLine() {
+		return cards.getLine();
+	}
 
-    public static List<InStreamUnloadDeck> of(Jcl.CompilationUnit cu) {
-        List<InStreamUnloadDeck> decks = new ArrayList<>();
-        for (InStreamCards cards : InStreamCards.of(cu)) {
-            if (UtilityLineReader.isUtilityDeck(cards.getText())) {
-                decks.add(new InStreamUnloadDeck(cards,
-                        UtilityParser.parse(cu.getSourcePath(), cards.getText())));
-            }
-        }
-        return decks;
-    }
+	public static List<InStreamUnloadDeck> of(Jcl.CompilationUnit cu) {
+		List<InStreamUnloadDeck> decks = new ArrayList<>();
+		for (InStreamCards cards : InStreamCards.of(cu)) {
+			if (UtilityLineReader.isUtilityDeck(cards.getText())) {
+				decks.add(new InStreamUnloadDeck(cards,
+					UtilityParser.parse(cu.getSourcePath(), cards.getText())));
+			}
+		}
+		return decks;
+	}
 
-    /**
-     * The job with this deck, as it now reads, written back into the cards it came from.
-     */
-    public Jcl.CompilationUnit write(Jcl.CompilationUnit cu) {
-        return cards.write(cu, deck.printAll());
-    }
+	/**
+	 * The job with this deck, as it now reads, written back into the cards it came from.
+	 */
+	public Jcl.CompilationUnit write(Jcl.CompilationUnit cu) {
+		return cards.write(cu, deck.printAll());
+	}
 }

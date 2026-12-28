@@ -33,15 +33,15 @@ import java.util.UUID;
 @With
 @Value
 public class ResolvedText implements Marker {
-    UUID id;
+	UUID id;
 
-    /**
-     * The text with every symbol that has a value substituted.
-     */
-    String text;
+	/**
+	 * The text with every symbol that has a value substituted.
+	 */
+	String text;
 
-    /**
-     * The symbols referred to, in the order they were written.
-     */
-    List<Symbolic> symbolics;
+	/**
+	 * The symbols referred to, in the order they were written.
+	 */
+	List<Symbolic> symbolics;
 }

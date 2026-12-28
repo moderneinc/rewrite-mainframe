@@ -35,68 +35,68 @@ import static java.util.Collections.emptyList;
 @Value
 public class Index implements Trait<Db2.CreateIndex> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    public String getName() {
-        return getTree().getName().getSimpleName();
-    }
+	public String getName() {
+		return getTree().getName().getSimpleName();
+	}
 
-    public String getQualifiedName() {
-        return getTree().getName().getFullName();
-    }
+	public String getQualifiedName() {
+		return getTree().getName().getFullName();
+	}
 
-    /**
-     * The table indexed, qualified as the DDL wrote it.
-     */
-    public String getTable() {
-        return getTree().getTable().getFullName();
-    }
+	/**
+	 * The table indexed, qualified as the DDL wrote it.
+	 */
+	public String getTable() {
+		return getTree().getTable().getFullName();
+	}
 
-    public boolean isUnique() {
-        return Db2.has(getTree().getKeywords(), Db2.Keyword.Type.Unique);
-    }
+	public boolean isUnique() {
+		return Db2.has(getTree().getKeywords(), Db2.Keyword.Type.Unique);
+	}
 
-    public List<Key> getKeys() {
-        Db2Container<Db2.IndexKey> container = getTree().getKeys();
-        List<Db2.IndexKey> indexKeys = container == null ? emptyList() : container.getElements();
-        List<Key> keys = new ArrayList<>(indexKeys.size());
-        for (Db2.IndexKey key : indexKeys) {
-            Db2.Keyword direction = key.getDirection();
-            keys.add(new Key(key.getName().getSimpleName(),
-                    direction == null ? "ASC" : direction.getType().getKeyword()));
-        }
-        return keys;
-    }
+	public List<Key> getKeys() {
+		Db2Container<Db2.IndexKey> container = getTree().getKeys();
+		List<Db2.IndexKey> indexKeys = container == null ? emptyList() : container.getElements();
+		List<Key> keys = new ArrayList<>(indexKeys.size());
+		for (Db2.IndexKey key : indexKeys) {
+			Db2.Keyword direction = key.getDirection();
+			keys.add(new Key(key.getName().getSimpleName(),
+				direction == null ? "ASC" : direction.getType().getKeyword()));
+		}
+		return keys;
+	}
 
-    public List<String> getKeyColumns() {
-        List<Key> keys = getKeys();
-        List<String> columns = new ArrayList<>(keys.size());
-        for (Key key : keys) {
-            columns.add(key.getColumn());
-        }
-        return columns;
-    }
+	public List<String> getKeyColumns() {
+		List<Key> keys = getKeys();
+		List<String> columns = new ArrayList<>(keys.size());
+		for (Key key : keys) {
+			columns.add(key.getColumn());
+		}
+		return columns;
+	}
 
-    /**
-     * One column of the key, and the order it is held in. An index written without a direction is
-     * ascending, so this says {@code ASC} where the DDL says nothing.
-     */
-    @Value
-    public static class Key {
-        String column;
-        String direction;
-    }
+	/**
+	 * One column of the key, and the order it is held in. An index written without a direction is
+	 * ascending, so this says {@code ASC} where the DDL says nothing.
+	 */
+	@Value
+	public static class Key {
+		String column;
+		String direction;
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<Index> {
+	public static class Matcher extends SimpleTraitMatcher<Index> {
 
-        @Override
-        protected @Nullable Index test(Cursor cursor) {
-            return cursor.getValue() instanceof Db2.CreateIndex ? new Index(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable Index test(Cursor cursor) {
+			return cursor.getValue() instanceof Db2.CreateIndex ? new Index(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return (isUnique() ? "UNIQUE INDEX " : "INDEX ") + getQualifiedName() + " ON " + getTable();
-    }
+	@Override
+	public String toString() {
+		return (isUnique() ? "UNIQUE INDEX " : "INDEX ") + getQualifiedName() + " ON " + getTable();
+	}
 }

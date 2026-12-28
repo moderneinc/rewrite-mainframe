@@ -26,31 +26,31 @@ import static java.util.Collections.singletonList;
 
 public class HpTandem implements CobolDialect {
 
-    private static final HpTandem INSTANCE = new HpTandem();
+	private static final HpTandem INSTANCE = new HpTandem();
 
-    public static HpTandem getInstance() {
-        return INSTANCE;
-    }
+	public static HpTandem getInstance() {
+		return INSTANCE;
+	}
 
-    private final Set<String> separators;
-    private final Set<Character> commentIndicators;
+	private final Set<String> separators;
+	private final Set<Character> commentIndicators;
 	@Getter
 	private final Columns columns;
 
-    private HpTandem() {
-        // Currently unknown.
-        this.separators = emptySet();
-        this.commentIndicators = new HashSet<>(singletonList('*'));
-        this.columns = Columns.IBM_ANSI_85;
-    }
+	private HpTandem() {
+		// Currently unknown.
+		this.separators = emptySet();
+		this.commentIndicators = new HashSet<>(singletonList('*'));
+		this.columns = Columns.IBM_ANSI_85;
+	}
 
-    @Override
-    public Collection<String> getSeparators() {
-        return separators;
-    }
+	@Override
+	public Collection<String> getSeparators() {
+		return separators;
+	}
 
-    @Override
-    public Collection<Character> getCommentIndicators() {
-        return commentIndicators;
-    }
+	@Override
+	public Collection<Character> getCommentIndicators() {
+		return commentIndicators;
+	}
 }

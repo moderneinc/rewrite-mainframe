@@ -34,48 +34,48 @@ import java.util.Locale;
 @Value
 public class Transaction implements Trait<Ims.MacroStatement> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The transaction code, from {@code CODE=}.
-     */
-    public String getCode() {
-        String code = Operands.firstOf(getTree(), "CODE");
-        return code == null ? "" : code;
-    }
+	/**
+	 * The transaction code, from {@code CODE=}.
+	 */
+	public String getCode() {
+		String code = Operands.firstOf(getTree(), "CODE");
+		return code == null ? "" : code;
+	}
 
-    /**
-     * How long the scratchpad area is, from {@code SPA=}. A transaction with one is conversational:
-     * IMS keeps the area between messages and hands it back on the next.
-     */
-    public @Nullable Integer getScratchpadSize() {
-        return Operands.integerOf(getTree(), "SPA");
-    }
+	/**
+	 * How long the scratchpad area is, from {@code SPA=}. A transaction with one is conversational:
+	 * IMS keeps the area between messages and hands it back on the next.
+	 */
+	public @Nullable Integer getScratchpadSize() {
+		return Operands.integerOf(getTree(), "SPA");
+	}
 
-    public @Nullable Application getApplication() {
-        return Definitions.applicationOf(cursor);
-    }
+	public @Nullable Application getApplication() {
+		return Definitions.applicationOf(cursor);
+	}
 
-    public int getLine() {
-        return Definitions.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Definitions.lineOf(cursor, getTree().getOperation());
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<Transaction> {
+	public static class Matcher extends SimpleTraitMatcher<Transaction> {
 
-        @Override
-        protected @Nullable Transaction test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (!(value instanceof Ims.MacroStatement)) {
-                return null;
-            }
-            Ims.MacroStatement statement = (Ims.MacroStatement) value;
-            return statement.isOperation("TRANSACT") && Operands.firstOf(statement, "CODE") != null ?
-                    new Transaction(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable Transaction test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (!(value instanceof Ims.MacroStatement)) {
+				return null;
+			}
+			Ims.MacroStatement statement = (Ims.MacroStatement) value;
+			return statement.isOperation("TRANSACT") && Operands.firstOf(statement, "CODE") != null ?
+				new Transaction(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "TRANSACT " + getCode().toUpperCase(Locale.ROOT);
-    }
+	@Override
+	public String toString() {
+		return "TRANSACT " + getCode().toUpperCase(Locale.ROOT);
+	}
 }

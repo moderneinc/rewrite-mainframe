@@ -36,79 +36,79 @@ import java.util.List;
 @Value
 public class MessageSegment implements Trait<Ims.MacroStatement> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    public List<MessageField> getFields() {
-        List<MessageField> fields = new ArrayList<>();
-        for (Statement statement : Definitions.withinMessageSegment(cursor)) {
-            new MessageField.Matcher().get(new Cursor(cursor.getParentOrThrow(), statement))
-                    .ifPresent(fields::add);
-        }
-        return fields;
-    }
+	public List<MessageField> getFields() {
+		List<MessageField> fields = new ArrayList<>();
+		for (Statement statement : Definitions.withinMessageSegment(cursor)) {
+			new MessageField.Matcher().get(new Cursor(cursor.getParentOrThrow(), statement))
+				.ifPresent(fields::add);
+		}
+		return fields;
+	}
 
-    /**
-     * How many bytes the segment occupies, its prefix included, or null where a field's length cannot
-     * be worked out.
-     */
-    public @Nullable Integer getLength() {
-        int length = Message.PREFIX_LENGTH;
-        for (MessageField field : getFields()) {
-            Integer fieldLength = field.getLength();
-            if (fieldLength == null) {
-                return null;
-            }
-            length += fieldLength;
-        }
-        return length;
-    }
+	/**
+	 * How many bytes the segment occupies, its prefix included, or null where a field's length cannot
+	 * be worked out.
+	 */
+	public @Nullable Integer getLength() {
+		int length = Message.PREFIX_LENGTH;
+		for (MessageField field : getFields()) {
+			Integer fieldLength = field.getLength();
+			if (fieldLength == null) {
+				return null;
+			}
+			length += fieldLength;
+		}
+		return length;
+	}
 
-    /**
-     * How many bytes of the message come before this segment, counted from zero.
-     */
-    public @Nullable Integer getOffset() {
-        Message message = getMessage();
-        if (message == null) {
-            return 0;
-        }
-        int offset = 0;
-        for (MessageSegment segment : message.getSegments()) {
-            if (segment.getTree() == getTree()) {
-                return offset;
-            }
-            Integer length = segment.getLength();
-            if (length == null) {
-                return null;
-            }
-            offset += length;
-        }
-        return null;
-    }
+	/**
+	 * How many bytes of the message come before this segment, counted from zero.
+	 */
+	public @Nullable Integer getOffset() {
+		Message message = getMessage();
+		if (message == null) {
+			return 0;
+		}
+		int offset = 0;
+		for (MessageSegment segment : message.getSegments()) {
+			if (segment.getTree() == getTree()) {
+				return offset;
+			}
+			Integer length = segment.getLength();
+			if (length == null) {
+				return null;
+			}
+			offset += length;
+		}
+		return null;
+	}
 
-    public @Nullable Message getMessage() {
-        return Definitions.messageOf(cursor);
-    }
+	public @Nullable Message getMessage() {
+		return Definitions.messageOf(cursor);
+	}
 
-    public @Nullable LogicalPage getLogicalPage() {
-        return Definitions.logicalPageOf(cursor);
-    }
+	public @Nullable LogicalPage getLogicalPage() {
+		return Definitions.logicalPageOf(cursor);
+	}
 
-    public int getLine() {
-        return Definitions.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Definitions.lineOf(cursor, getTree().getOperation());
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<MessageSegment> {
+	public static class Matcher extends SimpleTraitMatcher<MessageSegment> {
 
-        @Override
-        protected @Nullable MessageSegment test(Cursor cursor) {
-            Object value = cursor.getValue();
-            return value instanceof Ims.MacroStatement && ((Ims.MacroStatement) value).isOperation("SEG") ?
-                    new MessageSegment(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable MessageSegment test(Cursor cursor) {
+			Object value = cursor.getValue();
+			return value instanceof Ims.MacroStatement && ((Ims.MacroStatement) value).isOperation("SEG") ?
+				new MessageSegment(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "SEG of " + getMessage();
-    }
+	@Override
+	public String toString() {
+		return "SEG of " + getMessage();
+	}
 }

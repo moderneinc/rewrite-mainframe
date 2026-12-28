@@ -19,23 +19,23 @@ import org.openrewrite.mainframe.controlcard.utility.tree.Utility;
 
 public class UtilityIsoVisitor<P> extends UtilityVisitor<P> {
 
-    @Override
-    public Utility.CompilationUnit visitCompilationUnit(Utility.CompilationUnit compilationUnit, P p) {
-        return (Utility.CompilationUnit) super.visitCompilationUnit(compilationUnit, p);
-    }
+	@Override
+	public Utility.CompilationUnit visitCompilationUnit(Utility.CompilationUnit compilationUnit, P p) {
+		return (Utility.CompilationUnit) super.visitCompilationUnit(compilationUnit, p);
+	}
 
-    @Override
-    public Utility.Block visitBlock(Utility.Block block, P p) {
-        return (Utility.Block) super.visitBlock(block, p);
-    }
+	@Override
+	public Utility.Block visitBlock(Utility.Block block, P p) {
+		return (Utility.Block) super.visitBlock(block, p);
+	}
 
-    @Override
-    public Utility.Operand visitOperand(Utility.Operand operand, P p) {
-        return (Utility.Operand) super.visitOperand(operand, p);
-    }
+	@Override
+	public Utility.Operand visitOperand(Utility.Operand operand, P p) {
+		return (Utility.Operand) super.visitOperand(operand, p);
+	}
 
-    @Override
-    public Utility.Word visitWord(Utility.Word word, P p) {
-        return (Utility.Word) super.visitWord(word, p);
-    }
+	@Override
+	public Utility.Word visitWord(Utility.Word word, P p) {
+		return (Utility.Word) super.visitWord(word, p);
+	}
 }

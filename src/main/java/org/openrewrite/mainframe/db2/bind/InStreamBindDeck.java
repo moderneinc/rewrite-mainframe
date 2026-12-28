@@ -36,29 +36,29 @@ import java.util.List;
 @Value
 public class InStreamBindDeck {
 
-    /**
-     * The DD the deck was written under. Always {@code SYSTSIN}, since that is the DD the terminal
-     * monitor program reads its commands from, but carried so a caller can say where it came from.
-     */
-    String ddName;
+	/**
+	 * The DD the deck was written under. Always {@code SYSTSIN}, since that is the DD the terminal
+	 * monitor program reads its commands from, but carried so a caller can say where it came from.
+	 */
+	String ddName;
 
-    /**
-     * The one-based line of the job the deck's first card is written on.
-     */
-    int line;
+	/**
+	 * The one-based line of the job the deck's first card is written on.
+	 */
+	int line;
 
-    Bind.CompilationUnit deck;
+	Bind.CompilationUnit deck;
 
-    public static List<InStreamBindDeck> of(Jcl.CompilationUnit cu) {
-        List<InStreamBindDeck> decks = new ArrayList<>();
-        for (InStreamCards cards : InStreamCards.of(cu)) {
-            // A DD name reads without the procedure step an override names, so //BIND.SYSTSIN is the
-            // same DD as //SYSTSIN.
-            if ("SYSTSIN".equalsIgnoreCase(cards.getDdName()) && BindLineReader.isBindDeck(cards.getText())) {
-                decks.add(new InStreamBindDeck(cards.getDdName(), cards.getLine(),
-                        BindParser.parse(cu.getSourcePath(), cards.getText())));
-            }
-        }
-        return decks;
-    }
+	public static List<InStreamBindDeck> of(Jcl.CompilationUnit cu) {
+		List<InStreamBindDeck> decks = new ArrayList<>();
+		for (InStreamCards cards : InStreamCards.of(cu)) {
+			// A DD name reads without the procedure step an override names, so //BIND.SYSTSIN is the
+			// same DD as //SYSTSIN.
+			if ("SYSTSIN".equalsIgnoreCase(cards.getDdName()) && BindLineReader.isBindDeck(cards.getText())) {
+				decks.add(new InStreamBindDeck(cards.getDdName(), cards.getLine(),
+					BindParser.parse(cu.getSourcePath(), cards.getText())));
+			}
+		}
+		return decks;
+	}
 }

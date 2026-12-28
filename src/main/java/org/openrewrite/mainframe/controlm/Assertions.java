@@ -28,26 +28,26 @@ import java.util.function.Consumer;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Assertions {
 
-    static void customizeExecutionContext(ExecutionContext ctx) {
-    }
+	static void customizeExecutionContext(ExecutionContext ctx) {
+	}
 
-    public static SourceSpecs controlM(@Nullable String before) {
-        return controlM(before, s -> {
-        });
-    }
+	public static SourceSpecs controlM(@Nullable String before) {
+		return controlM(before, s -> {
+		});
+	}
 
-    public static SourceSpecs controlM(@Nullable String before, Consumer<SourceSpec<ControlM.CompilationUnit>> spec) {
-        SourceSpec<ControlM.CompilationUnit> controlM = new SourceSpec<>(
-                ControlM.CompilationUnit.class, null, ControlMParser.builder(), before,
-                SourceSpec.ValidateSource.noop,
-                Assertions::customizeExecutionContext);
-        acceptSpec(spec, controlM);
-        return controlM;
-    }
+	public static SourceSpecs controlM(@Nullable String before, Consumer<SourceSpec<ControlM.CompilationUnit>> spec) {
+		SourceSpec<ControlM.CompilationUnit> controlM = new SourceSpec<>(
+			ControlM.CompilationUnit.class, null, ControlMParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			Assertions::customizeExecutionContext);
+		acceptSpec(spec, controlM);
+		return controlM;
+	}
 
-    private static void acceptSpec(Consumer<SourceSpec<ControlM.CompilationUnit>> spec, SourceSpec<ControlM.CompilationUnit> controlM) {
-        Consumer<ControlM.CompilationUnit> userSuppliedAfterRecipe = controlM.getAfterRecipe();
-        controlM.afterRecipe(userSuppliedAfterRecipe::accept);
-        spec.accept(controlM);
-    }
+	private static void acceptSpec(Consumer<SourceSpec<ControlM.CompilationUnit>> spec, SourceSpec<ControlM.CompilationUnit> controlM) {
+		Consumer<ControlM.CompilationUnit> userSuppliedAfterRecipe = controlM.getAfterRecipe();
+		controlM.afterRecipe(userSuppliedAfterRecipe::accept);
+		spec.accept(controlM);
+	}
 }

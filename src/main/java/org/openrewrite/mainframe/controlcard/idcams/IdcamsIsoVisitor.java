@@ -19,23 +19,23 @@ import org.openrewrite.mainframe.controlcard.idcams.tree.Idcams;
 
 public class IdcamsIsoVisitor<P> extends IdcamsVisitor<P> {
 
-    @Override
-    public Idcams.CompilationUnit visitCompilationUnit(Idcams.CompilationUnit compilationUnit, P p) {
-        return (Idcams.CompilationUnit) super.visitCompilationUnit(compilationUnit, p);
-    }
+	@Override
+	public Idcams.CompilationUnit visitCompilationUnit(Idcams.CompilationUnit compilationUnit, P p) {
+		return (Idcams.CompilationUnit) super.visitCompilationUnit(compilationUnit, p);
+	}
 
-    @Override
-    public Idcams.Command visitCommand(Idcams.Command command, P p) {
-        return (Idcams.Command) super.visitCommand(command, p);
-    }
+	@Override
+	public Idcams.Command visitCommand(Idcams.Command command, P p) {
+		return (Idcams.Command) super.visitCommand(command, p);
+	}
 
-    @Override
-    public Idcams.Parameter visitParameter(Idcams.Parameter parameter, P p) {
-        return (Idcams.Parameter) super.visitParameter(parameter, p);
-    }
+	@Override
+	public Idcams.Parameter visitParameter(Idcams.Parameter parameter, P p) {
+		return (Idcams.Parameter) super.visitParameter(parameter, p);
+	}
 
-    @Override
-    public Idcams.Word visitWord(Idcams.Word word, P p) {
-        return (Idcams.Word) super.visitWord(word, p);
-    }
+	@Override
+	public Idcams.Word visitWord(Idcams.Word word, P p) {
+		return (Idcams.Word) super.visitWord(word, p);
+	}
 }

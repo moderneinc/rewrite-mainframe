@@ -37,150 +37,150 @@ import java.util.Locale;
 @Value
 public class Pcb implements Trait<Ims.MacroStatement> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The name a program may reach the PCB by, from {@code PCBNAME=} or, where a shop labels the
-     * macro instead, the label in column 1. Null for the PCBs a program has to count.
-     */
-    public @Nullable String getName() {
-        String name = Operands.firstOf(getTree(), "PCBNAME");
-        if (name != null) {
-            return name;
-        }
-        String label = getTree().getSimpleName();
-        return label.isEmpty() ? null : label;
-    }
+	/**
+	 * The name a program may reach the PCB by, from {@code PCBNAME=} or, where a shop labels the
+	 * macro instead, the label in column 1. Null for the PCBs a program has to count.
+	 */
+	public @Nullable String getName() {
+		String name = Operands.firstOf(getTree(), "PCBNAME");
+		if (name != null) {
+			return name;
+		}
+		String label = getTree().getSimpleName();
+		return label.isEmpty() ? null : label;
+	}
 
-    /**
-     * What the PCB opens, from {@code TYPE=}: {@code DB}, {@code TP} or {@code GSAM}.
-     */
-    public @Nullable String getType() {
-        return Operands.firstOf(getTree(), "TYPE");
-    }
+	/**
+	 * What the PCB opens, from {@code TYPE=}: {@code DB}, {@code TP} or {@code GSAM}.
+	 */
+	public @Nullable String getType() {
+		return Operands.firstOf(getTree(), "TYPE");
+	}
 
-    /**
-     * Whether the PCB opens a database, which is the default where no {@code TYPE=} is written.
-     */
-    public boolean isDatabase() {
-        String type = getType();
-        return type == null || "DB".equalsIgnoreCase(type);
-    }
+	/**
+	 * Whether the PCB opens a database, which is the default where no {@code TYPE=} is written.
+	 */
+	public boolean isDatabase() {
+		String type = getType();
+		return type == null || "DB".equalsIgnoreCase(type);
+	}
 
-    /**
-     * Whether the PCB opens a sequential file rather than a hierarchy. A GSAM PCB has no
-     * {@code SENSEG}, because a GSAM database has no segments.
-     */
-    public boolean isSequential() {
-        return "GSAM".equalsIgnoreCase(getType());
-    }
+	/**
+	 * Whether the PCB opens a sequential file rather than a hierarchy. A GSAM PCB has no
+	 * {@code SENSEG}, because a GSAM database has no segments.
+	 */
+	public boolean isSequential() {
+		return "GSAM".equalsIgnoreCase(getType());
+	}
 
-    /**
-     * Whether the PCB opens the message queue rather than a database.
-     */
-    public boolean isMessage() {
-        return "TP".equalsIgnoreCase(getType());
-    }
+	/**
+	 * Whether the PCB opens the message queue rather than a database.
+	 */
+	public boolean isMessage() {
+		return "TP".equalsIgnoreCase(getType());
+	}
 
-    /**
-     * The DBD the PCB opens, from {@code DBDNAME=} or its synonym {@code NAME=}. Null for a TP PCB,
-     * whose {@code NAME=} is a destination.
-     */
-    public @Nullable String getDatabaseName() {
-        if (isMessage()) {
-            return null;
-        }
-        String dbd = Operands.firstOf(getTree(), "DBDNAME");
-        return dbd == null ? Operands.firstOf(getTree(), "NAME") : dbd;
-    }
+	/**
+	 * The DBD the PCB opens, from {@code DBDNAME=} or its synonym {@code NAME=}. Null for a TP PCB,
+	 * whose {@code NAME=} is a destination.
+	 */
+	public @Nullable String getDatabaseName() {
+		if (isMessage()) {
+			return null;
+		}
+		String dbd = Operands.firstOf(getTree(), "DBDNAME");
+		return dbd == null ? Operands.firstOf(getTree(), "NAME") : dbd;
+	}
 
-    /**
-     * The logical terminal or transaction a TP PCB sends to, from {@code NAME=} or {@code LTERM=}.
-     */
-    public @Nullable String getDestination() {
-        if (!isMessage()) {
-            return null;
-        }
-        String name = Operands.firstOf(getTree(), "NAME");
-        return name == null ? Operands.firstOf(getTree(), "LTERM") : name;
-    }
+	/**
+	 * The logical terminal or transaction a TP PCB sends to, from {@code NAME=} or {@code LTERM=}.
+	 */
+	public @Nullable String getDestination() {
+		if (!isMessage()) {
+			return null;
+		}
+		String name = Operands.firstOf(getTree(), "NAME");
+		return name == null ? Operands.firstOf(getTree(), "LTERM") : name;
+	}
 
-    /**
-     * What the program may do through this PCB, from {@code PROCOPT=}: {@code G} to read,
-     * {@code A} for all of it, {@code GS} for a forward-only GSAM read, and the rest.
-     */
-    public @Nullable String getProcessingOptions() {
-        return Operands.firstOf(getTree(), "PROCOPT");
-    }
+	/**
+	 * What the program may do through this PCB, from {@code PROCOPT=}: {@code G} to read,
+	 * {@code A} for all of it, {@code GS} for a forward-only GSAM read, and the rest.
+	 */
+	public @Nullable String getProcessingOptions() {
+		return Operands.firstOf(getTree(), "PROCOPT");
+	}
 
-    /**
-     * The secondary index the database is walked through, from {@code PROCSEQ=}. This is a second
-     * database the PCB names, and a {@code GN} under it returns roots in the index's order rather
-     * than in the order the randomizer left them in.
-     */
-    public @Nullable String getProcessingSequence() {
-        return Operands.firstOf(getTree(), "PROCSEQ");
-    }
+	/**
+	 * The secondary index the database is walked through, from {@code PROCSEQ=}. This is a second
+	 * database the PCB names, and a {@code GN} under it returns roots in the index's order rather
+	 * than in the order the randomizer left them in.
+	 */
+	public @Nullable String getProcessingSequence() {
+		return Operands.firstOf(getTree(), "PROCSEQ");
+	}
 
-    /**
-     * How long the longest concatenated key the program sees is, from {@code KEYLEN=}. It is also the
-     * length of the key feedback area a database mask ends in.
-     */
-    public @Nullable Integer getKeyLength() {
-        return Operands.integerOf(getTree(), "KEYLEN");
-    }
+	/**
+	 * How long the longest concatenated key the program sees is, from {@code KEYLEN=}. It is also the
+	 * length of the key feedback area a database mask ends in.
+	 */
+	public @Nullable Integer getKeyLength() {
+		return Operands.integerOf(getTree(), "KEYLEN");
+	}
 
-    /**
-     * Whether a TP PCB may be sent to, from {@code MODIFY=YES}.
-     */
-    public boolean isModifiable() {
-        return "YES".equalsIgnoreCase(Operands.firstOf(getTree(), "MODIFY"));
-    }
+	/**
+	 * Whether a TP PCB may be sent to, from {@code MODIFY=YES}.
+	 */
+	public boolean isModifiable() {
+		return "YES".equalsIgnoreCase(Operands.firstOf(getTree(), "MODIFY"));
+	}
 
-    public List<SensitiveSegment> getSensitiveSegments() {
-        List<SensitiveSegment> segments = new ArrayList<>();
-        for (Statement statement : Definitions.withinPcb(cursor)) {
-            new SensitiveSegment.Matcher().get(new Cursor(cursor.getParentOrThrow(), statement))
-                    .ifPresent(segments::add);
-        }
-        return segments;
-    }
+	public List<SensitiveSegment> getSensitiveSegments() {
+		List<SensitiveSegment> segments = new ArrayList<>();
+		for (Statement statement : Definitions.withinPcb(cursor)) {
+			new SensitiveSegment.Matcher().get(new Cursor(cursor.getParentOrThrow(), statement))
+				.ifPresent(segments::add);
+		}
+		return segments;
+	}
 
-    /**
-     * Where the PCB comes in the PSB, one based. This is not the mask the program sees: an I/O PCB
-     * the PSB never codes comes before it, which is what {@link Psb#getPcbAtMask} settles.
-     */
-    public int getPosition() {
-        int position = 1;
-        for (Statement statement : Definitions.withinPsb(cursor)) {
-            if (Definitions.isOperation(statement, "PCB")) {
-                position++;
-            }
-        }
-        return position;
-    }
+	/**
+	 * Where the PCB comes in the PSB, one based. This is not the mask the program sees: an I/O PCB
+	 * the PSB never codes comes before it, which is what {@link Psb#getPcbAtMask} settles.
+	 */
+	public int getPosition() {
+		int position = 1;
+		for (Statement statement : Definitions.withinPsb(cursor)) {
+			if (Definitions.isOperation(statement, "PCB")) {
+				position++;
+			}
+		}
+		return position;
+	}
 
-    public @Nullable Psb getPsb() {
-        return Definitions.psbOf(cursor);
-    }
+	public @Nullable Psb getPsb() {
+		return Definitions.psbOf(cursor);
+	}
 
-    public int getLine() {
-        return Definitions.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Definitions.lineOf(cursor, getTree().getOperation());
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<Pcb> {
+	public static class Matcher extends SimpleTraitMatcher<Pcb> {
 
-        @Override
-        protected @Nullable Pcb test(Cursor cursor) {
-            Object value = cursor.getValue();
-            return value instanceof Ims.MacroStatement && ((Ims.MacroStatement) value).isOperation("PCB") ?
-                    new Pcb(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable Pcb test(Cursor cursor) {
+			Object value = cursor.getValue();
+			return value instanceof Ims.MacroStatement && ((Ims.MacroStatement) value).isOperation("PCB") ?
+				new Pcb(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        String name = getName();
-        return "PCB " + (name == null ? getPosition() : name.toUpperCase(Locale.ROOT));
-    }
+	@Override
+	public String toString() {
+		String name = getName();
+		return "PCB " + (name == null ? getPosition() : name.toUpperCase(Locale.ROOT));
+	}
 }

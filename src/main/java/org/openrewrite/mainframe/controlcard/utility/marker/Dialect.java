@@ -38,74 +38,74 @@ import java.util.UUID;
 @With
 @Value
 public class Dialect implements Marker {
-    UUID id;
-    Kind kind;
+	UUID id;
+	Kind kind;
 
-    public enum Kind {
-        /**
-         * Db2 High Performance Unload's own language: {@code GLOBAL}, {@code UNLOAD} blocks holding
-         * {@code SELECT}s, {@code OUTDDN}, {@code DB2}/{@code LOCK}/{@code QUIESCE}.
-         */
-        HIGH_PERFORMANCE_UNLOAD,
+	public enum Kind {
+		/**
+		 * Db2 High Performance Unload's own language: {@code GLOBAL}, {@code UNLOAD} blocks holding
+		 * {@code SELECT}s, {@code OUTDDN}, {@code DB2}/{@code LOCK}/{@code QUIESCE}.
+		 */
+		HIGH_PERFORMANCE_UNLOAD,
 
-        /**
-         * The language the Db2 utilities themselves read: {@code UNLOAD ... FROM TABLE} with
-         * {@code SHRLEVEL}, and {@code LOAD}, {@code COPY}, {@code REORG} and {@code RUNSTATS}.
-         */
-        BASE_UTILITY
-    }
+		/**
+		 * The language the Db2 utilities themselves read: {@code UNLOAD ... FROM TABLE} with
+		 * {@code SHRLEVEL}, and {@code LOAD}, {@code COPY}, {@code REORG} and {@code RUNSTATS}.
+		 */
+		BASE_UTILITY
+	}
 
-    /**
-     * What the statements of a deck say it is. The product's own blocks and the base utility's own
-     * keywords each decide it outright; a deck that is only {@code LOAD}, {@code COPY},
-     * {@code REORG} or {@code RUNSTATS} is the base utility, since the product unloads and nothing
-     * else.
-     */
-    public static Kind of(List<Statement> statements) {
-        for (Statement statement : statements) {
-            if (!(statement instanceof Utility.Block)) {
-                continue;
-            }
-            Utility.Block block = (Utility.Block) statement;
-            if (block.isVerb("GLOBAL") || block.isVerb("PROCESS_OPTIONS") || block.isVerb("LISTDEFTBV")) {
-                return Kind.HIGH_PERFORMANCE_UNLOAD;
-            }
-            if (block.isVerb("UNLOAD")) {
-                if (!block.getBlocks("SELECT").isEmpty() || codesAny(block, PRODUCT_ONLY)) {
-                    return Kind.HIGH_PERFORMANCE_UNLOAD;
-                }
-                if (!block.getBlocks("FROM").isEmpty() || codesAny(block, BASE_ONLY)) {
-                    return Kind.BASE_UTILITY;
-                }
-            }
-        }
-        return Kind.BASE_UTILITY;
-    }
+	/**
+	 * What the statements of a deck say it is. The product's own blocks and the base utility's own
+	 * keywords each decide it outright; a deck that is only {@code LOAD}, {@code COPY},
+	 * {@code REORG} or {@code RUNSTATS} is the base utility, since the product unloads and nothing
+	 * else.
+	 */
+	public static Kind of(List<Statement> statements) {
+		for (Statement statement : statements) {
+			if (!(statement instanceof Utility.Block)) {
+				continue;
+			}
+			Utility.Block block = (Utility.Block) statement;
+			if (block.isVerb("GLOBAL") || block.isVerb("PROCESS_OPTIONS") || block.isVerb("LISTDEFTBV")) {
+				return Kind.HIGH_PERFORMANCE_UNLOAD;
+			}
+			if (block.isVerb("UNLOAD")) {
+				if (!block.getBlocks("SELECT").isEmpty() || codesAny(block, PRODUCT_ONLY)) {
+					return Kind.HIGH_PERFORMANCE_UNLOAD;
+				}
+				if (!block.getBlocks("FROM").isEmpty() || codesAny(block, BASE_ONLY)) {
+					return Kind.BASE_UTILITY;
+				}
+			}
+		}
+		return Kind.BASE_UTILITY;
+	}
 
-    /**
-     * The dialect of the deck a tree belongs to.
-     */
-    public static Kind of(Markers markers) {
-        for (Marker marker : markers.getMarkers()) {
-            if (marker instanceof Dialect) {
-                return ((Dialect) marker).getKind();
-            }
-        }
-        return Kind.BASE_UTILITY;
-    }
+	/**
+	 * The dialect of the deck a tree belongs to.
+	 */
+	public static Kind of(Markers markers) {
+		for (Marker marker : markers.getMarkers()) {
+			if (marker instanceof Dialect) {
+				return ((Dialect) marker).getKind();
+			}
+		}
+		return Kind.BASE_UTILITY;
+	}
 
-    private static final String[] PRODUCT_ONLY = {"OUTDDN", "DB2", "LOCK", "QUIESCE", "INDEXSCAN",
-            "COPYDDN", "PARALLELISM", "UNLMAXROWS", "UNLFREQROWS", "EXECUTE", "INTERNAL_FORMAT"};
+	private static final String[] PRODUCT_ONLY = {"OUTDDN", "DB2", "LOCK", "QUIESCE", "INDEXSCAN",
+		"COPYDDN", "PARALLELISM", "UNLMAXROWS", "UNLFREQROWS", "EXECUTE", "INTERNAL_FORMAT"};
 
-    private static final String[] BASE_ONLY = {"SHRLEVEL", "PUNCHDDN", "FROMCOPY", "FROMCOPYDDN",
-            "FROMVOLUME", "FROMSEQNO", "PARALLEL", "LIMIT", "SAMPLE", "HEADER", "NOPAD", "NOSUBS"};
+	private static final String[] BASE_ONLY = {"SHRLEVEL", "PUNCHDDN", "FROMCOPY", "FROMCOPYDDN",
+		"FROMVOLUME", "FROMSEQNO", "PARALLEL", "LIMIT", "SAMPLE", "HEADER", "NOPAD", "NOSUBS"};
 
-    private static boolean codesAny(Utility.Block block, String[] keywords) {
-        for (String keyword : keywords) {
-            if (block.getOperand(keyword) != null) {
-                return true;
-            }
-        }
-        return false;
-    }
+	private static boolean codesAny(Utility.Block block, String[] keywords) {
+		for (String keyword : keywords) {
+			if (block.getOperand(keyword) != null) {
+				return true;
+			}
+		}
+		return false;
+	}
 }

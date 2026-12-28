@@ -28,41 +28,41 @@ import java.util.function.Consumer;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Assertions {
 
-    static void customizeExecutionContext(ExecutionContext ctx) {
-    }
+	static void customizeExecutionContext(ExecutionContext ctx) {
+	}
 
-    public static SourceSpecs bind(@Nullable String before) {
-        return bind(before, s -> {
-        });
-    }
+	public static SourceSpecs bind(@Nullable String before) {
+		return bind(before, s -> {
+		});
+	}
 
-    public static SourceSpecs bind(@Nullable String before, Consumer<SourceSpec<Bind.CompilationUnit>> spec) {
-        SourceSpec<Bind.CompilationUnit> bind = new SourceSpec<>(
-                Bind.CompilationUnit.class, null, BindParser.builder(), before,
-                SourceSpec.ValidateSource.noop,
-                Assertions::customizeExecutionContext);
-        acceptSpec(spec, bind);
-        return bind;
-    }
+	public static SourceSpecs bind(@Nullable String before, Consumer<SourceSpec<Bind.CompilationUnit>> spec) {
+		SourceSpec<Bind.CompilationUnit> bind = new SourceSpec<>(
+			Bind.CompilationUnit.class, null, BindParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			Assertions::customizeExecutionContext);
+		acceptSpec(spec, bind);
+		return bind;
+	}
 
-    public static SourceSpecs bind(@Nullable String before, @Nullable String after) {
-        return bind(before, after, s -> {
-        });
-    }
+	public static SourceSpecs bind(@Nullable String before, @Nullable String after) {
+		return bind(before, after, s -> {
+		});
+	}
 
-    public static SourceSpecs bind(@Nullable String before, @Nullable String after,
-                                  Consumer<SourceSpec<Bind.CompilationUnit>> spec) {
-        SourceSpec<Bind.CompilationUnit> bind = new SourceSpec<>(
-                Bind.CompilationUnit.class, null, BindParser.builder(), before,
-                SourceSpec.ValidateSource.noop,
-                Assertions::customizeExecutionContext).after(s -> after);
-        acceptSpec(spec, bind);
-        return bind;
-    }
+	public static SourceSpecs bind(@Nullable String before, @Nullable String after,
+		Consumer<SourceSpec<Bind.CompilationUnit>> spec) {
+		SourceSpec<Bind.CompilationUnit> bind = new SourceSpec<>(
+			Bind.CompilationUnit.class, null, BindParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			Assertions::customizeExecutionContext).after(s -> after);
+		acceptSpec(spec, bind);
+		return bind;
+	}
 
-    private static void acceptSpec(Consumer<SourceSpec<Bind.CompilationUnit>> spec, SourceSpec<Bind.CompilationUnit> bind) {
-        Consumer<Bind.CompilationUnit> userSuppliedAfterRecipe = bind.getAfterRecipe();
-        bind.afterRecipe(userSuppliedAfterRecipe::accept);
-        spec.accept(bind);
-    }
+	private static void acceptSpec(Consumer<SourceSpec<Bind.CompilationUnit>> spec, SourceSpec<Bind.CompilationUnit> bind) {
+		Consumer<Bind.CompilationUnit> userSuppliedAfterRecipe = bind.getAfterRecipe();
+		bind.afterRecipe(userSuppliedAfterRecipe::accept);
+		spec.accept(bind);
+	}
 }

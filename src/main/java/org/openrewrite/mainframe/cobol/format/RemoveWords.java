@@ -40,43 +40,43 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Value
 public class RemoveWords extends CobolIsoVisitor<ExecutionContext> {
 
-    List<Cobol.Word> removeWords;
+	List<Cobol.Word> removeWords;
 
-    public RemoveWords(Cobol tree) {
-        this.removeWords = FindWords.find(tree);
-    }
+	public RemoveWords(Cobol tree) {
+		this.removeWords = FindWords.find(tree);
+	}
 
-    @Override
-    public Cobol.Word visitWord(Cobol.Word word, ExecutionContext executionContext) {
-        Cobol.Word w = super.visitWord(word, executionContext);
-        if (removeWords.contains(w) && !w.getWord().trim().isEmpty()) {
-            if (word.getReplacement() != null || word.getMarkers().findFirst(CopiedWord.class).isPresent()) {
-                // The NIST test does not provide examples of these types of transformation, so it hasn't been implemented yet.
-                throw new UnsupportedOperationException("RemoveWords does not support changes on copied sources or replaced words.");
-            }
+	@Override
+	public Cobol.Word visitWord(Cobol.Word word, ExecutionContext executionContext) {
+		Cobol.Word w = super.visitWord(word, executionContext);
+		if (removeWords.contains(w) && !w.getWord().trim().isEmpty()) {
+			if (word.getReplacement() != null || word.getMarkers().findFirst(CopiedWord.class).isPresent()) {
+				// The NIST test does not provide examples of these types of transformation, so it hasn't been implemented yet.
+				throw new UnsupportedOperationException("RemoveWords does not support changes on copied sources or replaced words.");
+			}
 
-            if (word.getContinuation() != null) {
-                org.openrewrite.mainframe.cobol.tree.Continuation continuation = word.getContinuation();
-                Map<Integer, List<ColumnArea>> continuations = new HashMap<>(continuation.getContinuations().size());
-                AtomicBoolean changed = new AtomicBoolean(false);
-                for (Map.Entry<Integer, List<ColumnArea>> entry : continuation.getContinuations().entrySet()) {
-                    List<ColumnArea> columnAreas = ListUtils.map(entry.getValue(), it -> {
-                        if (it instanceof IndicatorArea && "-".equals(((IndicatorArea) it).getIndicator())) {
-                            it = ((IndicatorArea) it).withIndicator(" ");
-                            changed.set(true);
-                        }
-                        return it;
-                    });
-                    continuations.put(entry.getKey(), columnAreas);
-                }
+			if (word.getContinuation() != null) {
+				org.openrewrite.mainframe.cobol.tree.Continuation continuation = word.getContinuation();
+				Map<Integer, List<ColumnArea>> continuations = new HashMap<>(continuation.getContinuations().size());
+				AtomicBoolean changed = new AtomicBoolean(false);
+				for (Map.Entry<Integer, List<ColumnArea>> entry : continuation.getContinuations().entrySet()) {
+					List<ColumnArea> columnAreas = ListUtils.map(entry.getValue(), it -> {
+						if (it instanceof IndicatorArea && "-".equals(((IndicatorArea) it).getIndicator())) {
+							it = ((IndicatorArea) it).withIndicator(" ");
+							changed.set(true);
+						}
+						return it;
+					});
+					continuations.put(entry.getKey(), columnAreas);
+				}
 
-                if (changed.get()) {
-                    continuation = continuation.withContinuations(continuations);
-                    w = w.withContinuation(continuation);
-                }
-            }
-            w = w.withWord(CobolPrinterUtils.fillArea(' ', w.getWord().length()));
-        }
-        return w;
-    }
+				if (changed.get()) {
+					continuation = continuation.withContinuations(continuations);
+					w = w.withContinuation(continuation);
+				}
+			}
+			w = w.withWord(CobolPrinterUtils.fillArea(' ', w.getWord().length()));
+		}
+		return w;
+	}
 }

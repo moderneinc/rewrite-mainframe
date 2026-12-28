@@ -26,18 +26,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class StringRangeTest {
 
-    @Test
-    void findsAKeyByARangeOfAnotherString() {
-        String source = "MOVE  A   TO B";
-        String key = new String("  ");
-        for (Map<String, String> map : Arrays.<Map<String, String>>asList(
-          new HashMap<>(), new ConcurrentHashMap<>(), synchronizedMap(new WeakHashMap<>()))) {
-            map.put(key, "two spaces");
+	@Test
+	void findsAKeyByARangeOfAnotherString() {
+		String source = "MOVE  A   TO B";
+		String key = new String("  ");
+		for (Map<String, String> map : Arrays.<Map<String, String>>asList(
+			new HashMap<>(), new ConcurrentHashMap<>(), synchronizedMap(new WeakHashMap<>()))) {
+			map.put(key, "two spaces");
 
-            assertThat(StringRange.get(map, source, 4, 6)).isEqualTo("two spaces");
-            assertThat(StringRange.get(map, source, 7, 10)).isNull();
-            assertThat(StringRange.get(map, source, 3, 5)).isNull();
-        }
-        assertThat(StringRange.contains(new HashSet<>(singletonList(key)), source, 4, 6)).isTrue();
-    }
+			assertThat(StringRange.get(map, source, 4, 6)).isEqualTo("two spaces");
+			assertThat(StringRange.get(map, source, 7, 10)).isNull();
+			assertThat(StringRange.get(map, source, 3, 5)).isNull();
+		}
+		assertThat(StringRange.contains(new HashSet<>(singletonList(key)), source, 4, 6)).isTrue();
+	}
 }

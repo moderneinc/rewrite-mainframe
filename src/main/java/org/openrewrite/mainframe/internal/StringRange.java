@@ -26,36 +26,36 @@ import java.util.Set;
  * with the probe's own {@code equals}.
  */
 public final class StringRange {
-    private final String source;
-    private final int beginIndex;
-    private final int endIndex;
+	private final String source;
+	private final int beginIndex;
+	private final int endIndex;
 
-    private StringRange(String source, int beginIndex, int endIndex) {
-        this.source = source;
-        this.beginIndex = beginIndex;
-        this.endIndex = endIndex;
-    }
+	private StringRange(String source, int beginIndex, int endIndex) {
+		this.source = source;
+		this.beginIndex = beginIndex;
+		this.endIndex = endIndex;
+	}
 
-    public static <V> @Nullable V get(Map<String, V> map, String source, int beginIndex, int endIndex) {
-        return map.get(new StringRange(source, beginIndex, endIndex));
-    }
+	public static <V> @Nullable V get(Map<String, V> map, String source, int beginIndex, int endIndex) {
+		return map.get(new StringRange(source, beginIndex, endIndex));
+	}
 
-    public static boolean contains(Set<String> set, String source, int beginIndex, int endIndex) {
-        return set.contains(new StringRange(source, beginIndex, endIndex));
-    }
+	public static boolean contains(Set<String> set, String source, int beginIndex, int endIndex) {
+		return set.contains(new StringRange(source, beginIndex, endIndex));
+	}
 
-    @Override
-    public int hashCode() {
-        int hash = 0;
-        for (int i = beginIndex; i < endIndex; i++) {
-            hash = 31 * hash + source.charAt(i);
-        }
-        return hash;
-    }
+	@Override
+	public int hashCode() {
+		int hash = 0;
+		for (int i = beginIndex; i < endIndex; i++) {
+			hash = 31 * hash + source.charAt(i);
+		}
+		return hash;
+	}
 
-    @Override
-    public boolean equals(Object other) {
-        return other instanceof String && ((String) other).length() == endIndex - beginIndex &&
-               source.regionMatches(beginIndex, (String) other, 0, endIndex - beginIndex);
-    }
+	@Override
+	public boolean equals(Object other) {
+		return other instanceof String && ((String) other).length() == endIndex - beginIndex &&
+			source.regionMatches(beginIndex, (String) other, 0, endIndex - beginIndex);
+	}
 }

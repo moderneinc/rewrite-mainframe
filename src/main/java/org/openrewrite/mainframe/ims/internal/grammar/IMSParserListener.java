@@ -15,6 +15,7 @@
  */
 // Generated from src/main/antlr-ims/IMSParser.g4 by ANTLR 4.13.2
 package org.openrewrite.mainframe.ims.internal.grammar;
+
 import org.antlr.v4.runtime.tree.ParseTreeListener;
 
 /**
@@ -27,106 +28,127 @@ public interface IMSParserListener extends ParseTreeListener {
 	 * @param ctx the parse tree
 	 */
 	void enterCompilationUnit(IMSParser.CompilationUnitContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link IMSParser#compilationUnit}.
 	 * @param ctx the parse tree
 	 */
 	void exitCompilationUnit(IMSParser.CompilationUnitContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link IMSParser#statement}.
 	 * @param ctx the parse tree
 	 */
 	void enterStatement(IMSParser.StatementContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link IMSParser#statement}.
 	 * @param ctx the parse tree
 	 */
 	void exitStatement(IMSParser.StatementContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link IMSParser#ims}.
 	 * @param ctx the parse tree
 	 */
 	void enterIms(IMSParser.ImsContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link IMSParser#ims}.
 	 * @param ctx the parse tree
 	 */
 	void exitIms(IMSParser.ImsContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link IMSParser#imsWord}.
 	 * @param ctx the parse tree
 	 */
 	void enterImsWord(IMSParser.ImsWordContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link IMSParser#imsWord}.
 	 * @param ctx the parse tree
 	 */
 	void exitImsWord(IMSParser.ImsWordContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link IMSParser#imsSequenceArea}.
 	 * @param ctx the parse tree
 	 */
 	void enterImsSequenceArea(IMSParser.ImsSequenceAreaContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link IMSParser#imsSequenceArea}.
 	 * @param ctx the parse tree
 	 */
 	void exitImsSequenceArea(IMSParser.ImsSequenceAreaContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link IMSParser#comment}.
 	 * @param ctx the parse tree
 	 */
 	void enterComment(IMSParser.CommentContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link IMSParser#comment}.
 	 * @param ctx the parse tree
 	 */
 	void exitComment(IMSParser.CommentContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link IMSParser#commentWord}.
 	 * @param ctx the parse tree
 	 */
 	void enterCommentWord(IMSParser.CommentWordContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link IMSParser#commentWord}.
 	 * @param ctx the parse tree
 	 */
 	void exitCommentWord(IMSParser.CommentWordContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link IMSParser#commentSequenceArea}.
 	 * @param ctx the parse tree
 	 */
 	void enterCommentSequenceArea(IMSParser.CommentSequenceAreaContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link IMSParser#commentSequenceArea}.
 	 * @param ctx the parse tree
 	 */
 	void exitCommentSequenceArea(IMSParser.CommentSequenceAreaContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link IMSParser#unknown}.
 	 * @param ctx the parse tree
 	 */
 	void enterUnknown(IMSParser.UnknownContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link IMSParser#unknown}.
 	 * @param ctx the parse tree
 	 */
 	void exitUnknown(IMSParser.UnknownContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link IMSParser#unknownWord}.
 	 * @param ctx the parse tree
 	 */
 	void enterUnknownWord(IMSParser.UnknownWordContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link IMSParser#unknownWord}.
 	 * @param ctx the parse tree
 	 */
 	void exitUnknownWord(IMSParser.UnknownWordContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link IMSParser#unknownSequenceArea}.
 	 * @param ctx the parse tree
 	 */
 	void enterUnknownSequenceArea(IMSParser.UnknownSequenceAreaContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link IMSParser#unknownSequenceArea}.
 	 * @param ctx the parse tree

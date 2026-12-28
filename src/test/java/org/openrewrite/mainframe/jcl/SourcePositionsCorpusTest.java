@@ -46,146 +46,147 @@ import static org.assertj.core.api.Assertions.assertThat;
 @EnabledIfEnvironmentVariable(named = "JCL_CORPUS", matches = ".+")
 class SourcePositionsCorpusTest {
 
-    @Test
-    void placesEveryStatementOfTheCorpus() throws IOException {
-        Path corpus = Path.of(System.getenv("JCL_CORPUS"));
+	@Test
+	void placesEveryStatementOfTheCorpus() throws IOException {
+		Path corpus = Path.of(System.getenv("JCL_CORPUS"));
 
-        int members = 0;
-        int words = 0;
-        int statements = 0;
-        int placed = 0;
-        int broughtIn = 0;
-        List<String> misplaced = new ArrayList<>();
-        List<String> unplaced = new ArrayList<>();
+		int members = 0;
+		int words = 0;
+		int statements = 0;
+		int placed = 0;
+		int broughtIn = 0;
+		List<String> misplaced = new ArrayList<>();
+		List<String> unplaced = new ArrayList<>();
 
-        for (Path repository : Corpus.repositories(corpus)) {
-            List<Path> jobs = Corpus.jobs(repository);
-            if (jobs.isEmpty()) {
-                continue;
-            }
-            List<SourceFile> parsed = JclParser.builder().procedureLibrary(jobs).build()
-              .parseInputs(Corpus.inputs(jobs), corpus, new InMemoryExecutionContext())
-              .collect(toList());
-            for (SourceFile source : parsed) {
-                if (!(source instanceof Jcl.CompilationUnit cu)) {
-                    continue;
-                }
-                members++;
-                SourcePositions positions = SourcePositions.of(cu);
+		for (Path repository : Corpus.repositories(corpus)) {
+			List<Path> jobs = Corpus.jobs(repository);
+			if (jobs.isEmpty()) {
+				continue;
+			}
+			List<SourceFile> parsed = JclParser.builder().procedureLibrary(jobs).build()
+				.parseInputs(Corpus.inputs(jobs), corpus, new InMemoryExecutionContext())
+				.collect(toList());
+			for (SourceFile source : parsed) {
+				if (!(source instanceof Jcl.CompilationUnit cu)) {
+					continue;
+				}
+				members++;
+				SourcePositions positions = SourcePositions.of(cu);
 
-                List<Statement> written = new ArrayList<>();
-                List<Statement> expanded = new ArrayList<>();
-                gather(cu.getStatements(), false, written, expanded);
+				List<Statement> written = new ArrayList<>();
+				List<Statement> expanded = new ArrayList<>();
+				gather(cu.getStatements(), false, written, expanded);
 
-                for (Statement statement : written) {
-                    statements++;
-                    Range range = positions.get(statement);
-                    if (range == null) {
-                        if (printsSomething(statement)) {
-                            unplaced.add(cu.getSourcePath() + " " + statement.getClass().getSimpleName());
-                        }
-                        continue;
-                    }
-                    placed++;
-                    for (Jcl.Word word : wordsIn(statement)) {
-                        if (word.getText().isEmpty()) {
-                            continue;
-                        }
-                        words++;
-                        Range at = positions.get(word);
-                        if (at == null || !positions.textOf(at).equals(word.getText())) {
-                            misplaced.add(cu.getSourcePath() + " line " + range.getStart().getLine() +
-                                          ": expected " + word.getText() + " but found " +
-                                          (at == null ? "no position" : positions.textOf(at)));
-                        }
-                    }
-                }
+				for (Statement statement : written) {
+					statements++;
+					Range range = positions.get(statement);
+					if (range == null) {
+						if (printsSomething(statement)) {
+							unplaced.add(cu.getSourcePath() + " " + statement.getClass().getSimpleName());
+						}
+						continue;
+					}
+					placed++;
+					for (Jcl.Word word : wordsIn(statement)) {
+						if (word.getText().isEmpty()) {
+							continue;
+						}
+						words++;
+						Range at = positions.get(word);
+						if (at == null || !positions.textOf(at).equals(word.getText())) {
+							misplaced.add(cu.getSourcePath() + " line " + range.getStart().getLine() +
+								": expected " + word.getText() + " but found " +
+								(at == null ? "no position" : positions.textOf(at)));
+						}
+					}
+				}
 
-                for (Statement statement : expanded) {
-                    statements++;
-                    SourcePositions.Expanded at = positions.expanded(statement);
-                    if (at == null) {
-                        if (printsSomething(statement)) {
-                            unplaced.add(cu.getSourcePath() + " " + statement.getClass().getSimpleName() +
-                                         " brought in by an expansion");
-                        }
-                        continue;
-                    }
-                    broughtIn++;
-                    for (Jcl.Word word : wordsIn(statement)) {
-                        if (word.getText().isEmpty()) {
-                            continue;
-                        }
-                        words++;
-                        SourcePositions.Expanded wordAt = positions.expanded(word);
-                        if (wordAt == null || !wordAt.getText().equals(word.getText())) {
-                            misplaced.add(cu.getSourcePath() + " " + at.getMemberName() + " line " +
-                                          at.getRange().getStart().getLine() + ": expected " + word.getText() +
-                                          " but found " + (wordAt == null ? "no position" : wordAt.getText()));
-                        }
-                    }
-                }
-            }
-        }
+				for (Statement statement : expanded) {
+					statements++;
+					SourcePositions.Expanded at = positions.expanded(statement);
+					if (at == null) {
+						if (printsSomething(statement)) {
+							unplaced.add(cu.getSourcePath() + " " + statement.getClass().getSimpleName() +
+								" brought in by an expansion");
+						}
+						continue;
+					}
+					broughtIn++;
+					for (Jcl.Word word : wordsIn(statement)) {
+						if (word.getText().isEmpty()) {
+							continue;
+						}
+						words++;
+						SourcePositions.Expanded wordAt = positions.expanded(word);
+						if (wordAt == null || !wordAt.getText().equals(word.getText())) {
+							misplaced.add(cu.getSourcePath() + " " + at.getMemberName() + " line " +
+								at.getRange().getStart().getLine() + ": expected " + word.getText() +
+								" but found " + (wordAt == null ? "no position" : wordAt.getText()));
+						}
+					}
+				}
+			}
+		}
 
-        assertThat(members).as("no JCL found under %s", corpus).isPositive();
-        System.out.printf("%npositions: %d members, %d of %d statements placed and %d anchored to the " +
-                          "card that brought them in, %d words read back, %d misplaced%n",
-          members, placed, statements, broughtIn, words, misplaced.size());
-        if (!unplaced.isEmpty()) {
+		assertThat(members).as("no JCL found under %s", corpus).isPositive();
+		System.out.printf("%npositions: %d members, %d of %d statements placed and %d anchored to the " +
+			"card that brought them in, %d words read back, %d misplaced%n",
+			members, placed, statements, broughtIn, words, misplaced.size());
+		if (!unplaced.isEmpty()) {
 			IO.println("not placed:");
-            unplaced.forEach(f -> IO.println("  " + f));
-        }
-        if (!misplaced.isEmpty()) {
+			unplaced.forEach(f -> IO.println("  " + f));
+		}
+		if (!misplaced.isEmpty()) {
 			IO.println("misplaced:");
-            misplaced.subList(0, Math.min(50, misplaced.size())).forEach(f -> IO.println("  " + f));
-        }
+			misplaced.subList(0, Math.min(50, misplaced.size())).forEach(f -> IO.println("  " + f));
+		}
 
-        assertThat(words).isPositive();
-        assertThat(broughtIn).as("no job in the corpus resolved a procedure").isPositive();
-        assertThat(misplaced).isEmpty();
-        assertThat(unplaced).isEmpty();
-    }
+		assertThat(words).isPositive();
+		assertThat(broughtIn).as("no job in the corpus resolved a procedure").isPositive();
+		assertThat(misplaced).isEmpty();
+		assertThat(unplaced).isEmpty();
+	}
 
-    /**
-     * The statements of the member itself, and the ones a procedure or INCLUDE member wrote.
-     */
-    private static void gather(List<Statement> statements, boolean expansion,
-                               List<Statement> written, List<Statement> expanded) {
-        for (Statement statement : statements) {
-            if (statement instanceof Jcl.Expansion expansion1) {
-                gather(expansion1.getStatements(), true, written, expanded);
-            } else {
-                (expansion ? expanded : written).add(statement);
-            }
-        }
-    }
+	/**
+	 * The statements of the member itself, and the ones a procedure or INCLUDE member wrote.
+	 */
+	private static void gather(List<Statement> statements, boolean expansion,
+		List<Statement> written, List<Statement> expanded) {
+		for (Statement statement : statements) {
+			if (statement instanceof Jcl.Expansion expansion1) {
+				gather(expansion1.getStatements(), true, written, expanded);
+			}
+			else {
+				(expansion ? expanded : written).add(statement);
+			}
+		}
+	}
 
-    /**
-     * Whether a statement writes anything at all. Content grafted in from an external member is not
-     * the job's own source and prints nothing, so it has nowhere here to point at.
-     */
-    private static boolean printsSomething(Statement statement) {
-        if (statement.getMarkers().findFirst(GeneratedParmContent.class).isPresent()) {
-            return false;
-        }
-        for (Jcl.Word word : wordsIn(statement)) {
-            if (!word.getText().isEmpty()) {
-                return true;
-            }
-        }
-        return false;
-    }
+	/**
+	 * Whether a statement writes anything at all. Content grafted in from an external member is not
+	 * the job's own source and prints nothing, so it has nowhere here to point at.
+	 */
+	private static boolean printsSomething(Statement statement) {
+		if (statement.getMarkers().findFirst(GeneratedParmContent.class).isPresent()) {
+			return false;
+		}
+		for (Jcl.Word word : wordsIn(statement)) {
+			if (!word.getText().isEmpty()) {
+				return true;
+			}
+		}
+		return false;
+	}
 
-    private static List<Jcl.Word> wordsIn(Jcl tree) {
-        List<Jcl.Word> words = new ArrayList<>();
-        new JclIsoVisitor<Integer>() {
-            @Override
-            public Jcl.Word visitWord(Jcl.Word word, Integer p) {
-                words.add(word);
-                return word;
-            }
-        }.visit(tree, 0);
-        return words;
-    }
+	private static List<Jcl.Word> wordsIn(Jcl tree) {
+		List<Jcl.Word> words = new ArrayList<>();
+		new JclIsoVisitor<Integer>() {
+			@Override
+			public Jcl.Word visitWord(Jcl.Word word, Integer p) {
+				words.add(word);
+				return word;
+			}
+		}.visit(tree, 0);
+		return words;
+	}
 }

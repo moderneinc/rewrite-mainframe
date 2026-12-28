@@ -22,40 +22,42 @@ import lombok.RequiredArgsConstructor;
 import java.util.Collection;
 
 public interface CobolDialect {
-    Collection<String> getSeparators();
-    Collection<Character> getCommentIndicators();
-    Columns getColumns();
+	Collection<String> getSeparators();
 
-    static IbmAnsi85 ibmAnsi85() {
-        return IbmAnsi85.getInstance();
-    }
+	Collection<Character> getCommentIndicators();
 
-    static HpTandem hpTandem() {
-        return HpTandem.getInstance();
-    }
+	Columns getColumns();
+
+	static IbmAnsi85 ibmAnsi85() {
+		return IbmAnsi85.getInstance();
+	}
+
+	static HpTandem hpTandem() {
+		return HpTandem.getInstance();
+	}
 
 	@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 	enum Columns {
 
-        /**
-         * Fixed format, standard ANSI / IBM reference. Each line 80 chars.<br />
-         * <br />
-         * 1-6: sequence area<br />
-         * 7: indicator field<br />
-         * 8-12: area A<br />
-         * 13-72: area B<br />
-         * 73-80: comments<br />
-         */
-        IBM_ANSI_85(0, 6, 7, 72),
+		/**
+		 * Fixed format, standard ANSI / IBM reference. Each line 80 chars.<br />
+		 * <br />
+		 * 1-6: sequence area<br />
+		 * 7: indicator field<br />
+		 * 8-12: area A<br />
+		 * 13-72: area B<br />
+		 * 73-80: comments<br />
+		 */
+		IBM_ANSI_85(0, 6, 7, 72),
 
-        /**
-         * HP Tandem format.<br />
-         * <br />
-         * 1: indicator field<br />
-         * 2-5: optional area A<br />
-         * 6-132: optional area B<br />
-         */
-        HP_TANDEM(Integer.MIN_VALUE, 0, 1, 5);
+		/**
+		 * HP Tandem format.<br />
+		 * <br />
+		 * 1: indicator field<br />
+		 * 2-5: optional area A<br />
+		 * 6-132: optional area B<br />
+		 */
+		HP_TANDEM(Integer.MIN_VALUE, 0, 1, 5);
 
 		@Getter
 		private final int sequenceArea;
@@ -65,5 +67,5 @@ public interface CobolDialect {
 		private final int contentArea;
 		@Getter
 		private final int otherArea;
-    }
+	}
 }

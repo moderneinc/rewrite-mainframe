@@ -19,38 +19,38 @@ import org.openrewrite.mainframe.bms.tree.Bms;
 
 public class BmsIsoVisitor<P> extends BmsVisitor<P> {
 
-    @Override
-    public Bms.CompilationUnit visitCompilationUnit(Bms.CompilationUnit compilationUnit, P p) {
-        return (Bms.CompilationUnit) super.visitCompilationUnit(compilationUnit, p);
-    }
+	@Override
+	public Bms.CompilationUnit visitCompilationUnit(Bms.CompilationUnit compilationUnit, P p) {
+		return (Bms.CompilationUnit) super.visitCompilationUnit(compilationUnit, p);
+	}
 
-    @Override
-    public Bms.MacroStatement visitMacroStatement(Bms.MacroStatement statement, P p) {
-        return (Bms.MacroStatement) super.visitMacroStatement(statement, p);
-    }
+	@Override
+	public Bms.MacroStatement visitMacroStatement(Bms.MacroStatement statement, P p) {
+		return (Bms.MacroStatement) super.visitMacroStatement(statement, p);
+	}
 
-    @Override
-    public Bms.Comment visitComment(Bms.Comment comment, P p) {
-        return (Bms.Comment) super.visitComment(comment, p);
-    }
+	@Override
+	public Bms.Comment visitComment(Bms.Comment comment, P p) {
+		return (Bms.Comment) super.visitComment(comment, p);
+	}
 
-    @Override
-    public Bms.Unknown visitUnknown(Bms.Unknown unknown, P p) {
-        return (Bms.Unknown) super.visitUnknown(unknown, p);
-    }
+	@Override
+	public Bms.Unknown visitUnknown(Bms.Unknown unknown, P p) {
+		return (Bms.Unknown) super.visitUnknown(unknown, p);
+	}
 
-    @Override
-    public Bms.KeywordOperand visitKeywordOperand(Bms.KeywordOperand operand, P p) {
-        return (Bms.KeywordOperand) super.visitKeywordOperand(operand, p);
-    }
+	@Override
+	public Bms.KeywordOperand visitKeywordOperand(Bms.KeywordOperand operand, P p) {
+		return (Bms.KeywordOperand) super.visitKeywordOperand(operand, p);
+	}
 
-    @Override
-    public Bms.PositionalOperand visitPositionalOperand(Bms.PositionalOperand operand, P p) {
-        return (Bms.PositionalOperand) super.visitPositionalOperand(operand, p);
-    }
+	@Override
+	public Bms.PositionalOperand visitPositionalOperand(Bms.PositionalOperand operand, P p) {
+		return (Bms.PositionalOperand) super.visitPositionalOperand(operand, p);
+	}
 
-    @Override
-    public Bms.Word visitWord(Bms.Word word, P p) {
-        return (Bms.Word) super.visitWord(word, p);
-    }
+	@Override
+	public Bms.Word visitWord(Bms.Word word, P p) {
+		return (Bms.Word) super.visitWord(word, p);
+	}
 }

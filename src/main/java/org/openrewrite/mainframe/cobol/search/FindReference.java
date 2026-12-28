@@ -34,42 +34,42 @@ import java.util.regex.Pattern;
 @Value
 public class FindReference extends Recipe {
 
-    @Option(displayName = "Term to search for",
-            description = "A word or regex pattern to find. By default the search term is case insensitive.",
-            example = "CM102M or cm1.*")
-    String searchTerm;
+	@Option(displayName = "Term to search for",
+		description = "A word or regex pattern to find. By default the search term is case insensitive.",
+		example = "CM102M or cm1.*")
+	String searchTerm;
 
-    @Nullable
-    @Option(displayName = "Only match exact word",
-            description = "Search for a word based on an exact match of the search term.",
-            example = "true")
-    Boolean exactMatch;
+	@Nullable
+	@Option(displayName = "Only match exact word",
+		description = "Search for a word based on an exact match of the search term.",
+		example = "true")
+	Boolean exactMatch;
 
-    transient ReferenceSearchResult referenceSearchResult = new ReferenceSearchResult(this);
+	transient ReferenceSearchResult referenceSearchResult = new ReferenceSearchResult(this);
 
-    String displayName = "Find matching identifiers in COBOL, copybooks, and JCL";
+	String displayName = "Find matching identifiers in COBOL, copybooks, and JCL";
 
-    String description = "Finds an identifier by an exact match or regex pattern in COBOL, copybooks, and/or JCL.";
+	String description = "Finds an identifier by an exact match or regex pattern in COBOL, copybooks, and/or JCL.";
 
-    @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return new TreeVisitor<Tree, ExecutionContext>() {
-            private final CobolReference cobolReference = new CobolReference();
-            private final CopybookReference copybookReference = new CopybookReference();
-            private final JclReference jclReference = new JclReference();
+	@Override
+	public TreeVisitor<?, ExecutionContext> getVisitor() {
+		return new TreeVisitor<Tree, ExecutionContext>() {
+			private final CobolReference cobolReference = new CobolReference();
+			private final CopybookReference copybookReference = new CopybookReference();
+			private final JclReference jclReference = new JclReference();
 
-            @Nullable
-            private final Pattern pattern = Boolean.TRUE.equals(exactMatch) ? null : Pattern.compile(searchTerm.toLowerCase());
+			@Nullable
+			private final Pattern pattern = Boolean.TRUE.equals(exactMatch) ? null : Pattern.compile(searchTerm.toLowerCase());
 
-            @Override
-            public boolean isAcceptable(SourceFile sourceFile, ExecutionContext ctx) {
-                return cobolReference.isAcceptable(sourceFile, ctx) ||
-                       copybookReference.isAcceptable(sourceFile, ctx) ||
-                       jclReference.isAcceptable(sourceFile, ctx);
-            }
+			@Override
+			public boolean isAcceptable(SourceFile sourceFile, ExecutionContext ctx) {
+				return cobolReference.isAcceptable(sourceFile, ctx) ||
+					copybookReference.isAcceptable(sourceFile, ctx) ||
+					jclReference.isAcceptable(sourceFile, ctx);
+			}
 
-            @Override
-            public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
+			@Override
+			public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
 				if (tree instanceof Cobol) {
 					return cobolReference.visit(tree, ctx, getCursor().getParentOrThrow());
 				}
@@ -82,49 +82,49 @@ public class FindReference extends Recipe {
 				return super.visit(tree, ctx);
 			}
 
-            class CobolReference extends NameVisitor<ExecutionContext> {
-                @Override
-                public Cobol.Word visitWord(Cobol.Word word, ExecutionContext ctx) {
-                    if (matches(word.getWord())) {
-                        referenceSearchResult.insertRow(ctx, new ReferenceSearchResult.Row(
-                                getCursor().firstEnclosingOrThrow(Cobol.CompilationUnit.class).getSourcePath().toString(),
-                                ReferenceSearchResult.SourceType.COBOL,
-                                word.getWord()));
-                        return SearchResult.found(word);
-                    }
-                    return super.visitWord(word, ctx);
-                }
-            }
+			class CobolReference extends NameVisitor<ExecutionContext> {
+				@Override
+				public Cobol.Word visitWord(Cobol.Word word, ExecutionContext ctx) {
+					if (matches(word.getWord())) {
+						referenceSearchResult.insertRow(ctx, new ReferenceSearchResult.Row(
+							getCursor().firstEnclosingOrThrow(Cobol.CompilationUnit.class).getSourcePath().toString(),
+							ReferenceSearchResult.SourceType.COBOL,
+							word.getWord()));
+						return SearchResult.found(word);
+					}
+					return super.visitWord(word, ctx);
+				}
+			}
 
-            class CopybookReference extends CobolPreprocessorVisitor<ExecutionContext> {
-                private String sourcePath = "";
+			class CopybookReference extends CobolPreprocessorVisitor<ExecutionContext> {
+				private String sourcePath = "";
 
-                @Override
-                public CobolPreprocessor visitCopybook(CobolPreprocessor.Copybook copybook, ExecutionContext ctx) {
-                    sourcePath = copybook.getSourcePath().toString();
-                    return super.visitCopybook(copybook, ctx);
-                }
+				@Override
+				public CobolPreprocessor visitCopybook(CobolPreprocessor.Copybook copybook, ExecutionContext ctx) {
+					sourcePath = copybook.getSourcePath().toString();
+					return super.visitCopybook(copybook, ctx);
+				}
 
-                @Override
-                public CobolPreprocessor visitWord(CobolPreprocessor.Word word, ExecutionContext ctx) {
-                    if (matches(word.getCobolWord().getWord())) {
-                        referenceSearchResult.insertRow(ctx, new ReferenceSearchResult.Row(
-                                sourcePath,
-                                ReferenceSearchResult.SourceType.COPYBOOK,
-                                word.getCobolWord().getWord()));
-                        return SearchResult.found(word);
-                    }
-                    return super.visitWord(word, ctx);
-                }
-            }
+				@Override
+				public CobolPreprocessor visitWord(CobolPreprocessor.Word word, ExecutionContext ctx) {
+					if (matches(word.getCobolWord().getWord())) {
+						referenceSearchResult.insertRow(ctx, new ReferenceSearchResult.Row(
+							sourcePath,
+							ReferenceSearchResult.SourceType.COPYBOOK,
+							word.getCobolWord().getWord()));
+						return SearchResult.found(word);
+					}
+					return super.visitWord(word, ctx);
+				}
+			}
 
-            class JclReference extends JclIsoVisitor<ExecutionContext> {
-                // TODO: FIXME.
-            }
+			class JclReference extends JclIsoVisitor<ExecutionContext> {
+				// TODO: FIXME.
+			}
 
-            private boolean matches(String word) {
-                return pattern != null && pattern.matcher(word.toLowerCase()).matches() || pattern == null && word.equals(searchTerm);
-            }
-        };
-    }
+			private boolean matches(String word) {
+				return pattern != null && pattern.matcher(word.toLowerCase()).matches() || pattern == null && word.equals(searchTerm);
+			}
+		};
+	}
 }

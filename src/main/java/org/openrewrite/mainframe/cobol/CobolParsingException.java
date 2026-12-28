@@ -23,8 +23,8 @@ public class CobolParsingException extends RuntimeException {
 	@Getter
 	private final Path sourcePath;
 
-    public CobolParsingException(Path sourcePath, String message, Throwable t) {
-        super(message, t);
-        this.sourcePath = sourcePath;
-    }
+	public CobolParsingException(Path sourcePath, String message, Throwable t) {
+		super(message, t);
+		this.sourcePath = sourcePath;
+	}
 }

@@ -20,11 +20,11 @@ import lombok.Getter;
 import java.nio.file.Path;
 
 public class Db2ParsingException extends RuntimeException {
-    @Getter
-    private final Path sourcePath;
+	@Getter
+	private final Path sourcePath;
 
-    public Db2ParsingException(Path sourcePath, String message, Throwable t) {
-        super(message, t);
-        this.sourcePath = sourcePath;
-    }
+	public Db2ParsingException(Path sourcePath, String message, Throwable t) {
+		super(message, t);
+		this.sourcePath = sourcePath;
+	}
 }

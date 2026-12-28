@@ -15,6 +15,7 @@
  */
 // Generated from src/main/antlr-bms/BMSParser.g4 by ANTLR 4.13.2
 package org.openrewrite.mainframe.bms.internal.grammar;
+
 import org.antlr.v4.runtime.tree.ParseTreeListener;
 
 /**
@@ -27,106 +28,127 @@ public interface BMSParserListener extends ParseTreeListener {
 	 * @param ctx the parse tree
 	 */
 	void enterCompilationUnit(BMSParser.CompilationUnitContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link BMSParser#compilationUnit}.
 	 * @param ctx the parse tree
 	 */
 	void exitCompilationUnit(BMSParser.CompilationUnitContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link BMSParser#statement}.
 	 * @param ctx the parse tree
 	 */
 	void enterStatement(BMSParser.StatementContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link BMSParser#statement}.
 	 * @param ctx the parse tree
 	 */
 	void exitStatement(BMSParser.StatementContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link BMSParser#bms}.
 	 * @param ctx the parse tree
 	 */
 	void enterBms(BMSParser.BmsContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link BMSParser#bms}.
 	 * @param ctx the parse tree
 	 */
 	void exitBms(BMSParser.BmsContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link BMSParser#bmsWord}.
 	 * @param ctx the parse tree
 	 */
 	void enterBmsWord(BMSParser.BmsWordContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link BMSParser#bmsWord}.
 	 * @param ctx the parse tree
 	 */
 	void exitBmsWord(BMSParser.BmsWordContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link BMSParser#bmsSequenceArea}.
 	 * @param ctx the parse tree
 	 */
 	void enterBmsSequenceArea(BMSParser.BmsSequenceAreaContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link BMSParser#bmsSequenceArea}.
 	 * @param ctx the parse tree
 	 */
 	void exitBmsSequenceArea(BMSParser.BmsSequenceAreaContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link BMSParser#comment}.
 	 * @param ctx the parse tree
 	 */
 	void enterComment(BMSParser.CommentContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link BMSParser#comment}.
 	 * @param ctx the parse tree
 	 */
 	void exitComment(BMSParser.CommentContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link BMSParser#commentWord}.
 	 * @param ctx the parse tree
 	 */
 	void enterCommentWord(BMSParser.CommentWordContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link BMSParser#commentWord}.
 	 * @param ctx the parse tree
 	 */
 	void exitCommentWord(BMSParser.CommentWordContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link BMSParser#commentSequenceArea}.
 	 * @param ctx the parse tree
 	 */
 	void enterCommentSequenceArea(BMSParser.CommentSequenceAreaContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link BMSParser#commentSequenceArea}.
 	 * @param ctx the parse tree
 	 */
 	void exitCommentSequenceArea(BMSParser.CommentSequenceAreaContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link BMSParser#unknown}.
 	 * @param ctx the parse tree
 	 */
 	void enterUnknown(BMSParser.UnknownContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link BMSParser#unknown}.
 	 * @param ctx the parse tree
 	 */
 	void exitUnknown(BMSParser.UnknownContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link BMSParser#unknownWord}.
 	 * @param ctx the parse tree
 	 */
 	void enterUnknownWord(BMSParser.UnknownWordContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link BMSParser#unknownWord}.
 	 * @param ctx the parse tree
 	 */
 	void exitUnknownWord(BMSParser.UnknownWordContext ctx);
+
 	/**
 	 * Enter a parse tree produced by {@link BMSParser#unknownSequenceArea}.
 	 * @param ctx the parse tree
 	 */
 	void enterUnknownSequenceArea(BMSParser.UnknownSequenceAreaContext ctx);
+
 	/**
 	 * Exit a parse tree produced by {@link BMSParser#unknownSequenceArea}.
 	 * @param ctx the parse tree

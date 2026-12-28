@@ -36,132 +36,134 @@ import java.util.*;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class IdcamsLineReader {
 
-    /**
-     * The verbs that can only be an access method services command. None of them opens a sort,
-     * IEBGENER, AMBLIST or link-edit deck.
-     */
-    private static final Set<String> VERBS = new HashSet<>(Arrays.asList(
-            "DELETE", "DEL", "REPRO", "LISTCAT", "LISTC", "ALTER",
-            "EXPORT", "IMPORT", "BLDINDEX", "BIX", "EXAMINE"));
+	/**
+	 * The verbs that can only be an access method services command. None of them opens a sort,
+	 * IEBGENER, AMBLIST or link-edit deck.
+	 */
+	private static final Set<String> VERBS = new HashSet<>(Arrays.asList(
+		"DELETE", "DEL", "REPRO", "LISTCAT", "LISTC", "ALTER",
+		"EXPORT", "IMPORT", "BLDINDEX", "BIX", "EXAMINE"));
 
-    /**
-     * The verbs that other utilities have too, each with the operand that tells IDCAMS from them:
-     * ADRDSSU has a {@code PRINT} that names a data set or a volume rather than a file, ICETOOL has a
-     * {@code VERIFY} that names its input with {@code FROM}, and CICS has a {@code DEFINE} whose
-     * object is a resource group.
-     */
-    private static final Set<String> PRINT_OPERANDS = new HashSet<>(Arrays.asList(
-            "INFILE(", "IFILE(", "INDATASET(", "IDS("));
+	/**
+	 * The verbs that other utilities have too, each with the operand that tells IDCAMS from them:
+	 * ADRDSSU has a {@code PRINT} that names a data set or a volume rather than a file, ICETOOL has a
+	 * {@code VERIFY} that names its input with {@code FROM}, and CICS has a {@code DEFINE} whose
+	 * object is a resource group.
+	 */
+	private static final Set<String> PRINT_OPERANDS = new HashSet<>(Arrays.asList(
+		"INFILE(", "IFILE(", "INDATASET(", "IDS("));
 
-    private static final Set<String> VERIFY_OPERANDS = new HashSet<>(Arrays.asList(
-            "DATASET(", "DS(", "FILE(", "DSNAME("));
+	private static final Set<String> VERIFY_OPERANDS = new HashSet<>(Arrays.asList(
+		"DATASET(", "DS(", "FILE(", "DSNAME("));
 
-    /**
-     * Whether text is an IDCAMS deck, judged by its first command. A control card member is known by
-     * nothing else: the library holds sort cards, parm cards and DSN command decks beside the IDCAMS
-     * cards, and none of them is told apart by its name.
-     */
-    public static boolean isIdcamsDeck(String source) {
-        for (String line : source.split("\n")) {
-            String text = withoutComments(line).trim();
-            if (text.isEmpty()) {
-                continue;
-            }
-            return opensDeck(text);
-        }
-        return false;
-    }
+	/**
+	 * Whether text is an IDCAMS deck, judged by its first command. A control card member is known by
+	 * nothing else: the library holds sort cards, parm cards and DSN command decks beside the IDCAMS
+	 * cards, and none of them is told apart by its name.
+	 */
+	public static boolean isIdcamsDeck(String source) {
+		for (String line : source.split("\n")) {
+			String text = withoutComments(line).trim();
+			if (text.isEmpty()) {
+				continue;
+			}
+			return opensDeck(text);
+		}
+		return false;
+	}
 
-    private static boolean opensDeck(String command) {
-        String[] words = command.toUpperCase(Locale.ROOT).split("[\\s(]+", 3);
-        String verb = words[0];
-        if ("DELETE".equals(verb) && words.length > 1 && "FROM".equals(words[1])) {
-            // A Db2 DELETE names its table after FROM, which an IDCAMS DELETE never writes.
-            return false;
-        }
-        if (VERBS.contains(verb)) {
-            return true;
-        }
-        if ("DEFINE".equals(verb) || "DEF".equals(verb)) {
-            // The object type may be written on the card after the verb, which is as far as a deck
-            // can be typed by its opening card.
-            String object = words.length > 1 ? words[1] : "";
-            return IdcamsCommand.objectTypeOf(object) != null || "-".equals(object) || "+".equals(object);
-        }
-        String operands = command.substring(verb.length()).trim().toUpperCase(Locale.ROOT);
-        if ("PRINT".equals(verb)) {
-            return startsWithAny(operands, PRINT_OPERANDS);
-        }
-        return "VERIFY".equals(verb) && startsWithAny(operands, VERIFY_OPERANDS);
-    }
+	private static boolean opensDeck(String command) {
+		String[] words = command.toUpperCase(Locale.ROOT).split("[\\s(]+", 3);
+		String verb = words[0];
+		if ("DELETE".equals(verb) && words.length > 1 && "FROM".equals(words[1])) {
+			// A Db2 DELETE names its table after FROM, which an IDCAMS DELETE never writes.
+			return false;
+		}
+		if (VERBS.contains(verb)) {
+			return true;
+		}
+		if ("DEFINE".equals(verb) || "DEF".equals(verb)) {
+			// The object type may be written on the card after the verb, which is as far as a deck
+			// can be typed by its opening card.
+			String object = words.length > 1 ? words[1] : "";
+			return IdcamsCommand.objectTypeOf(object) != null || "-".equals(object) || "+".equals(object);
+		}
+		String operands = command.substring(verb.length()).trim().toUpperCase(Locale.ROOT);
+		if ("PRINT".equals(verb)) {
+			return startsWithAny(operands, PRINT_OPERANDS);
+		}
+		return "VERIFY".equals(verb) && startsWithAny(operands, VERIFY_OPERANDS);
+	}
 
-    private static boolean startsWithAny(String operands, Set<String> keywords) {
-        for (String keyword : keywords) {
-            if (operands.startsWith(keyword)) {
-                return true;
-            }
-        }
-        return false;
-    }
+	private static boolean startsWithAny(String operands, Set<String> keywords) {
+		for (String keyword : keywords) {
+			if (operands.startsWith(keyword)) {
+				return true;
+			}
+		}
+		return false;
+	}
 
-    public static String readLines(String source) {
-        StringBuilder p = new StringBuilder();
+	public static String readLines(String source) {
+		StringBuilder p = new StringBuilder();
 
-        int cursor = 0;
-        boolean continued = false;
-        Scanner scanner = new Scanner(source);
-        while (scanner.hasNextLine()) {
-            String line = scanner.nextLine();
-            if (withoutComments(line).trim().isEmpty()) {
-                if (line.trim().isEmpty()) {
-                    // A blank card carries no parameters, so it cannot be the continuation of
-                    // anything; a comment says nothing about the command it interrupts.
-                    continued = false;
-                } else {
-                    p.append("^^COMMENT^^");
-                }
-            } else {
-                p.append(continued ? "^^CARD_CONT^^" : "^^CARD^^");
-                continued = continuesOnNextLine(line);
-            }
-            p.append(line);
-            cursor = LineEndings.append(p, source, cursor + line.length());
-        }
-        return p.toString();
-    }
+		int cursor = 0;
+		boolean continued = false;
+		Scanner scanner = new Scanner(source);
+		while (scanner.hasNextLine()) {
+			String line = scanner.nextLine();
+			if (withoutComments(line).trim().isEmpty()) {
+				if (line.trim().isEmpty()) {
+					// A blank card carries no parameters, so it cannot be the continuation of
+					// anything; a comment says nothing about the command it interrupts.
+					continued = false;
+				}
+				else {
+					p.append("^^COMMENT^^");
+				}
+			}
+			else {
+				p.append(continued ? "^^CARD_CONT^^" : "^^CARD^^");
+				continued = continuesOnNextLine(line);
+			}
+			p.append(line);
+			cursor = LineEndings.append(p, source, cursor + line.length());
+		}
+		return p.toString();
+	}
 
-    /**
-     * A card with its comments blanked out, which is how the reader decides whether the card says
-     * anything at all. Only a comment closed on its own card counts, which is the rule the lexer
-     * follows too.
-     */
-    static String withoutComments(String line) {
-        StringBuilder text = new StringBuilder(line);
-        int open = text.indexOf("/*");
-        while (open >= 0) {
-            int close = text.indexOf("*/", open + 2);
-            if (close < 0) {
-                break;
-            }
-            for (int i = open; i < close + 2; i++) {
-                text.setCharAt(i, ' ');
-            }
-            open = text.indexOf("/*", close + 2);
-        }
-        return text.toString();
-    }
+	/**
+	 * A card with its comments blanked out, which is how the reader decides whether the card says
+	 * anything at all. Only a comment closed on its own card counts, which is the rule the lexer
+	 * follows too.
+	 */
+	static String withoutComments(String line) {
+		StringBuilder text = new StringBuilder(line);
+		int open = text.indexOf("/*");
+		while (open >= 0) {
+			int close = text.indexOf("*/", open + 2);
+			if (close < 0) {
+				break;
+			}
+			for (int i = open; i < close + 2; i++) {
+				text.setCharAt(i, ' ');
+			}
+			open = text.indexOf("/*", close + 2);
+		}
+		return text.toString();
+	}
 
-    /**
-     * A dash continues an IDCAMS command and a plus continues a TSO one, and a {@code SYSTSIN} deck
-     * is read by both — the terminal monitor program hands IDCAMS whatever it does not recognise
-     * itself, so a shop writes its deletes in either dialect.
-     */
-    private static boolean continuesOnNextLine(String line) {
-        String text = withoutComments(line);
-        int last = text.length() - 1;
-        while (last >= 0 && Character.isWhitespace(text.charAt(last))) {
-            last--;
-        }
-        return last >= 0 && (text.charAt(last) == '-' || text.charAt(last) == '+');
-    }
+	/**
+	 * A dash continues an IDCAMS command and a plus continues a TSO one, and a {@code SYSTSIN} deck
+	 * is read by both — the terminal monitor program hands IDCAMS whatever it does not recognise
+	 * itself, so a shop writes its deletes in either dialect.
+	 */
+	private static boolean continuesOnNextLine(String line) {
+		String text = withoutComments(line);
+		int last = text.length() - 1;
+		while (last >= 0 && Character.isWhitespace(text.charAt(last))) {
+			last--;
+		}
+		return last >= 0 && (text.charAt(last) == '-' || text.charAt(last) == '+');
+	}
 }

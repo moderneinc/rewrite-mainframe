@@ -24,11 +24,11 @@ import org.openrewrite.marker.Markers;
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS, property = "@c")
 public interface ColumnArea {
-    Markers getMarkers();
+	Markers getMarkers();
 
-    <C extends ColumnArea> C withMarkers(Markers markers);
+	<C extends ColumnArea> C withMarkers(Markers markers);
 
-    <P> void printColumnArea(CobolPreprocessorSourcePrinter<P> sourcePrinter, Cursor cursor, boolean printColumns, PrintOutputCapture<P> p);
+	<P> void printColumnArea(CobolPreprocessorSourcePrinter<P> sourcePrinter, Cursor cursor, boolean printColumns, PrintOutputCapture<P> p);
 
-    <P> void printColumnArea(CobolSourcePrinter<P> sourcePrinter, Cursor cursor, boolean printColumns, PrintOutputCapture<P> p);
+	<P> void printColumnArea(CobolSourcePrinter<P> sourcePrinter, Cursor cursor, boolean printColumns, PrintOutputCapture<P> p);
 }

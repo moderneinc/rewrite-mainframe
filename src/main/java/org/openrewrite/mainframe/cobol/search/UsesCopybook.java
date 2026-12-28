@@ -32,45 +32,46 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Value
 public class UsesCopybook extends CobolIsoVisitor<ExecutionContext> {
 
-    @Nullable
-    String copybookName;
+	@Nullable
+	String copybookName;
 
-    @Override
-    public Cobol.CompilationUnit visitCompilationUnit(Cobol.CompilationUnit compilationUnit, ExecutionContext ctx) {
-        Cobol.CompilationUnit cu = compilationUnit;
-        if (FindCopySource.find(cu, copybookName)) {
-            cu = SearchResult.found(cu);
-        }
-        return cu;
-    }
+	@Override
+	public Cobol.CompilationUnit visitCompilationUnit(Cobol.CompilationUnit compilationUnit, ExecutionContext ctx) {
+		Cobol.CompilationUnit cu = compilationUnit;
+		if (FindCopySource.find(cu, copybookName)) {
+			cu = SearchResult.found(cu);
+		}
+		return cu;
+	}
 
-    private static class FindCopySource extends CobolIsoVisitor<ExecutionContext> {
+	private static class FindCopySource extends CobolIsoVisitor<ExecutionContext> {
 
-        public static boolean find(Cobol cobol, @Nullable String bookName) {
-            CobolIsoVisitor<AtomicBoolean> visitor = new CobolIsoVisitor<AtomicBoolean>() {
-                @Override
-                public Cobol.Word visitWord(Cobol.Word word, AtomicBoolean found) {
-                    Cobol.Word w = super.visitWord(word, found);
-                    if (!found.get()) {
-                        for (CobolPreprocessor preprocessorStatement : w.getPreprocessorStatements()) {
-                            if (preprocessorStatement instanceof CobolPreprocessor.CopyStatement) {
-                                CobolPreprocessor.CopyStatement copyStatement = (CobolPreprocessor.CopyStatement) preprocessorStatement;
-                                if (bookName == null || bookName.isEmpty() || bookName.equals(copyStatement.getCopySource().getName().getCobolWord().getWord())) {
-                                    found.set(true);
-                                }
-                            } else if (preprocessorStatement instanceof CobolPreprocessor.ExecSqlIncludeStatement) {
-                                CobolPreprocessor.ExecSqlIncludeStatement execSqlIncludeStatement = (CobolPreprocessor.ExecSqlIncludeStatement) preprocessorStatement;
-                                if (bookName == null || bookName.isEmpty() || bookName.equals(execSqlIncludeStatement.getCopySource().getCobolWord().getWord())) {
-                                    found.set(true);
-                                }
-                            }
-                        }
-                    }
-                    return w;
-                }
-            };
+		public static boolean find(Cobol cobol, @Nullable String bookName) {
+			CobolIsoVisitor<AtomicBoolean> visitor = new CobolIsoVisitor<AtomicBoolean>() {
+				@Override
+				public Cobol.Word visitWord(Cobol.Word word, AtomicBoolean found) {
+					Cobol.Word w = super.visitWord(word, found);
+					if (!found.get()) {
+						for (CobolPreprocessor preprocessorStatement : w.getPreprocessorStatements()) {
+							if (preprocessorStatement instanceof CobolPreprocessor.CopyStatement) {
+								CobolPreprocessor.CopyStatement copyStatement = (CobolPreprocessor.CopyStatement) preprocessorStatement;
+								if (bookName == null || bookName.isEmpty() || bookName.equals(copyStatement.getCopySource().getName().getCobolWord().getWord())) {
+									found.set(true);
+								}
+							}
+							else if (preprocessorStatement instanceof CobolPreprocessor.ExecSqlIncludeStatement) {
+								CobolPreprocessor.ExecSqlIncludeStatement execSqlIncludeStatement = (CobolPreprocessor.ExecSqlIncludeStatement) preprocessorStatement;
+								if (bookName == null || bookName.isEmpty() || bookName.equals(execSqlIncludeStatement.getCopySource().getCobolWord().getWord())) {
+									found.set(true);
+								}
+							}
+						}
+					}
+					return w;
+				}
+			};
 
-            return visitor.reduce(cobol, new AtomicBoolean(false)).get();
-        }
-    }
+			return visitor.reduce(cobol, new AtomicBoolean(false)).get();
+		}
+	}
 }

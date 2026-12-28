@@ -44,80 +44,80 @@ import static java.util.stream.Collectors.toList;
 @Value
 public class InstreamDdl implements Trait<Jcl.JobControlStatement> {
 
-    /**
-     * A stream is DDL if it says so. Streams carry IDCAMS commands, sort cards and TSO input too,
-     * and parsing those as DB2 would report nothing, slowly.
-     */
-    private static final Pattern DDL = Pattern.compile(
-            "(?i)\\b(CREATE|ALTER|DROP)\\s+(TABLE|INDEX)\\b");
+	/**
+	 * A stream is DDL if it says so. Streams carry IDCAMS commands, sort cards and TSO input too,
+	 * and parsing those as DB2 would report nothing, slowly.
+	 */
+	private static final Pattern DDL = Pattern.compile(
+		"(?i)\\b(CREATE|ALTER|DROP)\\s+(TABLE|INDEX)\\b");
 
-    Cursor cursor;
+	Cursor cursor;
 
-    public DataDefinition getDataDefinition() {
-        return new DataDefinition(cursor);
-    }
+	public DataDefinition getDataDefinition() {
+		return new DataDefinition(cursor);
+	}
 
-    /**
-     * The DD name the stream is written under — {@code SYSIN} for the DB2 processors.
-     */
-    public String getName() {
-        return getTree().getSimpleName();
-    }
+	/**
+	 * The DD name the stream is written under — {@code SYSIN} for the DB2 processors.
+	 */
+	public String getName() {
+		return getTree().getSimpleName();
+	}
 
-    /**
-     * The stream as the job holds it. In-stream data is one LST node per word, so the text is put
-     * back together from the words and the space between them.
-     */
-    public String getText() {
-        StringBuilder text = new StringBuilder();
-        for (Jcl.DataDefinitionStream line : getDataDefinition().getInStreamData()) {
-            text.append(line.getPrefix().getWhitespace()).append(line.getWord().getText());
-        }
-        return text.toString();
-    }
+	/**
+	 * The stream as the job holds it. In-stream data is one LST node per word, so the text is put
+	 * back together from the words and the space between them.
+	 */
+	public String getText() {
+		StringBuilder text = new StringBuilder();
+		for (Jcl.DataDefinitionStream line : getDataDefinition().getInStreamData()) {
+			text.append(line.getPrefix().getWhitespace()).append(line.getWord().getText());
+		}
+		return text.toString();
+	}
 
-    /**
-     * The stream read as DDL. Detached from the JCL rather than grafted into it: two source files
-     * cannot share a path, and the DDL is a fact about the estate rather than about the job.
-     */
-    public Db2.Ddl parse(ExecutionContext ctx) {
-        return new Db2Parser().parseFragment(sourcePath(), getText(), ctx);
-    }
+	/**
+	 * The stream read as DDL. Detached from the JCL rather than grafted into it: two source files
+	 * cannot share a path, and the DDL is a fact about the estate rather than about the job.
+	 */
+	public Db2.Ddl parse(ExecutionContext ctx) {
+		return new Db2Parser().parseFragment(sourcePath(), getText(), ctx);
+	}
 
-    private Path sourcePath() {
-        Jcl.CompilationUnit cu = cursor.firstEnclosing(Jcl.CompilationUnit.class);
-        return cu == null ? Paths.get(getName()) : cu.getSourcePath();
-    }
+	private Path sourcePath() {
+		Jcl.CompilationUnit cu = cursor.firstEnclosing(Jcl.CompilationUnit.class);
+		return cu == null ? Paths.get(getName()) : cu.getSourcePath();
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<InstreamDdl> {
+	public static class Matcher extends SimpleTraitMatcher<InstreamDdl> {
 
-        @Override
-        protected @Nullable InstreamDdl test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (!(value instanceof Jcl.JobControlStatement) ||
-                !((Jcl.JobControlStatement) value).isOperation("DD")) {
-                return null;
-            }
-            DataDefinition dd = new DataDefinition(cursor);
-            if (!dd.isInStream()) {
-                return null;
-            }
-            InstreamDdl ddl = new InstreamDdl(cursor);
-            return DDL.matcher(ddl.getText()).find() ? ddl : null;
-        }
-    }
+		@Override
+		protected @Nullable InstreamDdl test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (!(value instanceof Jcl.JobControlStatement) ||
+				!((Jcl.JobControlStatement) value).isOperation("DD")) {
+				return null;
+			}
+			DataDefinition dd = new DataDefinition(cursor);
+			if (!dd.isInStream()) {
+				return null;
+			}
+			InstreamDdl ddl = new InstreamDdl(cursor);
+			return DDL.matcher(ddl.getText()).find() ? ddl : null;
+		}
+	}
 
-    /**
-     * Every stream of DDL in a job, read.
-     */
-    public static List<Db2.Ddl> parseAll(Jcl.CompilationUnit cu, ExecutionContext ctx) {
-        return new Matcher().lower(cu)
-                .map(ddl -> ddl.parse(ctx))
-                .collect(toList());
-    }
+	/**
+	 * Every stream of DDL in a job, read.
+	 */
+	public static List<Db2.Ddl> parseAll(Jcl.CompilationUnit cu, ExecutionContext ctx) {
+		return new Matcher().lower(cu)
+			.map(ddl -> ddl.parse(ctx))
+			.collect(toList());
+	}
 
-    @Override
-    public String toString() {
-        return "DD " + getName() + " (DDL)";
-    }
+	@Override
+	public String toString() {
+		return "DD " + getName() + " (DDL)";
+	}
 }

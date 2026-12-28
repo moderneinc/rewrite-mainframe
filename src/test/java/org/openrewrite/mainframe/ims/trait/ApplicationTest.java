@@ -40,118 +40,118 @@ import static org.assertj.core.api.Assertions.tuple;
  */
 class ApplicationTest {
 
-    private static final String STAGE_1 =
-      "*  CLMGEN01 - THE CLAIMS APPLICATION'S CONTRIBUTION TO THE STAGE 1 DECK\n" +
-      "         APPLCTN PSB=CLMPSB02,PGMTYPE=(TP,,2),SCHDTYP=PARALLEL\n" +
-      "         TRANSACT CODE=CLMINQ,MODE=SNGL,SPA=(150,),EDIT=(,ULC)," + blanks(8) + "X\n" +
-      "               MSGTYPE=(SNGLSEG,RESPONSE,1)\n" +
-      "         TRANSACT CODE=CLMDTL,MODE=SNGL,SPA=(150,)\n" +
-      "*\n" +
-      "         APPLCTN PSB=CLMPSB01,PGMTYPE=BATCH\n" +
-      "*\n" +
-      "         DATABASE DBD=CLMDBD01,ACCESS=UP\n" +
-      "         DATABASE DBD=CLMDBX01,ACCESS=UP\n" +
-      "         DATABASE DBD=CLMDBD03,ACCESS=RD\n";
+	private static final String STAGE_1 =
+		"*  CLMGEN01 - THE CLAIMS APPLICATION'S CONTRIBUTION TO THE STAGE 1 DECK\n" +
+			"         APPLCTN PSB=CLMPSB02,PGMTYPE=(TP,,2),SCHDTYP=PARALLEL\n" +
+			"         TRANSACT CODE=CLMINQ,MODE=SNGL,SPA=(150,),EDIT=(,ULC)," + blanks(8) + "X\n" +
+			"               MSGTYPE=(SNGLSEG,RESPONSE,1)\n" +
+			"         TRANSACT CODE=CLMDTL,MODE=SNGL,SPA=(150,)\n" +
+			"*\n" +
+			"         APPLCTN PSB=CLMPSB01,PGMTYPE=BATCH\n" +
+			"*\n" +
+			"         DATABASE DBD=CLMDBD01,ACCESS=UP\n" +
+			"         DATABASE DBD=CLMDBX01,ACCESS=UP\n" +
+			"         DATABASE DBD=CLMDBD03,ACCESS=RD\n";
 
-    @Test
-    void theApplicationsAndTheirTransactions() {
-        Ims.CompilationUnit deck = parse(STAGE_1);
+	@Test
+	void theApplicationsAndTheirTransactions() {
+		Ims.CompilationUnit deck = parse(STAGE_1);
 
-        List<Application> applications = new Application.Matcher().lower(deck).collect(toList());
-        assertThat(applications).extracting(Application::getPsbName, Application::getProgramType,
-            Application::isMessageDriven, Application::getLine)
-          .containsExactly(
-            tuple("CLMPSB02", "TP", true, 2),
-            tuple("CLMPSB01", "BATCH", false, 7));
+		List<Application> applications = new Application.Matcher().lower(deck).collect(toList());
+		assertThat(applications).extracting(Application::getPsbName, Application::getProgramType,
+			Application::isMessageDriven, Application::getLine)
+			.containsExactly(
+				tuple("CLMPSB02", "TP", true, 2),
+				tuple("CLMPSB01", "BATCH", false, 7));
 
-        // Both transactions are under the one APPLCTN, so both reach the one PSB and the one program
-        // answers them, telling them apart by the code it reads out of the message.
-        assertThat(applications.getFirst().getTransactions())
-          .extracting(Transaction::getCode, Transaction::getScratchpadSize, Transaction::getLine)
-          .containsExactly(
-            tuple("CLMINQ", 150, 3),
-            tuple("CLMDTL", 150, 5));
+		// Both transactions are under the one APPLCTN, so both reach the one PSB and the one program
+		// answers them, telling them apart by the code it reads out of the message.
+		assertThat(applications.getFirst().getTransactions())
+			.extracting(Transaction::getCode, Transaction::getScratchpadSize, Transaction::getLine)
+			.containsExactly(
+				tuple("CLMINQ", 150, 3),
+				tuple("CLMDTL", 150, 5));
 
-        // A batch application has none: its job names the PSB itself.
-        assertThat(applications.get(1).getTransactions()).isEmpty();
-    }
+		// A batch application has none: its job names the PSB itself.
+		assertThat(applications.get(1).getTransactions()).isEmpty();
+	}
 
-    @Test
-    void aTransactionKnowsItsApplication() {
-        List<Transaction> transactions = new Transaction.Matcher().lower(parse(STAGE_1))
-          .collect(toList());
+	@Test
+	void aTransactionKnowsItsApplication() {
+		List<Transaction> transactions = new Transaction.Matcher().lower(parse(STAGE_1))
+			.collect(toList());
 
-        assertThat(transactions).hasSize(2);
-        assertThat(transactions.get(1).getApplication()).isNotNull()
-          .extracting(Application::getPsbName).isEqualTo("CLMPSB02");
-    }
+		assertThat(transactions).hasSize(2);
+		assertThat(transactions.get(1).getApplication()).isNotNull()
+			.extracting(Application::getPsbName).isEqualTo("CLMPSB02");
+	}
 
-    /**
-     * A database missing from here is one the online system cannot open, whatever its DBD says.
-     */
-    @Test
-    void theDatabasesTheControlRegionIsToldAbout() {
-        assertThat(new DatabaseAccess.Matcher().lower(parse(STAGE_1)).collect(toList()))
-          .extracting(DatabaseAccess::getName, DatabaseAccess::getAccess, DatabaseAccess::getLine)
-          .containsExactly(
-            tuple("CLMDBD01", "UP", 9),
-            tuple("CLMDBX01", "UP", 10),
-            tuple("CLMDBD03", "RD", 11));
-    }
+	/**
+	 * A database missing from here is one the online system cannot open, whatever its DBD says.
+	 */
+	@Test
+	void theDatabasesTheControlRegionIsToldAbout() {
+		assertThat(new DatabaseAccess.Matcher().lower(parse(STAGE_1)).collect(toList()))
+			.extracting(DatabaseAccess::getName, DatabaseAccess::getAccess, DatabaseAccess::getLine)
+			.containsExactly(
+				tuple("CLMDBD01", "UP", 9),
+				tuple("CLMDBX01", "UP", 10),
+				tuple("CLMDBD03", "RD", 11));
+	}
 
-    /**
-     * The databases are written after the applications, so a deck read as one flat run would hand the
-     * last application whatever followed it.
-     */
-    @Test
-    void aDatabaseEndsTheApplicationAboveIt() {
-        Ims.CompilationUnit deck = parse(
-          """
-                   APPLCTN PSB=CLMPSB01,PGMTYPE=BATCH
-                   DATABASE DBD=CLMDBD01,ACCESS=UP
-                   TRANSACT CODE=CLMINQ,SPA=(150,)
-          """);
+	/**
+	 * The databases are written after the applications, so a deck read as one flat run would hand the
+	 * last application whatever followed it.
+	 */
+	@Test
+	void aDatabaseEndsTheApplicationAboveIt() {
+		Ims.CompilationUnit deck = parse(
+			"""
+				         APPLCTN PSB=CLMPSB01,PGMTYPE=BATCH
+				         DATABASE DBD=CLMDBD01,ACCESS=UP
+				         TRANSACT CODE=CLMINQ,SPA=(150,)
+				""");
 
-        assertThat(new Application.Matcher().lower(deck).collect(toList()))
-          .singleElement().satisfies(application ->
-            assertThat(application.getTransactions()).isEmpty());
-    }
+		assertThat(new Application.Matcher().lower(deck).collect(toList()))
+			.singleElement().satisfies(application ->
+			assertThat(application.getTransactions()).isEmpty());
+	}
 
-    @Test
-    void aGeneratedPsbIsNamedForItsProgram() {
-        Ims.CompilationUnit deck = parse(
-          """
-                   APPLCTN GPSB=CLMJINQ,LANG=JAVA,PGMTYPE=TP
-                   TRANSACT CODE=CLMJTRN
-          """);
+	@Test
+	void aGeneratedPsbIsNamedForItsProgram() {
+		Ims.CompilationUnit deck = parse(
+			"""
+				         APPLCTN GPSB=CLMJINQ,LANG=JAVA,PGMTYPE=TP
+				         TRANSACT CODE=CLMJTRN
+				""");
 
-        assertThat(new Application.Matcher().lower(deck).collect(toList()))
-          .singleElement().satisfies(application -> {
-              assertThat(application.getPsbName()).isEqualTo("CLMJINQ");
-              assertThat(application.getTransactions()).extracting(Transaction::getCode).containsExactly("CLMJTRN");
-          });
-    }
+		assertThat(new Application.Matcher().lower(deck).collect(toList()))
+			.singleElement().satisfies(application -> {
+			assertThat(application.getPsbName()).isEqualTo("CLMJINQ");
+			assertThat(application.getTransactions()).extracting(Transaction::getCode).containsExactly("CLMJTRN");
+		});
+	}
 
-    private static Ims.CompilationUnit parse(String source) {
-        List<SourceFile> parsed = ImsParser.builder().build()
-          .parseInputs(singletonList(input(source)), null, new InMemoryExecutionContext())
-          .collect(toList());
-        assertThat(parsed).hasSize(1);
-        assertThat(parsed.getFirst()).isInstanceOf(Ims.CompilationUnit.class);
-        assertThat(parsed.getFirst().printAll()).isEqualTo(source);
-        return (Ims.CompilationUnit) parsed.getFirst();
-    }
+	private static Ims.CompilationUnit parse(String source) {
+		List<SourceFile> parsed = ImsParser.builder().build()
+			.parseInputs(singletonList(input(source)), null, new InMemoryExecutionContext())
+			.collect(toList());
+		assertThat(parsed).hasSize(1);
+		assertThat(parsed.getFirst()).isInstanceOf(Ims.CompilationUnit.class);
+		assertThat(parsed.getFirst().printAll()).isEqualTo(source);
+		return (Ims.CompilationUnit) parsed.getFirst();
+	}
 
-    private static Parser.Input input(String source) {
-        return new Parser.Input(Path.of("CLMGEN01.gen"),
-          () -> new ByteArrayInputStream(source.getBytes(StandardCharsets.UTF_8)));
-    }
+	private static Parser.Input input(String source) {
+		return new Parser.Input(Path.of("CLMGEN01.gen"),
+			() -> new ByteArrayInputStream(source.getBytes(StandardCharsets.UTF_8)));
+	}
 
-    private static String blanks(int n) {
-        StringBuilder blanks = new StringBuilder();
-        for (int i = 0; i < n; i++) {
-            blanks.append(' ');
-        }
-        return blanks.toString();
-    }
+	private static String blanks(int n) {
+		StringBuilder blanks = new StringBuilder();
+		for (int i = 0; i < n; i++) {
+			blanks.append(' ');
+		}
+		return blanks.toString();
+	}
 }

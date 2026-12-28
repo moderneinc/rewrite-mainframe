@@ -57,129 +57,129 @@ import static org.openrewrite.Tree.randomId;
  * extension has them read here, by the rule {@link #isCopyMember} states.
  */
 public class AssemblerParser implements Parser {
-    /**
-     * Compared case-insensitively. A macro library member is HLASM whether it defines a macro or is
-     * copied verbatim, so both extensions read the same way.
-     */
-    public static final List<String> ASSEMBLER_FILE_EXTENSIONS = unmodifiableList(asList(".asm", ".mac"));
+	/**
+	 * Compared case-insensitively. A macro library member is HLASM whether it defines a macro or is
+	 * copied verbatim, so both extensions read the same way.
+	 */
+	public static final List<String> ASSEMBLER_FILE_EXTENSIONS = unmodifiableList(asList(".asm", ".mac"));
 
-    /**
-     * What a copy member opens with. A member opening with {@code COPY} is left to the COBOL reader,
-     * since a COBOL copybook nests its {@code COPY} the same way.
-     */
-    private static final Set<String> COPY_MEMBER_OPERATIONS = new HashSet<>(asList(
-            "DSECT", "CSECT", "MACRO", "DS", "DC", "EQU"));
+	/**
+	 * What a copy member opens with. A member opening with {@code COPY} is left to the COBOL reader,
+	 * since a COBOL copybook nests its {@code COPY} the same way.
+	 */
+	private static final Set<String> COPY_MEMBER_OPERATIONS = new HashSet<>(asList(
+		"DSECT", "CSECT", "MACRO", "DS", "DC", "EQU"));
 
-    @Override
-    public Stream<SourceFile> parseInputs(Iterable<Input> sourceFiles, @Nullable Path relativeTo, ExecutionContext ctx) {
-        ParsingExecutionContextView pctx = ParsingExecutionContextView.view(ctx);
-        ParsingEventListener parsingListener = pctx.getParsingListener();
+	@Override
+	public Stream<SourceFile> parseInputs(Iterable<Input> sourceFiles, @Nullable Path relativeTo, ExecutionContext ctx) {
+		ParsingExecutionContextView pctx = ParsingExecutionContextView.view(ctx);
+		ParsingEventListener parsingListener = pctx.getParsingListener();
 
-        return acceptedInputs(sourceFiles)
-                .map(sourceFile -> {
-                    Timer.Builder timer = Timer.builder("rewrite.parse")
-                            .description("The time spent parsing an assembler member")
-                            .tag("file.type", "Assembler");
-                    Timer.Sample sample = Timer.start();
-                    Path path = sourceFile.getRelativePath(relativeTo);
-                    try {
-                        EncodingDetectingInputStream is = sourceFile.getSource(ctx);
-                        String sourceStr = is.readFully();
-                        if (!sourceFile.isSynthetic() && ImsParser.isGenSource(sourceFile.getPath())) {
-                            throw new WrongLanguageException(sourceFile.getPath(),
-                                    sourceFile.getPath() + " is an IMS gen member, not an assembler program.", null);
-                        }
-                        AssemblerLineReader reader = new AssemblerLineReader(sourceStr);
-                        Assembler.CompilationUnit cu = new Assembler.CompilationUnit(
-                                randomId(),
-                                path,
-                                sourceFile.getFileAttributes(),
-                                Space.EMPTY,
-                                Markers.EMPTY,
-                                is.getCharset().name(),
-                                is.isCharsetBomMarked(),
-                                null,
-                                reader.getStatements(),
-                                reader.getEof()
-                        );
+		return acceptedInputs(sourceFiles)
+			.map(sourceFile -> {
+				Timer.Builder timer = Timer.builder("rewrite.parse")
+					.description("The time spent parsing an assembler member")
+					.tag("file.type", "Assembler");
+				Timer.Sample sample = Timer.start();
+				Path path = sourceFile.getRelativePath(relativeTo);
+				try {
+					EncodingDetectingInputStream is = sourceFile.getSource(ctx);
+					String sourceStr = is.readFully();
+					if (!sourceFile.isSynthetic() && ImsParser.isGenSource(sourceFile.getPath())) {
+						throw new WrongLanguageException(sourceFile.getPath(),
+							sourceFile.getPath() + " is an IMS gen member, not an assembler program.", null);
+					}
+					AssemblerLineReader reader = new AssemblerLineReader(sourceStr);
+					Assembler.CompilationUnit cu = new Assembler.CompilationUnit(
+						randomId(),
+						path,
+						sourceFile.getFileAttributes(),
+						Space.EMPTY,
+						Markers.EMPTY,
+						is.getCharset().name(),
+						is.isCharsetBomMarked(),
+						null,
+						reader.getStatements(),
+						reader.getEof()
+					);
 
-                        sample.stop(MetricsHelper.successTags(timer).register(Metrics.globalRegistry));
-                        parsingListener.parsed(sourceFile, cu);
-                        return requirePrintEqualsInput(cu, sourceFile, relativeTo, ctx);
-                    } catch (Throwable t) {
-                        sample.stop(MetricsHelper.errorTags(timer, t).register(Metrics.globalRegistry));
-                        return ParseError.build(this, sourceFile, relativeTo, pctx, t);
-                    }
-                });
-    }
+					sample.stop(MetricsHelper.successTags(timer).register(Metrics.globalRegistry));
+					parsingListener.parsed(sourceFile, cu);
+					return requirePrintEqualsInput(cu, sourceFile, relativeTo, ctx);
+				} catch (Throwable t) {
+					sample.stop(MetricsHelper.errorTags(timer, t).register(Metrics.globalRegistry));
+					return ParseError.build(this, sourceFile, relativeTo, pctx, t);
+				}
+			});
+	}
 
-    @Override
-    public boolean accept(Path path) {
-        String name = path.getFileName().toString().toLowerCase(Locale.ROOT);
-        for (String extension : ASSEMBLER_FILE_EXTENSIONS) {
-            if (name.endsWith(extension)) {
-                return !ImsParser.isGenSource(path);
-            }
-        }
-        return isCopyMember(path);
-    }
+	@Override
+	public boolean accept(Path path) {
+		String name = path.getFileName().toString().toLowerCase(Locale.ROOT);
+		for (String extension : ASSEMBLER_FILE_EXTENSIONS) {
+			if (name.endsWith(extension)) {
+				return !ImsParser.isGenSource(path);
+			}
+		}
+		return isCopyMember(path);
+	}
 
-    /**
-     * Whether a member kept under a COBOL copybook extension is HLASM copy source, which the COBOL
-     * copybook reader asks before taking a file. The first operation decides, since a COBOL copybook
-     * holds a level number or a verb in that position and never one of these.
-     */
-    public static boolean isCopyMember(Path path) {
-        String name = path.getFileName().toString().toLowerCase(Locale.ROOT);
-        for (String extension : CopybookParser.COPYBOOK_FILE_EXTENSIONS) {
-            if (name.endsWith(extension)) {
-                return COPY_MEMBER_OPERATIONS.contains(MacroLines.firstOperation(ControlCards.head(path)));
-            }
-        }
-        return false;
-    }
+	/**
+	 * Whether a member kept under a COBOL copybook extension is HLASM copy source, which the COBOL
+	 * copybook reader asks before taking a file. The first operation decides, since a COBOL copybook
+	 * holds a level number or a verb in that position and never one of these.
+	 */
+	public static boolean isCopyMember(Path path) {
+		String name = path.getFileName().toString().toLowerCase(Locale.ROOT);
+		for (String extension : CopybookParser.COPYBOOK_FILE_EXTENSIONS) {
+			if (name.endsWith(extension)) {
+				return COPY_MEMBER_OPERATIONS.contains(MacroLines.firstOperation(ControlCards.head(path)));
+			}
+		}
+		return false;
+	}
 
-    @Override
-    public Path sourcePathFromSourceText(Path prefix, String sourceCode) {
-        return prefix.resolve("file.asm");
-    }
+	@Override
+	public Path sourcePathFromSourceText(Path prefix, String sourceCode) {
+		return prefix.resolve("file.asm");
+	}
 
-    /**
-     * A member of a macro library, which is where a name a {@code COPY} or a macro invocation reaches
-     * is looked for. Asked of a member this reader took, so a copybook extension means a copy member.
-     */
-    public static boolean isMacroLibraryMember(Path path) {
-        String name = path.getFileName().toString().toLowerCase(Locale.ROOT);
-        if (name.endsWith(".mac")) {
-            return true;
-        }
-        for (String extension : CopybookParser.COPYBOOK_FILE_EXTENSIONS) {
-            if (name.endsWith(extension)) {
-                return true;
-            }
-        }
-        return false;
-    }
+	/**
+	 * A member of a macro library, which is where a name a {@code COPY} or a macro invocation reaches
+	 * is looked for. Asked of a member this reader took, so a copybook extension means a copy member.
+	 */
+	public static boolean isMacroLibraryMember(Path path) {
+		String name = path.getFileName().toString().toLowerCase(Locale.ROOT);
+		if (name.endsWith(".mac")) {
+			return true;
+		}
+		for (String extension : CopybookParser.COPYBOOK_FILE_EXTENSIONS) {
+			if (name.endsWith(extension)) {
+				return true;
+			}
+		}
+		return false;
+	}
 
-    public static AssemblerParser.Builder builder() {
-        return new AssemblerParser.Builder();
-    }
+	public static AssemblerParser.Builder builder() {
+		return new AssemblerParser.Builder();
+	}
 
-    public static class Builder extends org.openrewrite.Parser.Builder {
+	public static class Builder extends org.openrewrite.Parser.Builder {
 
-        public Builder() {
-            super(Assembler.CompilationUnit.class);
-        }
+		public Builder() {
+			super(Assembler.CompilationUnit.class);
+		}
 
-        @Override
-        public AssemblerParser build() {
-            return new AssemblerParser();
-        }
+		@Override
+		public AssemblerParser build() {
+			return new AssemblerParser();
+		}
 
-        @Override
-        public String getDslName() {
-            return "assembler";
-        }
-    }
+		@Override
+		public String getDslName() {
+			return "assembler";
+		}
+	}
 
 }

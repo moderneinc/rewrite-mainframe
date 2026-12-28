@@ -36,55 +36,55 @@ import java.util.List;
 @Value
 public class Job implements Trait<Jcl.JobControlStatement> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    public String getName() {
-        return getTree().getSimpleName();
-    }
+	public String getName() {
+		return getTree().getSimpleName();
+	}
 
-    /**
-     * The message class, the accounting information, and the rest of the JOB card are read through
-     * {@link Jcl.JobControlStatement#getParameter}; only the name is worth a method of its own.
-     */
-    public @Nullable String getParameter(String keyword) {
-        Jcl.KeywordParameter parameter = getTree().getParameter(keyword);
-        return parameter == null ? null : Steps.resolved(parameter);
-    }
+	/**
+	 * The message class, the accounting information, and the rest of the JOB card are read through
+	 * {@link Jcl.JobControlStatement#getParameter}; only the name is worth a method of its own.
+	 */
+	public @Nullable String getParameter(String keyword) {
+		Jcl.KeywordParameter parameter = getTree().getParameter(keyword);
+		return parameter == null ? null : Steps.resolved(parameter);
+	}
 
-    /**
-     * The data sets a {@code JCLLIB ORDER=} says to search for the job's procedures and INCLUDE
-     * members, in order, symbols filled in.
-     * <p>
-     * Expansion searches them in this order, through the folders {@link
+	/**
+	 * The data sets a {@code JCLLIB ORDER=} says to search for the job's procedures and INCLUDE
+	 * members, in order, symbols filled in.
+	 * <p>
+	 * Expansion searches them in this order, through the folders {@link
      * org.openrewrite.mainframe.jcl.LibraryMapping} found to hold them.
-     */
-    public List<String> getProcedureLibraries() {
-        List<String> libraries = new ArrayList<>();
-        for (Statement statement : cursor.firstEnclosingOrThrow(Jcl.CompilationUnit.class).getStatements()) {
-            if (!(statement instanceof Jcl.JobControlStatement) ||
-                !((Jcl.JobControlStatement) statement).isOperation("JCLLIB")) {
-                continue;
-            }
-            Jcl.KeywordParameter order = ((Jcl.JobControlStatement) statement).getParameter("ORDER");
-            if (order != null) {
-                libraries.addAll(Operands.list(Steps.resolved(order)));
-            }
-        }
-        return libraries;
-    }
+	 */
+	public List<String> getProcedureLibraries() {
+		List<String> libraries = new ArrayList<>();
+		for (Statement statement : cursor.firstEnclosingOrThrow(Jcl.CompilationUnit.class).getStatements()) {
+			if (!(statement instanceof Jcl.JobControlStatement) ||
+				!((Jcl.JobControlStatement) statement).isOperation("JCLLIB")) {
+				continue;
+			}
+			Jcl.KeywordParameter order = ((Jcl.JobControlStatement) statement).getParameter("ORDER");
+			if (order != null) {
+				libraries.addAll(Operands.list(Steps.resolved(order)));
+			}
+		}
+		return libraries;
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<Job> {
+	public static class Matcher extends SimpleTraitMatcher<Job> {
 
-        @Override
-        protected @Nullable Job test(Cursor cursor) {
-            Object value = cursor.getValue();
-            return value instanceof Jcl.JobControlStatement &&
-                   ((Jcl.JobControlStatement) value).isOperation("JOB") ? new Job(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable Job test(Cursor cursor) {
+			Object value = cursor.getValue();
+			return value instanceof Jcl.JobControlStatement &&
+				((Jcl.JobControlStatement) value).isOperation("JOB") ? new Job(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "JOB " + getName();
-    }
+	@Override
+	public String toString() {
+		return "JOB " + getName();
+	}
 }

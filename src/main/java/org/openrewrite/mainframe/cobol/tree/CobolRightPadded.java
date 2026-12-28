@@ -41,77 +41,78 @@ import static java.util.stream.Collectors.toMap;
 @EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
 @Data
 public class CobolRightPadded<T> {
-    @With
-    T element;
+	@With
+	T element;
 
-    @With
-    Space after;
+	@With
+	Space after;
 
-    @With
-    Markers markers;
+	@With
+	Markers markers;
 
-    public CobolRightPadded<T> map(UnaryOperator<T> map) {
-        return withElement(map.apply(element));
-    }
+	public CobolRightPadded<T> map(UnaryOperator<T> map) {
+		return withElement(map.apply(element));
+	}
 
-    public static <T> List<T> getElements(List<CobolRightPadded<T>> ls) {
-        List<T> list = new ArrayList<>();
-        for (CobolRightPadded<T> l : ls) {
-            T elem = l.getElement();
-            list.add(elem);
-        }
-        return list;
-    }
+	public static <T> List<T> getElements(List<CobolRightPadded<T>> ls) {
+		List<T> list = new ArrayList<>();
+		for (CobolRightPadded<T> l : ls) {
+			T elem = l.getElement();
+			list.add(elem);
+		}
+		return list;
+	}
 
-    public static <P extends Cobol> List<CobolRightPadded<P>> withElements(List<CobolRightPadded<P>> before, List<P> elements) {
-        // a cheaper check for the most common case when there are no changes
-        if (elements.size() == before.size()) {
-            boolean hasChanges = false;
-            for (int i = 0; i < before.size(); i++) {
-                if (before.get(i).getElement() != elements.get(i)) {
-                    hasChanges = true;
-                    break;
-                }
-            }
-            if (!hasChanges) {
-                return before;
-            }
-        }
+	public static <P extends Cobol> List<CobolRightPadded<P>> withElements(List<CobolRightPadded<P>> before, List<P> elements) {
+		// a cheaper check for the most common case when there are no changes
+		if (elements.size() == before.size()) {
+			boolean hasChanges = false;
+			for (int i = 0; i < before.size(); i++) {
+				if (before.get(i).getElement() != elements.get(i)) {
+					hasChanges = true;
+					break;
+				}
+			}
+			if (!hasChanges) {
+				return before;
+			}
+		}
 
-        List<CobolRightPadded<P>> after = new ArrayList<>(elements.size());
-        Map<UUID, CobolRightPadded<P>> beforeById = before.stream().collect(toMap(j -> j.getElement().getId(), Function.identity()));
+		List<CobolRightPadded<P>> after = new ArrayList<>(elements.size());
+		Map<UUID, CobolRightPadded<P>> beforeById = before.stream().collect(toMap(j -> j.getElement().getId(), Function.identity()));
 
-        for (P t : elements) {
-            if (beforeById.get(t.getId()) != null) {
-                CobolRightPadded<P> found = beforeById.get(t.getId());
-                after.add(found.withElement(t));
-            } else {
-                after.add(new CobolRightPadded<>(t, Space.EMPTY, Markers.EMPTY));
-            }
-        }
+		for (P t : elements) {
+			if (beforeById.get(t.getId()) != null) {
+				CobolRightPadded<P> found = beforeById.get(t.getId());
+				after.add(found.withElement(t));
+			}
+			else {
+				after.add(new CobolRightPadded<>(t, Space.EMPTY, Markers.EMPTY));
+			}
+		}
 
-        return after;
-    }
+		return after;
+	}
 
-    public static <T> CobolRightPadded<T> build(T element) {
-        return new CobolRightPadded<>(element, Space.EMPTY, Markers.EMPTY);
-    }
+	public static <T> CobolRightPadded<T> build(T element) {
+		return new CobolRightPadded<>(element, Space.EMPTY, Markers.EMPTY);
+	}
 
 	public static <T> @Nullable CobolRightPadded<T> withElement(@Nullable CobolRightPadded<T> before, @Nullable T elements) {
-        if (before == null) {
-            if (elements == null) {
-                return null;
-            }
-            return new CobolRightPadded<>(elements, Space.EMPTY, Markers.EMPTY);
-        }
-        if (elements == null) {
-            return null;
-        }
-        return before.withElement(elements);
-    }
+		if (before == null) {
+			if (elements == null) {
+				return null;
+			}
+			return new CobolRightPadded<>(elements, Space.EMPTY, Markers.EMPTY);
+		}
+		if (elements == null) {
+			return null;
+		}
+		return before.withElement(elements);
+	}
 
-    @Override
-    public String toString() {
-        return "CobolRightPadded(element=" + element.getClass().getSimpleName() + ", after=" + after + ')';
-    }
+	@Override
+	public String toString() {
+		return "CobolRightPadded(element=" + element.getClass().getSimpleName() + ", after=" + after + ')';
+	}
 }

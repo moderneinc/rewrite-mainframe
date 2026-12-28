@@ -36,301 +36,301 @@ import static org.openrewrite.mainframe.cobol.Assertions.cobol;
 /// statement attached to them, never from the words themselves.
 class ExecStatementTest extends CobolTest {
 
-    @Test
-    void execCicsAsTheOnlyStatementInAParagraph() {
-        rewriteRun(
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.                                        \s
-              000000 PROGRAM-ID. PARAEXEC.                                           \s
-              000000 PROCEDURE DIVISION.                                             \s
-              000000 MAIN-PARA.                                                      \s
-              000000     EXEC CICS RETURN END-EXEC.                                  \s
-              000000 A-EXIT.                                                         \s
-              000000     EXIT.                                                       \s
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                assertThat(paragraphNames(cu)).containsExactly("MAIN-PARA", "A-EXIT");
-                assertThat(execs(cu)).containsExactly("EXEC CICS RETURN END-EXEC .");
-                assertThat(statementTypes(cu)).contains(Cobol.ExecCicsStatement.class);
-            })
-          )
-        );
-    }
+	@Test
+	void execCicsAsTheOnlyStatementInAParagraph() {
+		rewriteRun(
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.                                        \s
+					000000 PROGRAM-ID. PARAEXEC.                                           \s
+					000000 PROCEDURE DIVISION.                                             \s
+					000000 MAIN-PARA.                                                      \s
+					000000     EXEC CICS RETURN END-EXEC.                                  \s
+					000000 A-EXIT.                                                         \s
+					000000     EXIT.                                                       \s
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					assertThat(paragraphNames(cu)).containsExactly("MAIN-PARA", "A-EXIT");
+					assertThat(execs(cu)).containsExactly("EXEC CICS RETURN END-EXEC .");
+					assertThat(statementTypes(cu)).contains(Cobol.ExecCicsStatement.class);
+				})
+			)
+		);
+	}
 
-    /// The elided period is the only terminator the sentence has. Without it the IF ran on and swallowed the next
-    /// paragraph's name as a statement.
-    @Test
-    void execCicsAsTheOnlyBodyOfAnIf() {
-        rewriteRun(
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.                                        \s
-              000000 PROGRAM-ID. IFEXEC.                                             \s
-              000000 PROCEDURE DIVISION.                                             \s
-              000000 MAIN-PARA.                                                      \s
-              000000     IF WS-FLAG = 'R'                                            \s
-              000000        EXEC CICS SEND TEXT FROM(WS-MSG) END-EXEC.               \s
-              000000 A-EXIT.                                                         \s
-              000000     EXIT.                                                       \s
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                assertThat(paragraphNames(cu)).containsExactly("MAIN-PARA", "A-EXIT");
-                assertThat(execs(cu)).containsExactly("EXEC CICS SEND TEXT FROM ( WS-MSG ) END-EXEC .");
-                assertThat(standIns(cu)).containsExactly("", ".");
-            })
-          )
-        );
-    }
+	/// The elided period is the only terminator the sentence has. Without it the IF ran on and swallowed the next
+	// paragraph's name as a statement.
+	@Test
+	void execCicsAsTheOnlyBodyOfAnIf() {
+		rewriteRun(
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.                                        \s
+					000000 PROGRAM-ID. IFEXEC.                                             \s
+					000000 PROCEDURE DIVISION.                                             \s
+					000000 MAIN-PARA.                                                      \s
+					000000     IF WS-FLAG = 'R'                                            \s
+					000000        EXEC CICS SEND TEXT FROM(WS-MSG) END-EXEC.               \s
+					000000 A-EXIT.                                                         \s
+					000000     EXIT.                                                       \s
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					assertThat(paragraphNames(cu)).containsExactly("MAIN-PARA", "A-EXIT");
+					assertThat(execs(cu)).containsExactly("EXEC CICS SEND TEXT FROM ( WS-MSG ) END-EXEC .");
+					assertThat(standIns(cu)).containsExactly("", ".");
+				})
+			)
+		);
+	}
 
-    /// An EXEC that ends no sentence has no period to stand back up, only the block itself.
-    @Test
-    void execCicsAsTheOnlyBodyOfAnIfWithEndIf() {
-        rewriteRun(
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.                                        \s
-              000000 PROGRAM-ID. IFEXEC2.                                            \s
-              000000 PROCEDURE DIVISION.                                             \s
-              000000 MAIN-PARA.                                                      \s
-              000000     IF WS-FLAG = 'R'                                            \s
-              000000        EXEC CICS SEND TEXT FROM(WS-MSG) END-EXEC                \s
-              000000     END-IF.                                                     \s
-              000000     GOBACK.                                                     \s
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                assertThat(paragraphNames(cu)).containsExactly("MAIN-PARA");
-                assertThat(standIns(cu)).containsExactly("");
-                assertThat(statementTypes(cu)).contains(Cobol.ExecCicsStatement.class);
-            })
-          )
-        );
-    }
+	/// An EXEC that ends no sentence has no period to stand back up, only the block itself.
+	@Test
+	void execCicsAsTheOnlyBodyOfAnIfWithEndIf() {
+		rewriteRun(
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.                                        \s
+					000000 PROGRAM-ID. IFEXEC2.                                            \s
+					000000 PROCEDURE DIVISION.                                             \s
+					000000 MAIN-PARA.                                                      \s
+					000000     IF WS-FLAG = 'R'                                            \s
+					000000        EXEC CICS SEND TEXT FROM(WS-MSG) END-EXEC                \s
+					000000     END-IF.                                                     \s
+					000000     GOBACK.                                                     \s
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					assertThat(paragraphNames(cu)).containsExactly("MAIN-PARA");
+					assertThat(standIns(cu)).containsExactly("");
+					assertThat(statementTypes(cu)).contains(Cobol.ExecCicsStatement.class);
+				})
+			)
+		);
+	}
 
-    /// Each EXEC gets its own statement, rather than the second piling onto the word the first is attached to.
-    @Test
-    void consecutiveExecs() {
-        rewriteRun(
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.                                        \s
-              000000 PROGRAM-ID. TWOEXEC.                                            \s
-              000000 PROCEDURE DIVISION.                                             \s
-              000000 MAIN-PARA.                                                      \s
-              000000     EXEC CICS ASKTIME ABSTIME(WS-ABSTIME) END-EXEC.             \s
-              000000     EXEC CICS RETURN END-EXEC.                                  \s
-              000000 A-EXIT.                                                         \s
-              000000     EXIT.                                                       \s
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                assertThat(paragraphNames(cu)).containsExactly("MAIN-PARA", "A-EXIT");
-                assertThat(execs(cu)).containsExactly(
-                  "EXEC CICS ASKTIME ABSTIME ( WS-ABSTIME ) END-EXEC .",
-                  "EXEC CICS RETURN END-EXEC .");
-            })
-          )
-        );
-    }
+	/// Each EXEC gets its own statement, rather than the second piling onto the word the first is attached to.
+	@Test
+	void consecutiveExecs() {
+		rewriteRun(
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.                                        \s
+					000000 PROGRAM-ID. TWOEXEC.                                            \s
+					000000 PROCEDURE DIVISION.                                             \s
+					000000 MAIN-PARA.                                                      \s
+					000000     EXEC CICS ASKTIME ABSTIME(WS-ABSTIME) END-EXEC.             \s
+					000000     EXEC CICS RETURN END-EXEC.                                  \s
+					000000 A-EXIT.                                                         \s
+					000000     EXIT.                                                       \s
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					assertThat(paragraphNames(cu)).containsExactly("MAIN-PARA", "A-EXIT");
+					assertThat(execs(cu)).containsExactly(
+						"EXEC CICS ASKTIME ABSTIME ( WS-ABSTIME ) END-EXEC .",
+						"EXEC CICS RETURN END-EXEC .");
+				})
+			)
+		);
+	}
 
-    @Test
-    void consecutiveExecsInOneSentenceAreOneStatementEach() {
-        rewriteRun(
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.                                        \s
-              000000 PROGRAM-ID. ONESENT.                                            \s
-              000000 PROCEDURE DIVISION.                                             \s
-              000000 MAIN-PARA.                                                      \s
-              000000     EXEC CICS ASSIGN APPLID(WS-APPLID) END-EXEC                 \s
-              000000     EXEC CICS RETURN END-EXEC                                   \s
-              000000     EXEC SQL OPEN C1 END-EXEC                                   \s
-              000000     EXEC SQL CLOSE C1 END-EXEC                                  \s
-              000000     EXEC DLI SCHD PSB(PSB1) END-EXEC                            \s
-              000000     EXEC DLI TERM END-EXEC                                      \s
-              000000     EXEC SQLIMS COMMIT END-EXEC                                 \s
-              000000     EXEC SQLIMS ROLLBACK END-EXEC.                              \s
-              """,
-            spec -> spec.afterRecipe(cu -> assertThat(execs(cu)).containsExactly(
-              "EXEC CICS ASSIGN APPLID ( WS-APPLID ) END-EXEC",
-              "EXEC CICS RETURN END-EXEC",
-              "EXEC SQL OPEN C1 END-EXEC",
-              "EXEC SQL CLOSE C1 END-EXEC",
-              "EXEC DLI SCHD PSB ( PSB1 ) END-EXEC",
-              "EXEC DLI TERM END-EXEC",
-              "EXEC SQLIMS COMMIT END-EXEC",
-              "EXEC SQLIMS ROLLBACK END-EXEC ."))
-          )
-        );
-    }
+	@Test
+	void consecutiveExecsInOneSentenceAreOneStatementEach() {
+		rewriteRun(
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.                                        \s
+					000000 PROGRAM-ID. ONESENT.                                            \s
+					000000 PROCEDURE DIVISION.                                             \s
+					000000 MAIN-PARA.                                                      \s
+					000000     EXEC CICS ASSIGN APPLID(WS-APPLID) END-EXEC                 \s
+					000000     EXEC CICS RETURN END-EXEC                                   \s
+					000000     EXEC SQL OPEN C1 END-EXEC                                   \s
+					000000     EXEC SQL CLOSE C1 END-EXEC                                  \s
+					000000     EXEC DLI SCHD PSB(PSB1) END-EXEC                            \s
+					000000     EXEC DLI TERM END-EXEC                                      \s
+					000000     EXEC SQLIMS COMMIT END-EXEC                                 \s
+					000000     EXEC SQLIMS ROLLBACK END-EXEC.                              \s
+					""",
+				spec -> spec.afterRecipe(cu -> assertThat(execs(cu)).containsExactly(
+					"EXEC CICS ASSIGN APPLID ( WS-APPLID ) END-EXEC",
+					"EXEC CICS RETURN END-EXEC",
+					"EXEC SQL OPEN C1 END-EXEC",
+					"EXEC SQL CLOSE C1 END-EXEC",
+					"EXEC DLI SCHD PSB ( PSB1 ) END-EXEC",
+					"EXEC DLI TERM END-EXEC",
+					"EXEC SQLIMS COMMIT END-EXEC",
+					"EXEC SQLIMS ROLLBACK END-EXEC ."))
+			)
+		);
+	}
 
-    @Test
-    void execSql() {
-        rewriteRun(
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.                                        \s
-              000000 PROGRAM-ID. SQLEXEC.                                            \s
-              000000 PROCEDURE DIVISION.                                             \s
-              000000 MAIN-PARA.                                                      \s
-              000000     EXEC SQL SELECT NAME INTO :WS-NAME FROM CUST END-EXEC.      \s
-              000000     GOBACK.                                                     \s
-              """,
-            spec -> spec.afterRecipe(cu ->
-              assertThat(statementTypes(cu)).contains(Cobol.ExecSqlStatement.class))
-          )
-        );
-    }
+	@Test
+	void execSql() {
+		rewriteRun(
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.                                        \s
+					000000 PROGRAM-ID. SQLEXEC.                                            \s
+					000000 PROCEDURE DIVISION.                                             \s
+					000000 MAIN-PARA.                                                      \s
+					000000     EXEC SQL SELECT NAME INTO :WS-NAME FROM CUST END-EXEC.      \s
+					000000     GOBACK.                                                     \s
+					""",
+				spec -> spec.afterRecipe(cu ->
+					assertThat(statementTypes(cu)).contains(Cobol.ExecSqlStatement.class))
+			)
+		);
+	}
 
-    @Test
-    void execSqlCallingTheReplaceFunction() {
-        rewriteRun(
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.                                        \s
-              000000 PROGRAM-ID. SQLEXEC.                                            \s
-              000000 PROCEDURE DIVISION.                                             \s
-              000000     EXEC SQL SELECT REPLACE(NAME, 'X', 'Y') INTO :WS-NAME       \s
-              000000          FROM CUST END-EXEC.                                    \s
-              000000     GOBACK.                                                     \s
-              """
-          )
-        );
-    }
+	@Test
+	void execSqlCallingTheReplaceFunction() {
+		rewriteRun(
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.                                        \s
+					000000 PROGRAM-ID. SQLEXEC.                                            \s
+					000000 PROCEDURE DIVISION.                                             \s
+					000000     EXEC SQL SELECT REPLACE(NAME, 'X', 'Y') INTO :WS-NAME       \s
+					000000          FROM CUST END-EXEC.                                    \s
+					000000     GOBACK.                                                     \s
+					"""
+			)
+		);
+	}
 
-    @Test
-    void execDli() {
-        rewriteRun(
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.                                        \s
-              000000 PROGRAM-ID. DLIEXEC.                                            \s
-              000000 PROCEDURE DIVISION.                                             \s
-              000000 MAIN-PARA.                                                      \s
-              000000     EXEC DLI GU USING PCB(1) SEGMENT(CUSTOMER) END-EXEC.        \s
-              000000     GOBACK.                                                     \s
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                assertThat(statementTypes(cu)).contains(Cobol.ExecDliStatement.class);
-                assertThat(execs(cu)).containsExactly(
-                  "EXEC DLI GU USING PCB ( 1 ) SEGMENT ( CUSTOMER ) END-EXEC .");
-            })
-          )
-        );
-    }
+	@Test
+	void execDli() {
+		rewriteRun(
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.                                        \s
+					000000 PROGRAM-ID. DLIEXEC.                                            \s
+					000000 PROCEDURE DIVISION.                                             \s
+					000000 MAIN-PARA.                                                      \s
+					000000     EXEC DLI GU USING PCB(1) SEGMENT(CUSTOMER) END-EXEC.        \s
+					000000     GOBACK.                                                     \s
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					assertThat(statementTypes(cu)).contains(Cobol.ExecDliStatement.class);
+					assertThat(execs(cu)).containsExactly(
+						"EXEC DLI GU USING PCB ( 1 ) SEGMENT ( CUSTOMER ) END-EXEC .");
+				})
+			)
+		);
+	}
 
-    /// Outside the procedure division an EXEC is not a statement and a period is not a sentence terminator, so the
-    /// block stays elided or the data description entries around it stop parsing.
-    @Test
-    void execSqlInWorkingStorageStaysElided() {
-        rewriteRun(
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.                                        \s
-              000000 PROGRAM-ID. DECLTBL.                                            \s
-              000000 DATA DIVISION.                                                  \s
-              000000 WORKING-STORAGE SECTION.                                        \s
-              000000     EXEC SQL DECLARE CUSTOMER TABLE (NAME CHAR(4)) END-EXEC.    \s
-              000000 77 X PIC 99.                                                    \s
-              000000 PROCEDURE DIVISION.                                             \s
-              000000     GOBACK.                                                     \s
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                assertThat(standIns(cu)).isEmpty();
-                assertThat(statementTypes(cu)).doesNotContain(Cobol.ExecSqlStatement.class);
-            })
-          )
-        );
-    }
+	/// Outside the procedure division an EXEC is not a statement and a period is not a sentence terminator, so the
+	// block stays elided or the data description entries around it stop parsing.
+	@Test
+	void execSqlInWorkingStorageStaysElided() {
+		rewriteRun(
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.                                        \s
+					000000 PROGRAM-ID. DECLTBL.                                            \s
+					000000 DATA DIVISION.                                                  \s
+					000000 WORKING-STORAGE SECTION.                                        \s
+					000000     EXEC SQL DECLARE CUSTOMER TABLE (NAME CHAR(4)) END-EXEC.    \s
+					000000 77 X PIC 99.                                                    \s
+					000000 PROCEDURE DIVISION.                                             \s
+					000000     GOBACK.                                                     \s
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					assertThat(standIns(cu)).isEmpty();
+					assertThat(statementTypes(cu)).doesNotContain(Cobol.ExecSqlStatement.class);
+				})
+			)
+		);
+	}
 
-    private static List<String> paragraphNames(Cobol.CompilationUnit cu) {
-        var names = new ArrayList<String>();
-        new CobolIsoVisitor<Integer>() {
-            @Override
-            public Cobol.Paragraph visitParagraph(Cobol.Paragraph paragraph, Integer p) {
-                names.add(((Cobol.Word) paragraph.getParagraphName()).getWord());
-                return super.visitParagraph(paragraph, p);
-            }
-        }.visit(cu, 0);
-        return names;
-    }
+	private static List<String> paragraphNames(Cobol.CompilationUnit cu) {
+		var names = new ArrayList<String>();
+		new CobolIsoVisitor<Integer>() {
+			@Override
+			public Cobol.Paragraph visitParagraph(Cobol.Paragraph paragraph, Integer p) {
+				names.add(((Cobol.Word) paragraph.getParagraphName()).getWord());
+				return super.visitParagraph(paragraph, p);
+			}
+		}.visit(cu, 0);
+		return names;
+	}
 
-    /// The text of every word that stands in for an elided EXEC: the block itself has none, the period it took with it
-    /// keeps its own.
-    private static List<String> standIns(Cobol.CompilationUnit cu) {
-        var words = new ArrayList<String>();
-        new CobolIsoVisitor<Integer>() {
-            @Override
-            public Cobol.Word visitWord(Cobol.Word word, Integer p) {
-                if (word.getMarkers().findFirst(ElidedExec.class).isPresent()) {
-                    words.add(word.getWord());
-                }
-                return super.visitWord(word, p);
-            }
-        }.visit(cu, 0);
-        return words;
-    }
+	/// The text of every word that stands in for an elided EXEC: the block itself has none, the period it took with it
+	// keeps its own.
+	private static List<String> standIns(Cobol.CompilationUnit cu) {
+		var words = new ArrayList<String>();
+		new CobolIsoVisitor<Integer>() {
+			@Override
+			public Cobol.Word visitWord(Cobol.Word word, Integer p) {
+				if (word.getMarkers().findFirst(ElidedExec.class).isPresent()) {
+					words.add(word.getWord());
+				}
+				return super.visitWord(word, p);
+			}
+		}.visit(cu, 0);
+		return words;
+	}
 
-    private static List<Class<?>> statementTypes(Cobol.CompilationUnit cu) {
-        var types = new ArrayList<Class<?>>();
-        new CobolIsoVisitor<Integer>() {
-            @Override
-            public @Nullable Cobol visit(@Nullable Tree tree, Integer p) {
-                if (tree instanceof Statement) {
-                    types.add(tree.getClass());
-                }
-                return super.visit(tree, p);
-            }
-        }.visit(cu, 0);
-        return types;
-    }
+	private static List<Class<?>> statementTypes(Cobol.CompilationUnit cu) {
+		var types = new ArrayList<Class<?>>();
+		new CobolIsoVisitor<Integer>() {
+			@Override
+			public @Nullable Cobol visit(@Nullable Tree tree, Integer p) {
+				if (tree instanceof Statement) {
+					types.add(tree.getClass());
+				}
+				return super.visit(tree, p);
+			}
+		}.visit(cu, 0);
+		return types;
+	}
 
-    /// The EXEC block each EXEC statement stands for, so that a statement and its command are known to belong together.
-    /// A line carrying more than one block shows them joined by a plus.
-    private static List<String> execs(Cobol.CompilationUnit cu) {
-        var execs = new ArrayList<String>();
-        new CobolIsoVisitor<Integer>() {
-            @Override
-            public Cobol.ExecCicsStatement visitExecCicsStatement(Cobol.ExecCicsStatement exec, Integer p) {
-                execs.add(String.join(" + ", commands(exec.getExecCicsLine())));
-                return super.visitExecCicsStatement(exec, p);
-            }
+	/// The EXEC block each EXEC statement stands for, so that a statement and its command are known to belong together.
+	// A line carrying more than one block shows them joined by a plus.
+	private static List<String> execs(Cobol.CompilationUnit cu) {
+		var execs = new ArrayList<String>();
+		new CobolIsoVisitor<Integer>() {
+			@Override
+			public Cobol.ExecCicsStatement visitExecCicsStatement(Cobol.ExecCicsStatement exec, Integer p) {
+				execs.add(String.join(" + ", commands(exec.getExecCicsLine())));
+				return super.visitExecCicsStatement(exec, p);
+			}
 
-            @Override
-            public Cobol.ExecDliStatement visitExecDliStatement(Cobol.ExecDliStatement exec, Integer p) {
-                execs.add(String.join(" + ", commands(exec.getExecDliLine())));
-                return super.visitExecDliStatement(exec, p);
-            }
+			@Override
+			public Cobol.ExecDliStatement visitExecDliStatement(Cobol.ExecDliStatement exec, Integer p) {
+				execs.add(String.join(" + ", commands(exec.getExecDliLine())));
+				return super.visitExecDliStatement(exec, p);
+			}
 
-            @Override
-            public Cobol.ExecSqlStatement visitExecSqlStatement(Cobol.ExecSqlStatement exec, Integer p) {
-                execs.add(String.join(" + ", commands(exec.getExecSqlLine())));
-                return super.visitExecSqlStatement(exec, p);
-            }
+			@Override
+			public Cobol.ExecSqlStatement visitExecSqlStatement(Cobol.ExecSqlStatement exec, Integer p) {
+				execs.add(String.join(" + ", commands(exec.getExecSqlLine())));
+				return super.visitExecSqlStatement(exec, p);
+			}
 
-            @Override
-            public Cobol.ExecSqlImsStatement visitExecSqlImsStatement(Cobol.ExecSqlImsStatement exec, Integer p) {
-                execs.add(String.join(" + ", commands(exec.getExecSqlImsLine())));
-                return super.visitExecSqlImsStatement(exec, p);
-            }
-        }.visit(cu, 0);
-        return execs;
-    }
+			@Override
+			public Cobol.ExecSqlImsStatement visitExecSqlImsStatement(Cobol.ExecSqlImsStatement exec, Integer p) {
+				execs.add(String.join(" + ", commands(exec.getExecSqlImsLine())));
+				return super.visitExecSqlImsStatement(exec, p);
+			}
+		}.visit(cu, 0);
+		return execs;
+	}
 
-    private static List<String> commands(Cobol.Word line) {
-        var commands = new ArrayList<String>();
-        for (CobolPreprocessor statement : line.getPreprocessorStatements()) {
-            if (statement instanceof CobolPreprocessor.ExecStatement) {
-                var words = new ArrayList<String>();
-                new CobolPreprocessorIsoVisitor<Integer>() {
-                    @Override
-                    public CobolPreprocessor.Word visitWord(CobolPreprocessor.Word word, Integer p) {
-                        words.add(word.getCobolWord().getWord());
-                        return word;
-                    }
-                }.visit(statement, 0);
-                commands.add(String.join(" ", words));
-            }
-        }
-        return commands;
-    }
+	private static List<String> commands(Cobol.Word line) {
+		var commands = new ArrayList<String>();
+		for (CobolPreprocessor statement : line.getPreprocessorStatements()) {
+			if (statement instanceof CobolPreprocessor.ExecStatement) {
+				var words = new ArrayList<String>();
+				new CobolPreprocessorIsoVisitor<Integer>() {
+					@Override
+					public CobolPreprocessor.Word visitWord(CobolPreprocessor.Word word, Integer p) {
+						words.add(word.getCobolWord().getWord());
+						return word;
+					}
+				}.visit(statement, 0);
+				commands.add(String.join(" ", words));
+			}
+		}
+		return commands;
+	}
 }

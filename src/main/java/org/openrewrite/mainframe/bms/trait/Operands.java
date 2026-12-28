@@ -33,61 +33,61 @@ import static java.util.Collections.singletonList;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class Operands {
 
-    static @Nullable String textOf(Bms.MacroStatement statement, String keyword) {
-        Bms.KeywordOperand operand = statement.getParameter(keyword);
-        return operand == null ? null : operand.getValueText();
-    }
+	static @Nullable String textOf(Bms.MacroStatement statement, String keyword) {
+		Bms.KeywordOperand operand = statement.getParameter(keyword);
+		return operand == null ? null : operand.getValueText();
+	}
 
-    static @Nullable Integer integerOf(Bms.MacroStatement statement, String keyword) {
-        return integerOf(textOf(statement, keyword));
-    }
+	static @Nullable Integer integerOf(Bms.MacroStatement statement, String keyword) {
+		return integerOf(textOf(statement, keyword));
+	}
 
-    static @Nullable Integer integerOf(@Nullable String text) {
-        if (text == null) {
-            return null;
-        }
-        try {
-            return Integer.valueOf(text.trim());
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
+	static @Nullable Integer integerOf(@Nullable String text) {
+		if (text == null) {
+			return null;
+		}
+		try {
+			return Integer.valueOf(text.trim());
+		} catch (NumberFormatException e) {
+			return null;
+		}
+	}
 
-    /**
-     * The members of a parenthesised list, or the single value written without parentheses.
-     * {@code ATTRB=(ASKIP,NORM)} and {@code ATTRB=ASKIP} both say what the field is like.
-     */
-    static List<String> listOf(Bms.MacroStatement statement, String keyword) {
-        String text = textOf(statement, keyword);
-        if (text == null) {
-            return emptyList();
-        }
-        String trimmed = text.trim();
-        if (!trimmed.startsWith("(") || !trimmed.endsWith(")")) {
-            return singletonList(trimmed);
-        }
-        List<String> members = new ArrayList<>();
-        for (String member : trimmed.substring(1, trimmed.length() - 1).split(",", -1)) {
-            if (!member.trim().isEmpty()) {
-                members.add(member.trim());
-            }
-        }
-        return members;
-    }
+	/**
+	 * The members of a parenthesised list, or the single value written without parentheses.
+	 * {@code ATTRB=(ASKIP,NORM)} and {@code ATTRB=ASKIP} both say what the field is like.
+	 */
+	static List<String> listOf(Bms.MacroStatement statement, String keyword) {
+		String text = textOf(statement, keyword);
+		if (text == null) {
+			return emptyList();
+		}
+		String trimmed = text.trim();
+		if (!trimmed.startsWith("(") || !trimmed.endsWith(")")) {
+			return singletonList(trimmed);
+		}
+		List<String> members = new ArrayList<>();
+		for (String member : trimmed.substring(1, trimmed.length() - 1).split(",", -1)) {
+			if (!member.trim().isEmpty()) {
+				members.add(member.trim());
+			}
+		}
+		return members;
+	}
 
-    /**
-     * A quoted string without its quotes, with a doubled quote and a doubled ampersand each reduced
-     * to one, since inside a quoted string the assembler reads both as the character itself.
-     * Anything unquoted is returned as it stands — {@code INITIAL} is usually quoted and need not be.
-     */
-    static @Nullable String unquote(@Nullable String text) {
-        if (text == null) {
-            return null;
-        }
-        String trimmed = text.trim();
-        if (trimmed.length() < 2 || !trimmed.startsWith("'") || !trimmed.endsWith("'")) {
-            return trimmed;
-        }
-        return trimmed.substring(1, trimmed.length() - 1).replace("''", "'").replace("&&", "&");
-    }
+	/**
+	 * A quoted string without its quotes, with a doubled quote and a doubled ampersand each reduced
+	 * to one, since inside a quoted string the assembler reads both as the character itself.
+	 * Anything unquoted is returned as it stands — {@code INITIAL} is usually quoted and need not be.
+	 */
+	static @Nullable String unquote(@Nullable String text) {
+		if (text == null) {
+			return null;
+		}
+		String trimmed = text.trim();
+		if (trimmed.length() < 2 || !trimmed.startsWith("'") || !trimmed.endsWith("'")) {
+			return trimmed;
+		}
+		return trimmed.substring(1, trimmed.length() - 1).replace("''", "'").replace("&&", "&");
+	}
 }

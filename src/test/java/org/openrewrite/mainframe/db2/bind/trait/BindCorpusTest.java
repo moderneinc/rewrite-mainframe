@@ -54,184 +54,184 @@ import static org.assertj.core.api.Assertions.assertThat;
 @EnabledIfEnvironmentVariable(named = "JCL_CORPUS", matches = ".+")
 class BindCorpusTest {
 
-    @Test
-    void readsRealBindDecks() throws IOException {
-        Path corpus = Path.of(System.getenv("JCL_CORPUS"));
+	@Test
+	void readsRealBindDecks() throws IOException {
+		Path corpus = Path.of(System.getenv("JCL_CORPUS"));
 
-        int decks = 0;
-        int commands = 0;
-        int written = 0;
-        int packages = 0;
-        int plans = 0;
-        int members = 0;
-        List<String> failures = new ArrayList<>();
-        Set<String> fixturesFound = new TreeSet<>();
+		int decks = 0;
+		int commands = 0;
+		int written = 0;
+		int packages = 0;
+		int plans = 0;
+		int members = 0;
+		List<String> failures = new ArrayList<>();
+		Set<String> fixturesFound = new TreeSet<>();
 
 		IO.println("bind decks read, by application:");
-        for (Path repository : Corpus.repositories(corpus)) {
-            List<Path> files = Corpus.bindDecks(repository);
-            if (files.isEmpty()) {
-                continue;
-            }
-            if (Corpus.isFixture(repository)) {
-                fixturesFound.add(repository.getFileName().toString());
-            }
-            for (Path member : files) {
-                decks++;
-                String name = corpus.relativize(member).toString();
-                String source = new String(Files.readAllBytes(member));
-                Bind.CompilationUnit cu = parse(member, source);
-                if (cu == null) {
-                    failures.add(name + ": did not parse");
-                    continue;
-                }
-                if (!source.equals(cu.printAll())) {
-                    failures.add(name + ": did not print back");
-                    continue;
-                }
+		for (Path repository : Corpus.repositories(corpus)) {
+			List<Path> files = Corpus.bindDecks(repository);
+			if (files.isEmpty()) {
+				continue;
+			}
+			if (Corpus.isFixture(repository)) {
+				fixturesFound.add(repository.getFileName().toString());
+			}
+			for (Path member : files) {
+				decks++;
+				String name = corpus.relativize(member).toString();
+				String source = new String(Files.readAllBytes(member));
+				Bind.CompilationUnit cu = parse(member, source);
+				if (cu == null) {
+					failures.add(name + ": did not parse");
+					continue;
+				}
+				if (!source.equals(cu.printAll())) {
+					failures.add(name + ": did not print back");
+					continue;
+				}
 
-                List<BindCommand> read = new BindCommand.Matcher().lower(cu).collect(toList());
-                int count = countCommands(source);
-                written += count;
-                if (read.size() != count) {
-                    failures.add(name + ": " + read.size() + " binds read, " + count + " written");
-                    continue;
-                }
-                commands += read.size();
-                for (BindCommand command : read) {
-                    packages += command.getPackages().size();
-                    plans += command.getPlans().size();
-                    members += command.getMembers().size();
-                }
-            }
-            System.out.printf("  %-40s %3d%n", repository.getFileName(), files.size());
-        }
-        assertThat(decks).as("no bind decks found under %s", corpus).isPositive();
+				List<BindCommand> read = new BindCommand.Matcher().lower(cu).collect(toList());
+				int count = countCommands(source);
+				written += count;
+				if (read.size() != count) {
+					failures.add(name + ": " + read.size() + " binds read, " + count + " written");
+					continue;
+				}
+				commands += read.size();
+				for (BindCommand command : read) {
+					packages += command.getPackages().size();
+					plans += command.getPlans().size();
+					members += command.getMembers().size();
+				}
+			}
+			System.out.printf("  %-40s %3d%n", repository.getFileName(), files.size());
+		}
+		assertThat(decks).as("no bind decks found under %s", corpus).isPositive();
 
-        int inStream = 0;
-        int inStreamCommands = 0;
-        boolean applications = false;
-        for (Path repository : Corpus.repositories(corpus)) {
-            List<Path> jobs = Corpus.jobs(repository);
-            applications |= !jobs.isEmpty() && !Corpus.isFixture(repository);
-            for (Path job : jobs) {
-                String name = corpus.relativize(job).toString();
-                String source = new String(Files.readAllBytes(job));
-                Jcl.CompilationUnit cu = parseJob(job, source);
-                if (cu == null) {
-                    continue;
-                }
-                int read = 0;
-                for (InStreamBindDeck deck : InStreamBindDeck.of(cu)) {
-                    inStream++;
-                    read += new BindCommand.Matcher().lower(deck.getDeck()).collect(toList()).size();
-                }
-                // Counted off the job rather than off its SYSTSINs: a bind the deck finding missed
-                // is still a BIND card in the file, and this is what says so.
-                int count = countCommands(source);
-                if (read != count) {
-                    failures.add(name + ": " + read + " binds read in-stream, " + count + " written");
-                    continue;
-                }
-                inStreamCommands += read;
-            }
-        }
+		int inStream = 0;
+		int inStreamCommands = 0;
+		boolean applications = false;
+		for (Path repository : Corpus.repositories(corpus)) {
+			List<Path> jobs = Corpus.jobs(repository);
+			applications |= !jobs.isEmpty() && !Corpus.isFixture(repository);
+			for (Path job : jobs) {
+				String name = corpus.relativize(job).toString();
+				String source = new String(Files.readAllBytes(job));
+				Jcl.CompilationUnit cu = parseJob(job, source);
+				if (cu == null) {
+					continue;
+				}
+				int read = 0;
+				for (InStreamBindDeck deck : InStreamBindDeck.of(cu)) {
+					inStream++;
+					read += new BindCommand.Matcher().lower(deck.getDeck()).collect(toList()).size();
+				}
+				// Counted off the job rather than off its SYSTSINs: a bind the deck finding missed
+				// is still a BIND card in the file, and this is what says so.
+				int count = countCommands(source);
+				if (read != count) {
+					failures.add(name + ": " + read + " binds read in-stream, " + count + " written");
+					continue;
+				}
+				inStreamCommands += read;
+			}
+		}
 
-        System.out.printf("bind corpus: %d decks, %d binds (%d packages, %d plans, %d DBRM members); " +
-                        "%d decks written in-stream, %d binds%n",
-                decks, commands, packages, plans, members, inStream, inStreamCommands);
-        if (!failures.isEmpty()) {
+		System.out.printf("bind corpus: %d decks, %d binds (%d packages, %d plans, %d DBRM members); " +
+			"%d decks written in-stream, %d binds%n",
+			decks, commands, packages, plans, members, inStream, inStreamCommands);
+		if (!failures.isEmpty()) {
 			IO.println("failures:");
-            failures.forEach(f -> IO.println("  " + f));
-        }
+			failures.forEach(f -> IO.println("  " + f));
+		}
 
-        assertThat(failures).isEmpty();
-        assertThat(commands).isEqualTo(written);
-        assertThat(fixturesFound).as("fixtures under %s", corpus).containsExactly(Corpus.MAINFRAME_FIXTURES);
-        // A shop that keeps its decks in a library also writes them in the odd job, so real
-        // applications reporting none of one shape mean that shape is not being found at all.
-        // CLAIMS writes every deck as a member, so a root holding the fixture alone has none.
-        if (applications) {
-            assertThat(inStream).isPositive();
-        }
-    }
+		assertThat(failures).isEmpty();
+		assertThat(commands).isEqualTo(written);
+		assertThat(fixturesFound).as("fixtures under %s", corpus).containsExactly(Corpus.MAINFRAME_FIXTURES);
+		// A shop that keeps its decks in a library also writes them in the odd job, so real
+		// applications reporting none of one shape mean that shape is not being found at all.
+		// CLAIMS writes every deck as a member, so a root holding the fixture alone has none.
+		if (applications) {
+			assertThat(inStream).isPositive();
+		}
+	}
 
-    /**
-     * The fixture's own oracle: INTERLINKS section 13 writes down all twelve statements of
-     * {@code claims/cardlib}, which package each bind makes and which program it reaches.
-     */
-    @Test
-    void readsTheFixtureDecksNameByName() throws IOException {
-        Path cardlib = Path.of(System.getenv("JCL_CORPUS"), "mainframe-fixtures", "claims", "cardlib");
-        assertThat(Files.isDirectory(cardlib)).as("%s", cardlib).isTrue();
+	/**
+	 * The fixture's own oracle: INTERLINKS section 13 writes down all twelve statements of
+	 * {@code claims/cardlib}, which package each bind makes and which program it reaches.
+	 */
+	@Test
+	void readsTheFixtureDecksNameByName() throws IOException {
+		Path cardlib = Path.of(System.getenv("JCL_CORPUS"), "mainframe-fixtures", "claims", "cardlib");
+		assertThat(Files.isDirectory(cardlib)).as("%s", cardlib).isTrue();
 
-        List<BindCommand> binds = new ArrayList<>();
-        List<BindCommand> rebinds = new ArrayList<>();
-        for (Path member : Corpus.bindDecks(cardlib)) {
-            Bind.CompilationUnit cu = parse(member, new String(Files.readAllBytes(member)));
-            assertThat(cu).as("%s", member).isNotNull();
-            for (BindCommand command : new BindCommand.Matcher().lower(cu).collect(toList())) {
-                (command.getKind() == BindCommand.Kind.REBIND ? rebinds : binds).add(command);
-            }
-        }
+		List<BindCommand> binds = new ArrayList<>();
+		List<BindCommand> rebinds = new ArrayList<>();
+		for (Path member : Corpus.bindDecks(cardlib)) {
+			Bind.CompilationUnit cu = parse(member, new String(Files.readAllBytes(member)));
+			assertThat(cu).as("%s", member).isNotNull();
+			for (BindCommand command : new BindCommand.Matcher().lower(cu).collect(toList())) {
+				(command.getKind() == BindCommand.Kind.REBIND ? rebinds : binds).add(command);
+			}
+		}
 
-        assertThat(binds).hasSize(6);
-        assertThat(rebinds).hasSize(2);
+		assertThat(binds).hasSize(6);
+		assertThat(rebinds).hasSize(2);
 
-        assertThat(names(binds, BindCommand::getMembers)).containsExactly("CLMC040", "CLMD010", "CLMD020", "CLMD030");
-        assertThat(names(binds, BindCommand::getPlans)).containsExactly("CLMCICS", "CLMPLAN");
-        assertThat(names(binds, BindCommand::getPackageList)).containsExactly("CLMPKG.*", "CLMPKG.CLMC040");
-        assertThat(names(rebinds, BindCommand::getPlans)).containsExactly("CLMCICS", "CLMPLAN");
+		assertThat(names(binds, BindCommand::getMembers)).containsExactly("CLMC040", "CLMD010", "CLMD020", "CLMD030");
+		assertThat(names(binds, BindCommand::getPlans)).containsExactly("CLMCICS", "CLMPLAN");
+		assertThat(names(binds, BindCommand::getPackageList)).containsExactly("CLMPKG.*", "CLMPKG.CLMC040");
+		assertThat(names(rebinds, BindCommand::getPlans)).containsExactly("CLMCICS", "CLMPLAN");
 
-        // Every bind in the fixture carries the same owner and qualifier, and the qualifier is the
-        // schema the SQL in the programs actually reads.
-        for (BindCommand bind : binds) {
-            assertThat(bind.getOwner()).isEqualTo("CLMPROD");
-            assertThat(bind.getQualifier()).isEqualTo("CLM");
-            assertThat(bind.getCollection()).isEqualTo(bind.bindsPlan() ? null : "CLMPKG");
-        }
-    }
+		// Every bind in the fixture carries the same owner and qualifier, and the qualifier is the
+		// schema the SQL in the programs actually reads.
+		for (BindCommand bind : binds) {
+			assertThat(bind.getOwner()).isEqualTo("CLMPROD");
+			assertThat(bind.getQualifier()).isEqualTo("CLM");
+			assertThat(bind.getCollection()).isEqualTo(bind.bindsPlan() ? null : "CLMPKG");
+		}
+	}
 
-    private static Set<String> names(List<BindCommand> commands,
-                                         Function<BindCommand, List<String>> of) {
-        Set<String> names = new TreeSet<>();
-        commands.forEach(command -> names.addAll(of.apply(command)));
-        return names;
-    }
+	private static Set<String> names(List<BindCommand> commands,
+		Function<BindCommand, List<String>> of) {
+		Set<String> names = new TreeSet<>();
+		commands.forEach(command -> names.addAll(of.apply(command)));
+		return names;
+	}
 
-    /**
-     * Counted off the source rather than off the tree: a line whose first word is the verb opens a
-     * subcommand, and nothing a continuation line can begin with is one.
-     */
-    private static int countCommands(String source) {
-        int count = 0;
-        for (String line : source.split("\n", -1)) {
-            String[] words = line.trim().split("[\\s(]+", 2);
-            String verb = words[0].toUpperCase(Locale.ROOT);
-            if ("BIND".equals(verb) || "REBIND".equals(verb)) {
-                count++;
-            }
-        }
-        return count;
-    }
+	/**
+	 * Counted off the source rather than off the tree: a line whose first word is the verb opens a
+	 * subcommand, and nothing a continuation line can begin with is one.
+	 */
+	private static int countCommands(String source) {
+		int count = 0;
+		for (String line : source.split("\n", -1)) {
+			String[] words = line.trim().split("[\\s(]+", 2);
+			String verb = words[0].toUpperCase(Locale.ROOT);
+			if ("BIND".equals(verb) || "REBIND".equals(verb)) {
+				count++;
+			}
+		}
+		return count;
+	}
 
-    private static Bind.@Nullable CompilationUnit parse(Path member, String source) {
-        // Parsed by path rather than from the string: a member that binds nothing is refused by name,
-        // and a string has no name.
-        List<SourceFile> parsed = BindParser.builder().build()
-                .parseInputs(singletonList(new Parser.Input(member, () -> new ByteArrayInputStream(source.getBytes()))),
-                        null, new InMemoryExecutionContext())
-                .collect(toList());
-        return parsed.size() == 1 && parsed.getFirst() instanceof Bind.CompilationUnit ?
-                (Bind.CompilationUnit) parsed.getFirst() : null;
-    }
+	private static Bind.@Nullable CompilationUnit parse(Path member, String source) {
+		// Parsed by path rather than from the string: a member that binds nothing is refused by name,
+		// and a string has no name.
+		List<SourceFile> parsed = BindParser.builder().build()
+			.parseInputs(singletonList(new Parser.Input(member, () -> new ByteArrayInputStream(source.getBytes()))),
+				null, new InMemoryExecutionContext())
+			.collect(toList());
+		return parsed.size() == 1 && parsed.getFirst() instanceof Bind.CompilationUnit ?
+			(Bind.CompilationUnit) parsed.getFirst() : null;
+	}
 
-    private static Jcl.@Nullable CompilationUnit parseJob(Path job, String source) {
-        List<SourceFile> parsed = JclParser.builder().build()
-                .parseInputs(singletonList(new Parser.Input(job, () -> new ByteArrayInputStream(source.getBytes()))),
-                        null, new InMemoryExecutionContext())
-                .collect(toList());
-        return parsed.size() == 1 && parsed.getFirst() instanceof Jcl.CompilationUnit ?
-                (Jcl.CompilationUnit) parsed.getFirst() : null;
-    }
+	private static Jcl.@Nullable CompilationUnit parseJob(Path job, String source) {
+		List<SourceFile> parsed = JclParser.builder().build()
+			.parseInputs(singletonList(new Parser.Input(job, () -> new ByteArrayInputStream(source.getBytes()))),
+				null, new InMemoryExecutionContext())
+			.collect(toList());
+		return parsed.size() == 1 && parsed.getFirst() instanceof Jcl.CompilationUnit ?
+			(Jcl.CompilationUnit) parsed.getFirst() : null;
+	}
 }

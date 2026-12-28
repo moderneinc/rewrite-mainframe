@@ -28,41 +28,41 @@ import java.util.function.Consumer;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Assertions {
 
-    static void customizeExecutionContext(ExecutionContext ctx) {
-    }
+	static void customizeExecutionContext(ExecutionContext ctx) {
+	}
 
-    public static SourceSpecs ims(@Nullable String before) {
-        return ims(before, s -> {
-        });
-    }
+	public static SourceSpecs ims(@Nullable String before) {
+		return ims(before, s -> {
+		});
+	}
 
-    public static SourceSpecs ims(@Nullable String before, Consumer<SourceSpec<Ims.CompilationUnit>> spec) {
-        SourceSpec<Ims.CompilationUnit> ims = new SourceSpec<>(
-                Ims.CompilationUnit.class, null, ImsParser.builder(), before,
-                SourceSpec.ValidateSource.noop,
-                Assertions::customizeExecutionContext);
-        acceptSpec(spec, ims);
-        return ims;
-    }
+	public static SourceSpecs ims(@Nullable String before, Consumer<SourceSpec<Ims.CompilationUnit>> spec) {
+		SourceSpec<Ims.CompilationUnit> ims = new SourceSpec<>(
+			Ims.CompilationUnit.class, null, ImsParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			Assertions::customizeExecutionContext);
+		acceptSpec(spec, ims);
+		return ims;
+	}
 
-    public static SourceSpecs ims(@Nullable String before, @Nullable String after) {
-        return ims(before, after, s -> {
-        });
-    }
+	public static SourceSpecs ims(@Nullable String before, @Nullable String after) {
+		return ims(before, after, s -> {
+		});
+	}
 
-    public static SourceSpecs ims(@Nullable String before, @Nullable String after,
-                                  Consumer<SourceSpec<Ims.CompilationUnit>> spec) {
-        SourceSpec<Ims.CompilationUnit> ims = new SourceSpec<>(
-                Ims.CompilationUnit.class, null, ImsParser.builder(), before,
-                SourceSpec.ValidateSource.noop,
-                Assertions::customizeExecutionContext).after(s -> after);
-        acceptSpec(spec, ims);
-        return ims;
-    }
+	public static SourceSpecs ims(@Nullable String before, @Nullable String after,
+		Consumer<SourceSpec<Ims.CompilationUnit>> spec) {
+		SourceSpec<Ims.CompilationUnit> ims = new SourceSpec<>(
+			Ims.CompilationUnit.class, null, ImsParser.builder(), before,
+			SourceSpec.ValidateSource.noop,
+			Assertions::customizeExecutionContext).after(s -> after);
+		acceptSpec(spec, ims);
+		return ims;
+	}
 
-    private static void acceptSpec(Consumer<SourceSpec<Ims.CompilationUnit>> spec, SourceSpec<Ims.CompilationUnit> ims) {
-        Consumer<Ims.CompilationUnit> userSuppliedAfterRecipe = ims.getAfterRecipe();
-        ims.afterRecipe(userSuppliedAfterRecipe::accept);
-        spec.accept(ims);
-    }
+	private static void acceptSpec(Consumer<SourceSpec<Ims.CompilationUnit>> spec, SourceSpec<Ims.CompilationUnit> ims) {
+		Consumer<Ims.CompilationUnit> userSuppliedAfterRecipe = ims.getAfterRecipe();
+		ims.afterRecipe(userSuppliedAfterRecipe::accept);
+		spec.accept(ims);
+	}
 }

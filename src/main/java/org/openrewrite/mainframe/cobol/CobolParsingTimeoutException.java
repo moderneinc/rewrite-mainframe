@@ -23,5 +23,5 @@ import java.nio.file.Path;
 @Value
 @EqualsAndHashCode(callSuper = false)
 public class CobolParsingTimeoutException extends RuntimeException {
-    Path sourcePath;
+	Path sourcePath;
 }

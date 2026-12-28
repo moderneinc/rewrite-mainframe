@@ -23,19 +23,19 @@ import static org.openrewrite.mainframe.jcl.tree.ParserAssertions.jcl;
 
 class EndCntlTest implements RewriteTest {
 
-    @ParameterizedTest
-    @ValueSource(
-      strings = {
-        "NAME ENDCNTL",
-        "     ENDCNTL",
-        "     ENDCNTL                                                          commentArea"
-      }
-    )
-    void endCntl(String input) {
-        rewriteRun(
-          jcl(
-            "//%s".formatted(input)
-          )
-        );
-    }
+	@ParameterizedTest
+	@ValueSource(
+		strings = {
+			"NAME ENDCNTL",
+			"     ENDCNTL",
+			"     ENDCNTL                                                          commentArea"
+		}
+	)
+	void endCntl(String input) {
+		rewriteRun(
+			jcl(
+				"//%s".formatted(input)
+			)
+		);
+	}
 }

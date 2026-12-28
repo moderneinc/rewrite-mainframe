@@ -33,30 +33,30 @@ import java.util.UUID;
 @With
 @Value
 public class ParmMember implements Marker {
-    UUID id;
+	UUID id;
 
-    Status status;
+	Status status;
 
-    /**
-     * The DD name (e.g. {@code SYSIN}, {@code SYSTSIN}), or empty for an unnamed DD.
-     */
-    String ddName;
+	/**
+	 * The DD name (e.g. {@code SYSIN}, {@code SYSTSIN}), or empty for an unnamed DD.
+	 */
+	String ddName;
 
-    /**
-     * The referenced data set name, ignored for member resolution but retained for
-     * diagnostics (e.g. {@code DWL.PARMLIB}).
-     */
-    String dataSetName;
+	/**
+	 * The referenced data set name, ignored for member resolution but retained for
+	 * diagnostics (e.g. {@code DWL.PARMLIB}).
+	 */
+	String dataSetName;
 
-    /**
-     * The member name used for resolution (e.g. {@code MGSLAP8F}).
-     */
-    String memberName;
+	/**
+	 * The member name used for resolution (e.g. {@code MGSLAP8F}).
+	 */
+	String memberName;
 
-    public enum Status {
-        /** The member was resolved and its content grafted into the LST. */
-        EXPANDED,
-        /** The DD qualified for expansion but the member was not supplied. */
-        MISSING
-    }
+	public enum Status {
+		/** The member was resolved and its content grafted into the LST. */
+		EXPANDED,
+		/** The DD qualified for expansion but the member was not supplied. */
+		MISSING
+	}
 }

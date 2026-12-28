@@ -32,39 +32,39 @@ import org.openrewrite.trait.Trait;
 @Value
 public class GroupMembership implements Trait<ControlM> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    public String getGroup() {
-        String group = getJob().getGroup();
-        return group == null ? "" : group;
-    }
+	public String getGroup() {
+		String group = getJob().getGroup();
+		return group == null ? "" : group;
+	}
 
-    public ScheduledJob getJob() {
-        return new ScheduledJob(cursor);
-    }
+	public ScheduledJob getJob() {
+		return new ScheduledJob(cursor);
+	}
 
-    /**
-     * Whether the table containing this job is a SMART table. A {@code .ctms} panel says which table
-     * a job is in but not what kind, so a job read from one always answers false.
-     */
-    public boolean isSmartTable() {
-        Cursor parent = cursor.getParent();
-        Object table = parent == null ? null : parent.getValue();
-        return table instanceof ControlM.Element && Schedules.isSmartTable((ControlM.Element) table);
-    }
+	/**
+	 * Whether the table containing this job is a SMART table. A {@code .ctms} panel says which table
+	 * a job is in but not what kind, so a job read from one always answers false.
+	 */
+	public boolean isSmartTable() {
+		Cursor parent = cursor.getParent();
+		Object table = parent == null ? null : parent.getValue();
+		return table instanceof ControlM.Element && Schedules.isSmartTable((ControlM.Element) table);
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<GroupMembership> {
+	public static class Matcher extends SimpleTraitMatcher<GroupMembership> {
 
-        @Override
-        protected @Nullable GroupMembership test(Cursor cursor) {
-            ScheduledJob job = new ScheduledJob.Matcher().get(cursor).orElse(null);
-            return job == null || job.isTable() || job.getGroup() == null ?
-                    null : new GroupMembership(cursor);
-        }
-    }
+		@Override
+		protected @Nullable GroupMembership test(Cursor cursor) {
+			ScheduledJob job = new ScheduledJob.Matcher().get(cursor).orElse(null);
+			return job == null || job.isTable() || job.getGroup() == null ?
+				null : new GroupMembership(cursor);
+		}
+	}
 
-    @Override
-    public String toString() {
-        return getGroup() + " CONTAINS " + getJob().getName();
-    }
+	@Override
+	public String toString() {
+		return getGroup() + " CONTAINS " + getJob().getName();
+	}
 }

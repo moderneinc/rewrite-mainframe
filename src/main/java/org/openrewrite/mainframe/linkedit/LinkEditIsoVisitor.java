@@ -19,23 +19,23 @@ import org.openrewrite.mainframe.linkedit.tree.LinkEdit;
 
 public class LinkEditIsoVisitor<P> extends LinkEditVisitor<P> {
 
-    @Override
-    public LinkEdit.CompilationUnit visitCompilationUnit(LinkEdit.CompilationUnit compilationUnit, P p) {
-        return (LinkEdit.CompilationUnit) super.visitCompilationUnit(compilationUnit, p);
-    }
+	@Override
+	public LinkEdit.CompilationUnit visitCompilationUnit(LinkEdit.CompilationUnit compilationUnit, P p) {
+		return (LinkEdit.CompilationUnit) super.visitCompilationUnit(compilationUnit, p);
+	}
 
-    @Override
-    public LinkEdit.ControlStatement visitControlStatement(LinkEdit.ControlStatement controlStatement, P p) {
-        return (LinkEdit.ControlStatement) super.visitControlStatement(controlStatement, p);
-    }
+	@Override
+	public LinkEdit.ControlStatement visitControlStatement(LinkEdit.ControlStatement controlStatement, P p) {
+		return (LinkEdit.ControlStatement) super.visitControlStatement(controlStatement, p);
+	}
 
-    @Override
-    public LinkEdit.Operand visitOperand(LinkEdit.Operand operand, P p) {
-        return (LinkEdit.Operand) super.visitOperand(operand, p);
-    }
+	@Override
+	public LinkEdit.Operand visitOperand(LinkEdit.Operand operand, P p) {
+		return (LinkEdit.Operand) super.visitOperand(operand, p);
+	}
 
-    @Override
-    public LinkEdit.Word visitWord(LinkEdit.Word word, P p) {
-        return (LinkEdit.Word) super.visitWord(word, p);
-    }
+	@Override
+	public LinkEdit.Word visitWord(LinkEdit.Word word, P p) {
+		return (LinkEdit.Word) super.visitWord(word, p);
+	}
 }

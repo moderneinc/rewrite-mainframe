@@ -35,101 +35,101 @@ import java.util.Locale;
 @Value
 public class DeviceField implements Trait<Ims.MacroStatement> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The label in column 1, which is the name an {@code MFLD} reaches the field by. Null for a field
-     * that writes a literal, which no message can name.
-     */
-    public @Nullable String getName() {
-        String name = getTree().getSimpleName();
-        return name.isEmpty() ? null : name;
-    }
+	/**
+	 * The label in column 1, which is the name an {@code MFLD} reaches the field by. Null for a field
+	 * that writes a literal, which no message can name.
+	 */
+	public @Nullable String getName() {
+		String name = getTree().getSimpleName();
+		return name.isEmpty() ? null : name;
+	}
 
-    /**
-     * The text written on the screen, without its quotes and with the blanks it was padded with.
-     * Null for a labelled field, whose contents come from the program.
-     */
-    public @Nullable String getLiteral() {
-        String operand = Operands.positionalOf(getTree());
-        return Operands.isQuoted(operand) ? Operands.unquote(operand) : null;
-    }
+	/**
+	 * The text written on the screen, without its quotes and with the blanks it was padded with.
+	 * Null for a labelled field, whose contents come from the program.
+	 */
+	public @Nullable String getLiteral() {
+		String operand = Operands.positionalOf(getTree());
+		return Operands.isQuoted(operand) ? Operands.unquote(operand) : null;
+	}
 
-    /**
-     * Where the field starts, from {@code POS=(line,column)}, counted from one.
-     */
-    public @Nullable Position getPosition() {
-        return Position.of(Operands.textOf(getTree(), "POS"));
-    }
+	/**
+	 * Where the field starts, from {@code POS=(line,column)}, counted from one.
+	 */
+	public @Nullable Position getPosition() {
+		return Position.of(Operands.textOf(getTree(), "POS"));
+	}
 
-    /**
-     * How many characters the field occupies, from {@code LTH=}. A literal field usually writes none,
-     * and is as long as the literal.
-     */
-    public @Nullable Integer getLength() {
-        Integer length = Operands.integerOf(getTree(), "LTH");
-        if (length != null) {
-            return length;
-        }
-        String literal = getLiteral();
-        return literal == null ? null : literal.length();
-    }
+	/**
+	 * How many characters the field occupies, from {@code LTH=}. A literal field usually writes none,
+	 * and is as long as the literal.
+	 */
+	public @Nullable Integer getLength() {
+		Integer length = Operands.integerOf(getTree(), "LTH");
+		if (length != null) {
+			return length;
+		}
+		String literal = getLiteral();
+		return literal == null ? null : literal.length();
+	}
 
-    /**
-     * How the field is drawn and whether it may be typed into, from {@code ATTR=}: {@code PROT},
-     * {@code NUM}, {@code HI}, {@code NODISP}.
-     */
-    public List<String> getAttributes() {
-        return Operands.listOf(getTree(), "ATTR");
-    }
+	/**
+	 * How the field is drawn and whether it may be typed into, from {@code ATTR=}: {@code PROT},
+	 * {@code NUM}, {@code HI}, {@code NODISP}.
+	 */
+	public List<String> getAttributes() {
+		return Operands.listOf(getTree(), "ATTR");
+	}
 
-    /**
-     * The extended attributes, from {@code EATTR=}: colour, highlighting, outlining. Only a terminal
-     * that has them honours them.
-     */
-    public List<String> getExtendedAttributes() {
-        return Operands.listOf(getTree(), "EATTR");
-    }
+	/**
+	 * The extended attributes, from {@code EATTR=}: colour, highlighting, outlining. Only a terminal
+	 * that has them honours them.
+	 */
+	public List<String> getExtendedAttributes() {
+		return Operands.listOf(getTree(), "EATTR");
+	}
 
-    /**
-     * Whether the operator cannot type into the field, from {@code ATTR=PROT}. Every literal is
-     * protected whether it says so or not; this reports what was written.
-     */
-    public boolean isProtected() {
-        for (String attribute : getAttributes()) {
-            if ("PROT".equalsIgnoreCase(attribute)) {
-                return true;
-            }
-        }
-        return false;
-    }
+	/**
+	 * Whether the operator cannot type into the field, from {@code ATTR=PROT}. Every literal is
+	 * protected whether it says so or not; this reports what was written.
+	 */
+	public boolean isProtected() {
+		for (String attribute : getAttributes()) {
+			if ("PROT".equalsIgnoreCase(attribute)) {
+				return true;
+			}
+		}
+		return false;
+	}
 
-    public @Nullable DevicePage getDevicePage() {
-        return Definitions.devicePageOf(cursor);
-    }
+	public @Nullable DevicePage getDevicePage() {
+		return Definitions.devicePageOf(cursor);
+	}
 
-    public @Nullable FormatSet getFormatSet() {
-        return Definitions.formatSetOf(cursor);
-    }
+	public @Nullable FormatSet getFormatSet() {
+		return Definitions.formatSetOf(cursor);
+	}
 
-    public int getLine() {
-        return Definitions.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Definitions.lineOf(cursor, getTree().getOperation());
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<DeviceField> {
+	public static class Matcher extends SimpleTraitMatcher<DeviceField> {
 
-        @Override
-        protected @Nullable DeviceField test(Cursor cursor) {
-            Object value = cursor.getValue();
-            return value instanceof Ims.MacroStatement && ((Ims.MacroStatement) value).isOperation("DFLD") ?
-                    new DeviceField(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable DeviceField test(Cursor cursor) {
+			Object value = cursor.getValue();
+			return value instanceof Ims.MacroStatement && ((Ims.MacroStatement) value).isOperation("DFLD") ?
+				new DeviceField(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        String name = getName();
-        return "DFLD " + (name == null ? "'" + getLiteral() + "'" : name.toUpperCase(Locale.ROOT)) +
-               " at " + getPosition();
-    }
+	@Override
+	public String toString() {
+		String name = getName();
+		return "DFLD " + (name == null ? "'" + getLiteral() + "'" : name.toUpperCase(Locale.ROOT)) +
+			" at " + getPosition();
+	}
 }

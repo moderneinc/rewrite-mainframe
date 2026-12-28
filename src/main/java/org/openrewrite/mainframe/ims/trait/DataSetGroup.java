@@ -35,85 +35,85 @@ import java.util.List;
 @Value
 public class DataSetGroup implements Trait<Ims.MacroStatement> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The label in column 1, which a shop writes to number the groups. Empty where there is none.
-     */
-    public String getName() {
-        return getTree().getSimpleName();
-    }
+	/**
+	 * The label in column 1, which a shop writes to number the groups. Empty where there is none.
+	 */
+	public String getName() {
+		return getTree().getSimpleName();
+	}
 
-    /**
-     * The DD name of the primary data set, from {@code DD1=}.
-     */
-    public @Nullable String getPrimaryDdName() {
-        return Operands.firstOf(getTree(), "DD1");
-    }
+	/**
+	 * The DD name of the primary data set, from {@code DD1=}.
+	 */
+	public @Nullable String getPrimaryDdName() {
+		return Operands.firstOf(getTree(), "DD1");
+	}
 
-    /**
-     * The DD name of the overflow data set, from {@code OVFLW=}. A HISAM database has one, and so
-     * does an index whose keys need not be unique.
-     */
-    public @Nullable String getOverflowDdName() {
-        return Operands.firstOf(getTree(), "OVFLW");
-    }
+	/**
+	 * The DD name of the overflow data set, from {@code OVFLW=}. A HISAM database has one, and so
+	 * does an index whose keys need not be unique.
+	 */
+	public @Nullable String getOverflowDdName() {
+		return Operands.firstOf(getTree(), "OVFLW");
+	}
 
-    /**
-     * Every DD name this group needs, primary first. {@code DD2=} is the output data set of a GSAM or
-     * HSAM database.
-     */
-    public List<String> getDdNames() {
-        List<String> ddNames = new ArrayList<>(3);
-        for (String keyword : new String[]{"DD1", "DD2", "OVFLW"}) {
-            String ddName = Operands.firstOf(getTree(), keyword);
-            if (ddName != null) {
-                ddNames.add(ddName);
-            }
-        }
-        return ddNames;
-    }
+	/**
+	 * Every DD name this group needs, primary first. {@code DD2=} is the output data set of a GSAM or
+	 * HSAM database.
+	 */
+	public List<String> getDdNames() {
+		List<String> ddNames = new ArrayList<>(3);
+		for (String keyword : new String[] {"DD1", "DD2", "OVFLW"}) {
+			String ddName = Operands.firstOf(getTree(), keyword);
+			if (ddName != null) {
+				ddNames.add(ddName);
+			}
+		}
+		return ddNames;
+	}
 
-    public @Nullable String getDevice() {
-        return Operands.firstOf(getTree(), "DEVICE");
-    }
+	public @Nullable String getDevice() {
+		return Operands.firstOf(getTree(), "DEVICE");
+	}
 
-    /**
-     * The logical and block lengths from {@code RECORD=}. For a GSAM database this is the whole of
-     * what it holds, there being no segment to describe it.
-     */
-    public List<Integer> getRecordLengths() {
-        List<Integer> lengths = new ArrayList<>();
-        for (String member : Operands.listOf(getTree(), "RECORD")) {
-            Integer length = Operands.integerOf(member);
-            if (length != null) {
-                lengths.add(length);
-            }
-        }
-        return lengths;
-    }
+	/**
+	 * The logical and block lengths from {@code RECORD=}. For a GSAM database this is the whole of
+	 * what it holds, there being no segment to describe it.
+	 */
+	public List<Integer> getRecordLengths() {
+		List<Integer> lengths = new ArrayList<>();
+		for (String member : Operands.listOf(getTree(), "RECORD")) {
+			Integer length = Operands.integerOf(member);
+			if (length != null) {
+				lengths.add(length);
+			}
+		}
+		return lengths;
+	}
 
-    public @Nullable Database getDatabase() {
-        return Definitions.databaseOf(cursor);
-    }
+	public @Nullable Database getDatabase() {
+		return Definitions.databaseOf(cursor);
+	}
 
-    public int getLine() {
-        return Definitions.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Definitions.lineOf(cursor, getTree().getOperation());
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<DataSetGroup> {
+	public static class Matcher extends SimpleTraitMatcher<DataSetGroup> {
 
-        @Override
-        protected @Nullable DataSetGroup test(Cursor cursor) {
-            Object value = cursor.getValue();
-            return value instanceof Ims.MacroStatement &&
-                   ((Ims.MacroStatement) value).isOperation("DATASET") ?
-                    new DataSetGroup(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable DataSetGroup test(Cursor cursor) {
+			Object value = cursor.getValue();
+			return value instanceof Ims.MacroStatement &&
+				((Ims.MacroStatement) value).isOperation("DATASET") ?
+				new DataSetGroup(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "DATASET " + getDdNames();
-    }
+	@Override
+	public String toString() {
+		return "DATASET " + getDdNames();
+	}
 }

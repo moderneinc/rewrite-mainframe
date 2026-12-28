@@ -38,87 +38,87 @@ import java.util.Locale;
 @Value
 public class FormatSet implements Trait<Ims.MacroStatement> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The name the format set is known by, which is the label in column 1: a {@code FMT} has no
-     * operand to carry it.
-     */
-    public String getName() {
-        return getTree().getSimpleName();
-    }
+	/**
+	 * The name the format set is known by, which is the label in column 1: a {@code FMT} has no
+	 * operand to carry it.
+	 */
+	public String getName() {
+		return getTree().getSimpleName();
+	}
 
-    /**
-     * The devices the format set is written for. One is the common case; a format set that serves
-     * several terminal types writes a {@code DEV} for each.
-     */
-    public List<Device> getDevices() {
-        return within(new Device.Matcher());
-    }
+	/**
+	 * The devices the format set is written for. One is the common case; a format set that serves
+	 * several terminal types writes a {@code DEV} for each.
+	 */
+	public List<Device> getDevices() {
+		return within(new Device.Matcher());
+	}
 
-    public List<Division> getDivisions() {
-        return within(new Division.Matcher());
-    }
+	public List<Division> getDivisions() {
+		return within(new Division.Matcher());
+	}
 
-    /**
-     * The device pages in the order they are written. A message chooses between them by naming one on
-     * its {@code LPAGE SOR=}, which is how one format set shows two layouts.
-     */
-    public List<DevicePage> getDevicePages() {
-        return within(new DevicePage.Matcher());
-    }
+	/**
+	 * The device pages in the order they are written. A message chooses between them by naming one on
+	 * its {@code LPAGE SOR=}, which is how one format set shows two layouts.
+	 */
+	public List<DevicePage> getDevicePages() {
+		return within(new DevicePage.Matcher());
+	}
 
-    /**
-     * Every device field of the format set, across all of its pages.
-     */
-    public List<DeviceField> getDeviceFields() {
-        return within(new DeviceField.Matcher());
-    }
+	/**
+	 * Every device field of the format set, across all of its pages.
+	 */
+	public List<DeviceField> getDeviceFields() {
+		return within(new DeviceField.Matcher());
+	}
 
-    /**
-     * The device field of this name, or null. Where two pages carry the same label — which is how
-     * {@code CLMF02} lets one message layout serve both — this is the one on the first page, so a
-     * caller that knows the page should ask {@link DevicePage#getField} instead.
-     */
-    public @Nullable DeviceField getField(String name) {
-        for (DeviceField field : getDeviceFields()) {
-            if (name.equalsIgnoreCase(field.getName())) {
-                return field;
-            }
-        }
-        return null;
-    }
+	/**
+	 * The device field of this name, or null. Where two pages carry the same label — which is how
+	 * {@code CLMF02} lets one message layout serve both — this is the one on the first page, so a
+	 * caller that knows the page should ask {@link DevicePage#getField} instead.
+	 */
+	public @Nullable DeviceField getField(String name) {
+		for (DeviceField field : getDeviceFields()) {
+			if (name.equalsIgnoreCase(field.getName())) {
+				return field;
+			}
+		}
+		return null;
+	}
 
-    public int getLine() {
-        return Definitions.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Definitions.lineOf(cursor, getTree().getOperation());
+	}
 
-    private <T extends Trait<?>> List<T> within(SimpleTraitMatcher<T> matcher) {
-        List<T> found = new ArrayList<>();
-        for (Statement statement : Definitions.withinFormatSet(cursor)) {
-            matcher.get(new Cursor(cursor.getParentOrThrow(), statement)).ifPresent(found::add);
-        }
-        return found;
-    }
+	private <T extends Trait<?>> List<T> within(SimpleTraitMatcher<T> matcher) {
+		List<T> found = new ArrayList<>();
+		for (Statement statement : Definitions.withinFormatSet(cursor)) {
+			matcher.get(new Cursor(cursor.getParentOrThrow(), statement)).ifPresent(found::add);
+		}
+		return found;
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<FormatSet> {
+	public static class Matcher extends SimpleTraitMatcher<FormatSet> {
 
-        @Override
-        protected @Nullable FormatSet test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (!(value instanceof Ims.MacroStatement)) {
-                return null;
-            }
-            // The label is the format set's only name, so a FMT written without one is not a format
-            // set anything could reach.
-            Ims.MacroStatement statement = (Ims.MacroStatement) value;
-            return statement.isOperation("FMT") && !statement.getSimpleName().isEmpty() ?
-                    new FormatSet(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable FormatSet test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (!(value instanceof Ims.MacroStatement)) {
+				return null;
+			}
+			// The label is the format set's only name, so a FMT written without one is not a format
+			// set anything could reach.
+			Ims.MacroStatement statement = (Ims.MacroStatement) value;
+			return statement.isOperation("FMT") && !statement.getSimpleName().isEmpty() ?
+				new FormatSet(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "FMT " + getName().toUpperCase(Locale.ROOT);
-    }
+	@Override
+	public String toString() {
+		return "FMT " + getName().toUpperCase(Locale.ROOT);
+	}
 }

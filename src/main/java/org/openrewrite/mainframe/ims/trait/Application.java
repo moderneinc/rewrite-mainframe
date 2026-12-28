@@ -39,66 +39,66 @@ import java.util.Locale;
 @Value
 public class Application implements Trait<Ims.MacroStatement> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The PSB, from {@code PSB=}, or from {@code GPSB=} for a program that runs under the PSB IMS
-     * generates for it, which has the program's name.
-     */
-    public @Nullable String getPsbName() {
-        String psb = Operands.firstOf(getTree(), "PSB");
-        return psb == null ? Operands.firstOf(getTree(), "GPSB") : psb;
-    }
+	/**
+	 * The PSB, from {@code PSB=}, or from {@code GPSB=} for a program that runs under the PSB IMS
+	 * generates for it, which has the program's name.
+	 */
+	public @Nullable String getPsbName() {
+		String psb = Operands.firstOf(getTree(), "PSB");
+		return psb == null ? Operands.firstOf(getTree(), "GPSB") : psb;
+	}
 
-    /**
-     * How the program is run, from {@code PGMTYPE=}: {@code TP} for one the message region schedules,
-     * {@code BATCH} for one a job step runs.
-     */
-    public @Nullable String getProgramType() {
-        return Operands.firstOf(getTree(), "PGMTYPE");
-    }
+	/**
+	 * How the program is run, from {@code PGMTYPE=}: {@code TP} for one the message region schedules,
+	 * {@code BATCH} for one a job step runs.
+	 */
+	public @Nullable String getProgramType() {
+		return Operands.firstOf(getTree(), "PGMTYPE");
+	}
 
-    /**
-     * Whether the message region schedules the program, which is what decides where its masks begin.
-     */
-    public boolean isMessageDriven() {
-        return "TP".equalsIgnoreCase(getProgramType());
-    }
+	/**
+	 * Whether the message region schedules the program, which is what decides where its masks begin.
+	 */
+	public boolean isMessageDriven() {
+		return "TP".equalsIgnoreCase(getProgramType());
+	}
 
-    /**
-     * The transactions answered by this PSB, in the order they are written. A batch application has
-     * none: its job names the PSB itself.
-     */
-    public List<Transaction> getTransactions() {
-        List<Transaction> transactions = new ArrayList<>();
-        for (Statement statement : Definitions.withinApplication(cursor)) {
-            new Transaction.Matcher().get(new Cursor(cursor.getParentOrThrow(), statement))
-                    .ifPresent(transactions::add);
-        }
-        return transactions;
-    }
+	/**
+	 * The transactions answered by this PSB, in the order they are written. A batch application has
+	 * none: its job names the PSB itself.
+	 */
+	public List<Transaction> getTransactions() {
+		List<Transaction> transactions = new ArrayList<>();
+		for (Statement statement : Definitions.withinApplication(cursor)) {
+			new Transaction.Matcher().get(new Cursor(cursor.getParentOrThrow(), statement))
+				.ifPresent(transactions::add);
+		}
+		return transactions;
+	}
 
-    public int getLine() {
-        return Definitions.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Definitions.lineOf(cursor, getTree().getOperation());
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<Application> {
+	public static class Matcher extends SimpleTraitMatcher<Application> {
 
-        @Override
-        protected @Nullable Application test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (!(value instanceof Ims.MacroStatement)) {
-                return null;
-            }
-            Ims.MacroStatement statement = (Ims.MacroStatement) value;
-            return statement.isOperation("APPLCTN") && new Application(cursor).getPsbName() != null ?
-                    new Application(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable Application test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (!(value instanceof Ims.MacroStatement)) {
+				return null;
+			}
+			Ims.MacroStatement statement = (Ims.MacroStatement) value;
+			return statement.isOperation("APPLCTN") && new Application(cursor).getPsbName() != null ?
+				new Application(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        String psb = getPsbName();
-        return "APPLCTN " + (psb == null ? "" : psb.toUpperCase(Locale.ROOT));
-    }
+	@Override
+	public String toString() {
+		String psb = getPsbName();
+		return "APPLCTN " + (psb == null ? "" : psb.toUpperCase(Locale.ROOT));
+	}
 }

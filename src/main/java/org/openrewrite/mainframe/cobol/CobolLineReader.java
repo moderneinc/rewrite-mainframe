@@ -28,194 +28,204 @@ import static org.openrewrite.mainframe.cobol.CobolStringUtils.*;
  */
 public class CobolLineReader {
 
-    private static final List<String> triggersStart = Arrays.asList("AUTHOR", "INSTALLATION", "DATE-WRITTEN",
-            "DATE-COMPILED", "SECURITY", "REMARKS");
+	private static final List<String> triggersStart = Arrays.asList("AUTHOR", "INSTALLATION", "DATE-WRITTEN",
+		"DATE-COMPILED", "SECURITY", "REMARKS");
 
-    private static final List<String> triggersEnd = Arrays.asList("PROGRAM-ID", "AUTHOR", "INSTALLATION",
-            "DATE-WRITTEN", "DATE-COMPILED", "SECURITY", "REMARKS", "IDENTIFICATION", "ID", "ENVIRONMENT", "DATA",
-            "PROCEDURE", "END");
+	private static final List<String> triggersEnd = Arrays.asList("PROGRAM-ID", "AUTHOR", "INSTALLATION",
+		"DATE-WRITTEN", "DATE-COMPILED", "SECURITY", "REMARKS", "IDENTIFICATION", "ID", "ENVIRONMENT", "DATA",
+		"PROCEDURE", "END");
 
-    private static final int AREA_A_WIDTH = 4;
+	private static final int AREA_A_WIDTH = 4;
 
-    private boolean inCommentEntry = false;
+	private boolean inCommentEntry = false;
 
-    public String readLines(String source, CobolDialect cobolDialect, boolean debuggingLinesAreComments) {
-        int indicatorArea = cobolDialect.getColumns().getIndicatorArea();
-        int contentAreaAStart = cobolDialect.getColumns().getContentArea();
-        int contentAreaBEnd = cobolDialect.getColumns().getOtherArea();
+	public String readLines(String source, CobolDialect cobolDialect, boolean debuggingLinesAreComments) {
+		int indicatorArea = cobolDialect.getColumns().getIndicatorArea();
+		int contentAreaAStart = cobolDialect.getColumns().getContentArea();
+		int contentAreaBEnd = cobolDialect.getColumns().getOtherArea();
 
-        StringBuilder processedSource = new StringBuilder();
+		StringBuilder processedSource = new StringBuilder();
 
-        boolean inLiteralOrHexnumber = false;
-        int previousNewLineLength = 0;
-        int trailingWhitespaceLength = 0;
-        int cursor = 0;
-        Scanner scanner = new Scanner(source);
-        while (scanner.hasNextLine()) {
-            String line = scanner.nextLine();
+		boolean inLiteralOrHexnumber = false;
+		int previousNewLineLength = 0;
+		int trailingWhitespaceLength = 0;
+		int cursor = 0;
+		Scanner scanner = new Scanner(source);
+		while (scanner.hasNextLine()) {
+			String line = scanner.nextLine();
 
-            if (isSubstituteCharacter(line)) {
-                processedSource.append(line);
-                continue;
-            }
+			if (isSubstituteCharacter(line)) {
+				processedSource.append(line);
+				continue;
+			}
 
-            String indicator;
-            if (line.length() < indicatorArea + 1) {
-                indicator = "";
-            } else if (line.length() == indicatorArea + 1) {
-                indicator = line.substring(indicatorArea);
-            } else {
-                indicator = line.substring(indicatorArea, contentAreaAStart);
-            }
+			String indicator;
+			if (line.length() < indicatorArea + 1) {
+				indicator = "";
+			}
+			else if (line.length() == indicatorArea + 1) {
+				indicator = line.substring(indicatorArea);
+			}
+			else {
+				indicator = line.substring(indicatorArea, contentAreaAStart);
+			}
 
-            String contentArea;
-            int compilerOptions = compilerOptionsStart(line);
-            if (compilerOptions >= 0) {
-                // CBL and PROCESS may begin in the columns a sequence number would otherwise occupy.
-                indicator = "";
-                contentArea = line.substring(compilerOptions, Math.min(line.length(), contentAreaBEnd));
-            } else if (line.length() < contentAreaAStart + 1) {
-                contentArea = "";
-            } else if (line.length() == contentAreaAStart + 1) {
-                contentArea = line.substring(contentAreaAStart);
-            } else {
-                contentArea = line.substring(contentAreaAStart, Math.min(line.length(), contentAreaBEnd));
-            }
-            boolean isCommentLine = !indicator.isEmpty() &&
-                    (cobolDialect.getCommentIndicators().contains(indicator.charAt(0)) ||
-                            (debuggingLinesAreComments && DEBUGGING_INDICATORS.contains(indicator.charAt(0))));
+			String contentArea;
+			int compilerOptions = compilerOptionsStart(line);
+			if (compilerOptions >= 0) {
+				// CBL and PROCESS may begin in the columns a sequence number would otherwise occupy.
+				indicator = "";
+				contentArea = line.substring(compilerOptions, Math.min(line.length(), contentAreaBEnd));
+			}
+			else if (line.length() < contentAreaAStart + 1) {
+				contentArea = "";
+			}
+			else if (line.length() == contentAreaAStart + 1) {
+				contentArea = line.substring(contentAreaAStart);
+			}
+			else {
+				contentArea = line.substring(contentAreaAStart, Math.min(line.length(), contentAreaBEnd));
+			}
+			boolean isCommentLine = !indicator.isEmpty() &&
+				(cobolDialect.getCommentIndicators().contains(indicator.charAt(0)) ||
+					(debuggingLinesAreComments && DEBUGGING_INDICATORS.contains(indicator.charAt(0))));
 
-            if (!isCommentLine) {
-                int floatingComment = indexOfFloatingComment(contentArea);
-                if (floatingComment != -1) {
-                    contentArea = contentArea.substring(0, floatingComment);
-                }
-            }
+			if (!isCommentLine) {
+				int floatingComment = indexOfFloatingComment(contentArea);
+				if (floatingComment != -1) {
+					contentArea = contentArea.substring(0, floatingComment);
+				}
+			}
 
-            boolean isValidText = !(" ".equals(indicator) && contentArea.trim().isEmpty());
+			boolean isValidText = !(" ".equals(indicator) && contentArea.trim().isEmpty());
 
-            // A paragraph header belongs in area A, and generated code begins it past the area's first column.
-            String paragraph = beginsInAreaA(contentArea) ? trimLeadingWhitespace(contentArea) : contentArea;
-            if (inCommentEntry && !line.isEmpty()) {
-                if (startsWithTrigger(paragraph, triggersEnd) || trimLeadingWhitespace(contentArea).startsWith(">>")) {
-                    inCommentEntry = false;
-                } else {
-                    // Mark the comment entry.
-                    processedSource.append("*>CE ");
-                }
-            }
+			// A paragraph header belongs in area A, and generated code begins it past the area's first column.
+			String paragraph = beginsInAreaA(contentArea) ? trimLeadingWhitespace(contentArea) : contentArea;
+			if (inCommentEntry && !line.isEmpty()) {
+				if (startsWithTrigger(paragraph, triggersEnd) || trimLeadingWhitespace(contentArea).startsWith(">>")) {
+					inCommentEntry = false;
+				}
+				else {
+					// Mark the comment entry.
+					processedSource.append("*>CE ");
+				}
+			}
 
-            // Comment entries are a specific type of comment that occur in the Identification Division.
-            // Each comment entry needs to be marked uniquely to be recognized by the grammar.
-            if (!isCommentLine && startsWithTrigger(paragraph, triggersStart)) {
-                inCommentEntry = true;
-                int header = contentArea.length() - paragraph.length() + firstWordEnd(paragraph);
-                // Comment entries in older COBOL dialects may start in line with the paragraph start.
-                if (!isBlankFrom(contentArea, header)) {
-                    contentArea = contentArea.substring(0, header) + " *>CE " + contentArea.substring(header);
-                }
-            }
+			// Comment entries are a specific type of comment that occur in the Identification Division.
+			// Each comment entry needs to be marked uniquely to be recognized by the grammar.
+			if (!isCommentLine && startsWithTrigger(paragraph, triggersStart)) {
+				inCommentEntry = true;
+				int header = contentArea.length() - paragraph.length() + firstWordEnd(paragraph);
+				// Comment entries in older COBOL dialects may start in line with the paragraph start.
+				if (!isBlankFrom(contentArea, header)) {
+					contentArea = contentArea.substring(0, header) + " *>CE " + contentArea.substring(header);
+				}
+			}
 
-            if (!inCommentEntry && isCommentLine) {
-                // Mark in-line comments.
-                processedSource.append("*> ");
-            }
+			if (!inCommentEntry && isCommentLine) {
+				// Mark in-line comments.
+				processedSource.append("*> ");
+			}
 
-            if (isValidText) {
-                String trimmedContentArea = trimLeadingWhitespace(contentArea);
-                if ("-".equals(indicator)) {
-                    if (trimmedContentArea.startsWith("\"") || trimmedContentArea.startsWith("'")) {
-                        if (inLiteralOrHexnumber) {
-                            // Remove the previous newline character to concatenate the literal.
-                            processedSource.delete(processedSource.length() - previousNewLineLength, processedSource.length());
-                            // Remove the leading delimiter.
-                            trimmedContentArea = trimLeadingChar(trimmedContentArea);
-                        } else {
-                            inLiteralOrHexnumber = true;
-                        }
-                    } else {
-                        // Remove the previous newline character to concatenate the literal.
-                        processedSource.delete(processedSource.length() - previousNewLineLength, processedSource.length());
+			if (isValidText) {
+				String trimmedContentArea = trimLeadingWhitespace(contentArea);
+				if ("-".equals(indicator)) {
+					if (trimmedContentArea.startsWith("\"") || trimmedContentArea.startsWith("'")) {
+						if (inLiteralOrHexnumber) {
+							// Remove the previous newline character to concatenate the literal.
+							processedSource.delete(processedSource.length() - previousNewLineLength, processedSource.length());
+							// Remove the leading delimiter.
+							trimmedContentArea = trimLeadingChar(trimmedContentArea);
+						}
+						else {
+							inLiteralOrHexnumber = true;
+						}
+					}
+					else {
+						// Remove the previous newline character to concatenate the literal.
+						processedSource.delete(processedSource.length() - previousNewLineLength, processedSource.length());
 
-                        // Remove trailing whitespace to concatenate the word or identifier.
-                        processedSource.delete(processedSource.length() - trailingWhitespaceLength, processedSource.length());
-                        inLiteralOrHexnumber = startOfLiteralOrHexNumber(trimmedContentArea);
-                    }
-                    processedSource.append(trimmedContentArea);
-                } else {
-                    inLiteralOrHexnumber = startOfLiteralOrHexNumber(trimmedContentArea);
-                    processedSource.append(contentArea);
-                }
-            }
+						// Remove trailing whitespace to concatenate the word or identifier.
+						processedSource.delete(processedSource.length() - trailingWhitespaceLength, processedSource.length());
+						inLiteralOrHexnumber = startOfLiteralOrHexNumber(trimmedContentArea);
+					}
+					processedSource.append(trimmedContentArea);
+				}
+				else {
+					inLiteralOrHexnumber = startOfLiteralOrHexNumber(trimmedContentArea);
+					processedSource.append(contentArea);
+				}
+			}
 
-            cursor += line.length();
-            trailingWhitespaceLength = trailingWhitespaceLength(contentArea);
-            String endOfLine = source.startsWith("\r\n", cursor) ? "\r\n" :
-                    source.startsWith("\n", cursor) ? "\n" : null;
-            previousNewLineLength = endOfLine == null ? 0 : endOfLine.length();
+			cursor += line.length();
+			trailingWhitespaceLength = trailingWhitespaceLength(contentArea);
+			String endOfLine = source.startsWith("\r\n", cursor) ? "\r\n" :
+				source.startsWith("\n", cursor) ? "\n" : null;
+			previousNewLineLength = endOfLine == null ? 0 : endOfLine.length();
 
-            if (endOfLine != null) {
-                cursor += endOfLine.length();
-                if (inCommentEntry || isValidText) {
-                    processedSource.append(endOfLine);
-                }
-            }
-        }
-        return processedSource.toString();
-    }
+			if (endOfLine != null) {
+				cursor += endOfLine.length();
+				if (inCommentEntry || isValidText) {
+					processedSource.append(endOfLine);
+				}
+			}
+		}
+		return processedSource.toString();
+	}
 
-    /**
-     * Detect whether the previous content area may be continued as a literal or hex number.
-     */
-    private static boolean startOfLiteralOrHexNumber(String contentArea) {
-        int ticks = 0;
-        int quotes = 0;
+	/**
+	 * Detect whether the previous content area may be continued as a literal or hex number.
+	 */
+	private static boolean startOfLiteralOrHexNumber(String contentArea) {
+		int ticks = 0;
+		int quotes = 0;
 
-        for (int i = 0; i < contentArea.length(); i++) {
-            char c = contentArea.charAt(i);
-            if (c == '\'') {
-                ticks++;
-            } else if (c == '"') {
-                quotes++;
-            }
-        }
-        return ticks % 2 != 0 || quotes % 2 != 0 || contentArea.endsWith("'") || contentArea.endsWith("\"");
-    }
+		for (int i = 0; i < contentArea.length(); i++) {
+			char c = contentArea.charAt(i);
+			if (c == '\'') {
+				ticks++;
+			}
+			else if (c == '"') {
+				quotes++;
+			}
+		}
+		return ticks % 2 != 0 || quotes % 2 != 0 || contentArea.endsWith("'") || contentArea.endsWith("\"");
+	}
 
-    /**
-     * Whether the first word is in area A, the four columns the content area opens with. Text in
-     * area B may begin with {@code PROCEDURE} or {@code IDENTIFICATION} and still be a comment entry.
-     */
-    private static boolean beginsInAreaA(String contentArea) {
-        return leadingWhitespaceLength(contentArea) < AREA_A_WIDTH;
-    }
+	/**
+	 * Whether the first word is in area A, the four columns the content area opens with. Text in
+	 * area B may begin with {@code PROCEDURE} or {@code IDENTIFICATION} and still be a comment entry.
+	 */
+	private static boolean beginsInAreaA(String contentArea) {
+		return leadingWhitespaceLength(contentArea) < AREA_A_WIDTH;
+	}
 
-    private static int firstWordEnd(String line) {
-        int i = 0;
-        while (i < line.length() && !Character.isWhitespace(line.charAt(i))) {
-            i++;
-        }
-        return i;
-    }
+	private static int firstWordEnd(String line) {
+		int i = 0;
+		while (i < line.length() && !Character.isWhitespace(line.charAt(i))) {
+			i++;
+		}
+		return i;
+	}
 
-    private static boolean isBlankFrom(String text, int index) {
-        for (int i = index; i < text.length(); i++) {
-            if (text.charAt(i) > ' ') {
-                return false;
-            }
-        }
-        return true;
-    }
+	private static boolean isBlankFrom(String text, int index) {
+		for (int i = index; i < text.length(); i++) {
+			if (text.charAt(i) > ' ') {
+				return false;
+			}
+		}
+		return true;
+	}
 
-    private static boolean startsWithTrigger(String line, List<String> triggers) {
-        int wordEnd = firstWordEnd(line);
-        for (String trigger : triggers) {
-            int length = trigger.length();
-            if (line.regionMatches(true, 0, trigger, 0, length) &&
-                (wordEnd == length || wordEnd > length && line.charAt(length) == '.')) {
-                return true;
-            }
-        }
-        return false;
-    }
+	private static boolean startsWithTrigger(String line, List<String> triggers) {
+		int wordEnd = firstWordEnd(line);
+		for (String trigger : triggers) {
+			int length = trigger.length();
+			if (line.regionMatches(true, 0, trigger, 0, length) &&
+				(wordEnd == length || wordEnd > length && line.charAt(length) == '.')) {
+				return true;
+			}
+		}
+		return false;
+	}
 }

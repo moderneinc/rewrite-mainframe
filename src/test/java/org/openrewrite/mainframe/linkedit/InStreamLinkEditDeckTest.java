@@ -24,100 +24,100 @@ import static org.openrewrite.mainframe.jcl.Assertions.jcl;
 
 class InStreamLinkEditDeckTest implements RewriteTest {
 
-    @Test
-    void deckWrittenInAJob() {
-        rewriteRun(
-          jcl(
-            """
-              //CICSASM  JOB (),CLASS=A
-              //ASM      EXEC DFHEITAL
-              //LKED.SYSIN   DD *
-               INCLUDE SYSLIB(DFHEAI)
-               ENTRY DFH$PCPE
-               NAME  DFH$PCPE(R)
-              /*
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                var decks = InStreamLinkEditDeck.of(cu);
-                assertThat(decks).hasSize(1);
-                assertThat(decks.getFirst().getDdName()).isEqualTo("SYSIN");
-                assertThat(decks.getFirst().getLine()).isEqualTo(4);
+	@Test
+	void deckWrittenInAJob() {
+		rewriteRun(
+			jcl(
+				"""
+					//CICSASM  JOB (),CLASS=A
+					//ASM      EXEC DFHEITAL
+					//LKED.SYSIN   DD *
+					 INCLUDE SYSLIB(DFHEAI)
+					 ENTRY DFH$PCPE
+					 NAME  DFH$PCPE(R)
+					/*
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					var decks = InStreamLinkEditDeck.of(cu);
+					assertThat(decks).hasSize(1);
+					assertThat(decks.getFirst().getDdName()).isEqualTo("SYSIN");
+					assertThat(decks.getFirst().getLine()).isEqualTo(4);
 
-                LinkEditDeck deck = new LinkEditDeck.Matcher().require(decks.getFirst().getDeck(), null);
-                assertThat(deck.getModule().getText()).isEqualTo("DFH$PCPE");
-                assertThat(deck.getEntry().getText()).isEqualTo("DFH$PCPE");
-                // The deck's own lines are counted from its first card; the job says where that is.
-                assertThat(deck.getModule().getLine()).isEqualTo(3);
-            })
-          )
-        );
-    }
+					LinkEditDeck deck = new LinkEditDeck.Matcher().require(decks.getFirst().getDeck(), null);
+					assertThat(deck.getModule().getText()).isEqualTo("DFH$PCPE");
+					assertThat(deck.getEntry().getText()).isEqualTo("DFH$PCPE");
+					// The deck's own lines are counted from its first card; the job says where that is.
+					assertThat(deck.getModule().getLine()).isEqualTo(3);
+				})
+			)
+		);
+	}
 
-    /// The binder reads its control statements from `SYSLIN`, which is also where the object deck
-    /// comes from, so a job may write them there rather than on the `SYSIN` a compile-and-link
-    /// procedure concatenates to it.
-    @Test
-    void deckWrittenOnSyslin() {
-        rewriteRun(
-          jcl(
-            """
-              //LINKU020 JOB (),CLASS=A
-              //LKED     EXEC PGM=IEWL,PARM='LIST,MAP,RENT'
-              //SYSLMOD  DD DSN=CLM.PROD.LOADLIB,DISP=SHR
-              //SYSLIN   DD *
-                INCLUDE OBJLIB(CLMU020)
-                ENTRY CLMU020
-                ALIAS CLMRESV
-                NAME CLMU020(R)
-              /*
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                var decks = InStreamLinkEditDeck.of(cu);
-                assertThat(decks).hasSize(1);
-                assertThat(decks.getFirst().getDdName()).isEqualTo("SYSLIN");
+	/// The binder reads its control statements from `SYSLIN`, which is also where the object deck
+	// comes from, so a job may write them there rather than on the `SYSIN` a compile-and-link
+	// procedure concatenates to it.
+	@Test
+	void deckWrittenOnSyslin() {
+		rewriteRun(
+			jcl(
+				"""
+					//LINKU020 JOB (),CLASS=A
+					//LKED     EXEC PGM=IEWL,PARM='LIST,MAP,RENT'
+					//SYSLMOD  DD DSN=CLM.PROD.LOADLIB,DISP=SHR
+					//SYSLIN   DD *
+					  INCLUDE OBJLIB(CLMU020)
+					  ENTRY CLMU020
+					  ALIAS CLMRESV
+					  NAME CLMU020(R)
+					/*
+					""",
+				spec -> spec.afterRecipe(cu -> {
+					var decks = InStreamLinkEditDeck.of(cu);
+					assertThat(decks).hasSize(1);
+					assertThat(decks.getFirst().getDdName()).isEqualTo("SYSLIN");
 
-                LinkEditDeck deck = new LinkEditDeck.Matcher().require(decks.getFirst().getDeck(), null);
-                assertThat(deck.getIncludes()).singleElement().satisfies(include ->
-                  assertThat(include.getMember()).isEqualTo("CLMU020"));
-                assertThat(deck.getAliases()).extracting(LinkEditDeck.Name::getText).containsExactly("CLMRESV");
-            })
-          )
-        );
-    }
+					LinkEditDeck deck = new LinkEditDeck.Matcher().require(decks.getFirst().getDeck(), null);
+					assertThat(deck.getIncludes()).singleElement().satisfies(include ->
+						assertThat(include.getMember()).isEqualTo("CLMU020"));
+					assertThat(deck.getAliases()).extracting(LinkEditDeck.Name::getText).containsExactly("CLMRESV");
+				})
+			)
+		);
+	}
 
-    /// A step that reads its cards from a `LINKLIB` member writes nothing in the job, so the job
-    /// has no deck of its own to read.
-    @Test
-    void cardsReadFromAMemberAreNotWrittenInTheJob() {
-        rewriteRun(
-          jcl(
-            """
-              //CLMCMPB  JOB (CLM,PROD),'COMPILE CLAIMS BATCH',CLASS=A
-              //CMPB010  EXEC CLMCLB,MEM=CLMB010,HLQ=&HLQ
-              //LKED.SYSIN DD DISP=SHR,DSN=&HLQ..LINKLIB(CLMB010)
-              //
-              """,
-            spec -> spec.afterRecipe(cu -> assertThat(InStreamLinkEditDeck.of(cu)).isEmpty())
-          )
-        );
-    }
+	/// A step that reads its cards from a `LINKLIB` member writes nothing in the job, so the job
+	// has no deck of its own to read.
+	@Test
+	void cardsReadFromAMemberAreNotWrittenInTheJob() {
+		rewriteRun(
+			jcl(
+				"""
+					//CLMCMPB  JOB (CLM,PROD),'COMPILE CLAIMS BATCH',CLASS=A
+					//CMPB010  EXEC CLMCLB,MEM=CLMB010,HLQ=&HLQ
+					//LKED.SYSIN DD DISP=SHR,DSN=&HLQ..LINKLIB(CLMB010)
+					//
+					""",
+				spec -> spec.afterRecipe(cu -> assertThat(InStreamLinkEditDeck.of(cu)).isEmpty())
+			)
+		);
+	}
 
-    /// A `SYSIN` holds whatever the step reading it wants, so a deck is taken by what it says
-    /// rather than by the DD it was written under.
-    @Test
-    void streamThatLinksNothingIsNotADeck() {
-        rewriteRun(
-          jcl(
-            """
-              //SORTCLM JOB (),CLASS=A
-              //SORT    EXEC PGM=SORT
-              //SYSIN   DD *
-                SORT FIELDS=(53,4,CH,A)
-                INCLUDE COND=(57,1,CH,EQ,C'O')
-              /*
-              """,
-            spec -> spec.afterRecipe(cu -> assertThat(InStreamLinkEditDeck.of(cu)).isEmpty())
-          )
-        );
-    }
+	/// A `SYSIN` holds whatever the step reading it wants, so a deck is taken by what it says
+	// rather than by the DD it was written under.
+	@Test
+	void streamThatLinksNothingIsNotADeck() {
+		rewriteRun(
+			jcl(
+				"""
+					//SORTCLM JOB (),CLASS=A
+					//SORT    EXEC PGM=SORT
+					//SYSIN   DD *
+					  SORT FIELDS=(53,4,CH,A)
+					  INCLUDE COND=(57,1,CH,EQ,C'O')
+					/*
+					""",
+				spec -> spec.afterRecipe(cu -> assertThat(InStreamLinkEditDeck.of(cu)).isEmpty())
+			)
+		);
+	}
 }

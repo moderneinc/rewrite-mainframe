@@ -41,105 +41,105 @@ import static java.util.Collections.emptyList;
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class Db2Container<T> {
-    private transient Padding<T> padding;
+	private transient Padding<T> padding;
 
-    private static final Db2Container<?> EMPTY =
-            new Db2Container<>(Space.EMPTY, emptyList(), Markers.EMPTY);
+	private static final Db2Container<?> EMPTY =
+		new Db2Container<>(Space.EMPTY, emptyList(), Markers.EMPTY);
 
-    /**
-     * What sits between the keyword that introduces the list and its opening bracket.
-     */
-    @Getter
-    private final Space before;
+	/**
+	 * What sits between the keyword that introduces the list and its opening bracket.
+	 */
+	@Getter
+	private final Space before;
 
-    private final List<Db2RightPadded<T>> elements;
+	private final List<Db2RightPadded<T>> elements;
 
-    @Getter
-    private final Markers markers;
+	@Getter
+	private final Markers markers;
 
-    public static <T> Db2Container<T> build(List<Db2RightPadded<T>> elements) {
-        return build(Space.EMPTY, elements, Markers.EMPTY);
-    }
+	public static <T> Db2Container<T> build(List<Db2RightPadded<T>> elements) {
+		return build(Space.EMPTY, elements, Markers.EMPTY);
+	}
 
-    @JsonCreator
-    public static <T> Db2Container<T> build(Space before, List<Db2RightPadded<T>> elements, Markers markers) {
-        return before.isEmpty() && elements.isEmpty() ? empty() :
-                new Db2Container<>(before, elements, markers);
-    }
+	@JsonCreator
+	public static <T> Db2Container<T> build(Space before, List<Db2RightPadded<T>> elements, Markers markers) {
+		return before.isEmpty() && elements.isEmpty() ? empty() :
+			new Db2Container<>(before, elements, markers);
+	}
 
-    @SuppressWarnings("unchecked")
-    public static <T> Db2Container<T> empty() {
-        return (Db2Container<T>) EMPTY;
-    }
+	@SuppressWarnings("unchecked")
+	public static <T> Db2Container<T> empty() {
+		return (Db2Container<T>) EMPTY;
+	}
 
-    public Db2Container<T> withBefore(Space before) {
-        return this.before == before ? this : build(before, elements, markers);
-    }
+	public Db2Container<T> withBefore(Space before) {
+		return this.before == before ? this : build(before, elements, markers);
+	}
 
-    public Db2Container<T> withMarkers(Markers markers) {
-        return this.markers == markers ? this : build(before, elements, markers);
-    }
+	public Db2Container<T> withMarkers(Markers markers) {
+		return this.markers == markers ? this : build(before, elements, markers);
+	}
 
-    public List<T> getElements() {
-        return Db2RightPadded.getElements(elements);
-    }
+	public List<T> getElements() {
+		return Db2RightPadded.getElements(elements);
+	}
 
-    public Db2Container<T> withElements(List<T> elements) {
-        return getPadding().withElements(Db2RightPadded.withElements(this.elements, elements));
-    }
+	public Db2Container<T> withElements(List<T> elements) {
+		return getPadding().withElements(Db2RightPadded.withElements(this.elements, elements));
+	}
 
-    public Db2Container<T> map(UnaryOperator<T> map) {
-        return getPadding().withElements(ListUtils.map(elements, e -> e.map(map)));
-    }
+	public Db2Container<T> map(UnaryOperator<T> map) {
+		return getPadding().withElements(ListUtils.map(elements, e -> e.map(map)));
+	}
 
-    public boolean isEmpty() {
-        return elements.isEmpty();
-    }
+	public boolean isEmpty() {
+		return elements.isEmpty();
+	}
 
-    /**
-     * The space in front of the closing bracket, which is where a list written over several lines
-     * keeps the indentation of the line the bracket sits on.
-     */
-    public Space getLastSpace() {
-        return elements.isEmpty() ? Space.EMPTY : elements.get(elements.size() - 1).getAfter();
-    }
+	/**
+	 * The space in front of the closing bracket, which is where a list written over several lines
+	 * keeps the indentation of the line the bracket sits on.
+	 */
+	public Space getLastSpace() {
+		return elements.isEmpty() ? Space.EMPTY : elements.get(elements.size() - 1).getAfter();
+	}
 
-    public Db2Container<T> withLastSpace(Space after) {
-        return getPadding().withElements(ListUtils.mapLast(elements, e -> e.withAfter(after)));
-    }
+	public Db2Container<T> withLastSpace(Space after) {
+		return getPadding().withElements(ListUtils.mapLast(elements, e -> e.withAfter(after)));
+	}
 
-    public Padding<T> getPadding() {
-        if (padding == null) {
-            padding = new Padding<>(this);
-        }
-        return padding;
-    }
+	public Padding<T> getPadding() {
+		if (padding == null) {
+			padding = new Padding<>(this);
+		}
+		return padding;
+	}
 
-    @RequiredArgsConstructor
-    public static class Padding<T> {
-        private final Db2Container<T> container;
+	@RequiredArgsConstructor
+	public static class Padding<T> {
+		private final Db2Container<T> container;
 
-        public List<Db2RightPadded<T>> getElements() {
-            return container.elements;
-        }
+		public List<Db2RightPadded<T>> getElements() {
+			return container.elements;
+		}
 
-        public Db2Container<T> withElements(List<Db2RightPadded<T>> elements) {
-            return container.elements == elements ? container :
-                    build(container.before, elements, container.markers);
-        }
-    }
+		public Db2Container<T> withElements(List<Db2RightPadded<T>> elements) {
+			return container.elements == elements ? container :
+				build(container.before, elements, container.markers);
+		}
+	}
 
-    public static <T> @Nullable Db2Container<T> withElementsNullable(@Nullable Db2Container<T> before,
-                                                                    @Nullable List<T> elements) {
-        if (elements == null || elements.isEmpty()) {
-            return null;
-        }
-        return before == null ? build(Db2RightPadded.withElements(emptyList(), elements)) :
-                before.withElements(elements);
-    }
+	public static <T> @Nullable Db2Container<T> withElementsNullable(@Nullable Db2Container<T> before,
+		@Nullable List<T> elements) {
+		if (elements == null || elements.isEmpty()) {
+			return null;
+		}
+		return before == null ? build(Db2RightPadded.withElements(emptyList(), elements)) :
+			before.withElements(elements);
+	}
 
-    @Override
-    public String toString() {
-        return "Db2Container(before=" + before + ", elementCount=" + elements.size() + ')';
-    }
+	@Override
+	public String toString() {
+		return "Db2Container(before=" + before + ", elementCount=" + elements.size() + ')';
+	}
 }

@@ -35,96 +35,96 @@ import java.util.Locale;
 @Value
 public class CalendarReference implements Trait<ControlM> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    Kind kind;
+	Kind kind;
 
-    /**
-     * What the calendar decides.
-     */
-    public enum Kind {
-        /**
-         * {@code CONFCAL}: the days the job may run on at all. A day the calendar does not have is a
-         * day the job is dropped or shifted, whatever else the definition says.
-         */
-        CONFIRMATION,
-        /**
-         * {@code DAYSCAL}, the panel's {@code DCAL}: which of the month days written apply.
-         */
-        DAYS,
-        /**
-         * {@code WEEKSCAL}, the panel's {@code WCAL}: which of the weekdays written apply.
-         */
-        WEEK
-    }
+	/**
+	 * What the calendar decides.
+	 */
+	public enum Kind {
+		/**
+		 * {@code CONFCAL}: the days the job may run on at all. A day the calendar does not have is a
+		 * day the job is dropped or shifted, whatever else the definition says.
+		 */
+		CONFIRMATION,
+		/**
+		 * {@code DAYSCAL}, the panel's {@code DCAL}: which of the month days written apply.
+		 */
+		DAYS,
+		/**
+		 * {@code WEEKSCAL}, the panel's {@code WCAL}: which of the weekdays written apply.
+		 */
+		WEEK
+	}
 
-    /**
-     * The name of the calendar, which is the name a {@code DEFCAL} export defines it under.
-     */
-    public String getCalendar() {
-        Object value = cursor.getValue();
-        if (value instanceof ControlM.Attribute) {
-            return ((ControlM.Attribute) value).getValueText();
-        }
-        ControlM.Word named = valueAfter(cursor);
-        return named == null ? "" : named.getText();
-    }
+	/**
+	 * The name of the calendar, which is the name a {@code DEFCAL} export defines it under.
+	 */
+	public String getCalendar() {
+		Object value = cursor.getValue();
+		if (value instanceof ControlM.Attribute) {
+			return ((ControlM.Attribute) value).getValueText();
+		}
+		ControlM.Word named = valueAfter(cursor);
+		return named == null ? "" : named.getText();
+	}
 
-    private static @Nullable Kind kindOf(String field) {
-        switch (field.toUpperCase(Locale.ROOT)) {
-            case "CONFCAL":
-                return Kind.CONFIRMATION;
-            case "DAYSCAL":
-            case "DCAL":
-                return Kind.DAYS;
-            case "WEEKSCAL":
-            case "WCAL":
-                return Kind.WEEK;
-            default:
-                return null;
-        }
-    }
+	private static @Nullable Kind kindOf(String field) {
+		switch (field.toUpperCase(Locale.ROOT)) {
+			case "CONFCAL":
+				return Kind.CONFIRMATION;
+			case "DAYSCAL":
+			case "DCAL":
+				return Kind.DAYS;
+			case "WEEKSCAL":
+			case "WCAL":
+				return Kind.WEEK;
+			default:
+				return null;
+		}
+	}
 
-    /**
-     * The word written after a panel field, or null when the field is empty and the next word on the
-     * line is the name of the field that follows it.
-     */
-    private static ControlM.@Nullable Word valueAfter(Cursor cursor) {
-        Cursor parent = cursor.getParent();
-        if (parent == null || !(parent.getValue() instanceof ControlM.Line) ||
-            parent.getParent() == null || !(parent.getParent().getValue() instanceof ControlM.ScheduleSection)) {
-            return null;
-        }
-        List<ControlM> words = ((ControlM.Line) parent.getValue()).getParameters();
-        int at = words.indexOf(cursor.getValue());
-        if (at < 0 || at + 1 >= words.size() || !(words.get(at + 1) instanceof ControlM.Word)) {
-            return null;
-        }
-        ControlM.Word next = (ControlM.Word) words.get(at + 1);
-        return Schedules.isScheduleField(next.getText()) ? null : next;
-    }
+	/**
+	 * The word written after a panel field, or null when the field is empty and the next word on the
+	 * line is the name of the field that follows it.
+	 */
+	private static ControlM.@Nullable Word valueAfter(Cursor cursor) {
+		Cursor parent = cursor.getParent();
+		if (parent == null || !(parent.getValue() instanceof ControlM.Line) ||
+			parent.getParent() == null || !(parent.getParent().getValue() instanceof ControlM.ScheduleSection)) {
+			return null;
+		}
+		List<ControlM> words = ((ControlM.Line) parent.getValue()).getParameters();
+		int at = words.indexOf(cursor.getValue());
+		if (at < 0 || at + 1 >= words.size() || !(words.get(at + 1) instanceof ControlM.Word)) {
+			return null;
+		}
+		ControlM.Word next = (ControlM.Word) words.get(at + 1);
+		return Schedules.isScheduleField(next.getText()) ? null : next;
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<CalendarReference> {
+	public static class Matcher extends SimpleTraitMatcher<CalendarReference> {
 
-        @Override
-        protected @Nullable CalendarReference test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (value instanceof ControlM.Attribute) {
-                ControlM.Attribute attribute = (ControlM.Attribute) value;
-                Kind kind = kindOf(attribute.getName());
-                return kind == null || attribute.getValueText().isEmpty() ?
-                        null : new CalendarReference(cursor, kind);
-            }
-            if (!(value instanceof ControlM.Word)) {
-                return null;
-            }
-            Kind kind = kindOf(((ControlM.Word) value).getText());
-            return kind == null || valueAfter(cursor) == null ? null : new CalendarReference(cursor, kind);
-        }
-    }
+		@Override
+		protected @Nullable CalendarReference test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (value instanceof ControlM.Attribute) {
+				ControlM.Attribute attribute = (ControlM.Attribute) value;
+				Kind kind = kindOf(attribute.getName());
+				return kind == null || attribute.getValueText().isEmpty() ?
+					null : new CalendarReference(cursor, kind);
+			}
+			if (!(value instanceof ControlM.Word)) {
+				return null;
+			}
+			Kind kind = kindOf(((ControlM.Word) value).getText());
+			return kind == null || valueAfter(cursor) == null ? null : new CalendarReference(cursor, kind);
+		}
+	}
 
-    @Override
-    public String toString() {
-        return kind + " CALENDAR " + getCalendar();
-    }
+	@Override
+	public String toString() {
+		return kind + " CALENDAR " + getCalendar();
+	}
 }

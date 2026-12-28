@@ -36,55 +36,55 @@ import java.util.Locale;
 @Value
 public class IndexField implements Trait<Ims.MacroStatement> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    public String getName() {
-        String name = Operands.firstOf(getTree(), "NAME");
-        return name == null ? "" : name;
-    }
+	public String getName() {
+		String name = Operands.firstOf(getTree(), "NAME");
+		return name == null ? "" : name;
+	}
 
-    /**
-     * The fields of the indexed segment the index key is built from, from {@code SRCH=}.
-     */
-    public List<String> getSearchFields() {
-        return Operands.listOf(getTree(), "SRCH");
-    }
+	/**
+	 * The fields of the indexed segment the index key is built from, from {@code SRCH=}.
+	 */
+	public List<String> getSearchFields() {
+		return Operands.listOf(getTree(), "SRCH");
+	}
 
-    /**
-     * The fields appended to the key to tell duplicates apart, from {@code SUBSEQ=}.
-     */
-    public List<String> getSubsequenceFields() {
-        return Operands.listOf(getTree(), "SUBSEQ");
-    }
+	/**
+	 * The fields appended to the key to tell duplicates apart, from {@code SUBSEQ=}.
+	 */
+	public List<String> getSubsequenceFields() {
+		return Operands.listOf(getTree(), "SUBSEQ");
+	}
 
-    public @Nullable Segment getSegment() {
-        return Definitions.segmentOf(cursor);
-    }
+	public @Nullable Segment getSegment() {
+		return Definitions.segmentOf(cursor);
+	}
 
-    public @Nullable Database getDatabase() {
-        return Definitions.databaseOf(cursor);
-    }
+	public @Nullable Database getDatabase() {
+		return Definitions.databaseOf(cursor);
+	}
 
-    public int getLine() {
-        return Definitions.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Definitions.lineOf(cursor, getTree().getOperation());
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<IndexField> {
+	public static class Matcher extends SimpleTraitMatcher<IndexField> {
 
-        @Override
-        protected @Nullable IndexField test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (!(value instanceof Ims.MacroStatement)) {
-                return null;
-            }
-            Ims.MacroStatement statement = (Ims.MacroStatement) value;
-            return statement.isOperation("XDFLD") && Operands.firstOf(statement, "NAME") != null ?
-                    new IndexField(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable IndexField test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (!(value instanceof Ims.MacroStatement)) {
+				return null;
+			}
+			Ims.MacroStatement statement = (Ims.MacroStatement) value;
+			return statement.isOperation("XDFLD") && Operands.firstOf(statement, "NAME") != null ?
+				new IndexField(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "XDFLD " + getName().toUpperCase(Locale.ROOT);
-    }
+	@Override
+	public String toString() {
+		return "XDFLD " + getName().toUpperCase(Locale.ROOT);
+	}
 }

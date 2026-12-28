@@ -27,78 +27,78 @@ import org.openrewrite.marker.Markers;
 import java.util.function.UnaryOperator;
 
 public class SortPrinter<P> extends SortVisitor<PrintOutputCapture<P>> {
-    public static final UnaryOperator<String> SORT_MARKER_WRAPPER =
-            out -> "~~" + out + (out.isEmpty() ? "" : "~~") + ">";
+	public static final UnaryOperator<String> SORT_MARKER_WRAPPER =
+		out -> "~~" + out + (out.isEmpty() ? "" : "~~") + ">";
 
-    @Override
-    public Sort visitCompilationUnit(Sort.CompilationUnit cu, PrintOutputCapture<P> p) {
-        beforeSyntax(cu, Space.Location.COMPILATION_UNIT_PREFIX, p);
-        visit(cu.getStatements(), p);
-        afterSyntax(cu, p);
-        visitSpace(cu.getEof(), Space.Location.COMPILATION_UNIT_EOF, p);
-        return cu;
-    }
+	@Override
+	public Sort visitCompilationUnit(Sort.CompilationUnit cu, PrintOutputCapture<P> p) {
+		beforeSyntax(cu, Space.Location.COMPILATION_UNIT_PREFIX, p);
+		visit(cu.getStatements(), p);
+		afterSyntax(cu, p);
+		visitSpace(cu.getEof(), Space.Location.COMPILATION_UNIT_EOF, p);
+		return cu;
+	}
 
-    @Override
-    public Sort visitControlStatement(Sort.ControlStatement statement, PrintOutputCapture<P> p) {
-        beforeSyntax(statement, Space.Location.CONTROL_STATEMENT_PREFIX, p);
-        visit(statement.getOperator(), p);
-        for (Sort operand : statement.getOperands()) {
-            visit(operand, p);
-        }
-        afterSyntax(statement, p);
-        return statement;
-    }
+	@Override
+	public Sort visitControlStatement(Sort.ControlStatement statement, PrintOutputCapture<P> p) {
+		beforeSyntax(statement, Space.Location.CONTROL_STATEMENT_PREFIX, p);
+		visit(statement.getOperator(), p);
+		for (Sort operand : statement.getOperands()) {
+			visit(operand, p);
+		}
+		afterSyntax(statement, p);
+		return statement;
+	}
 
-    @Override
-    public Sort visitOperand(Sort.Operand operand, PrintOutputCapture<P> p) {
-        beforeSyntax(operand, Space.Location.OPERAND_PREFIX, p);
-        visit(operand.getKeyword(), p);
-        for (Sort.Word word : operand.getValue()) {
-            visit(word, p);
-        }
-        afterSyntax(operand, p);
-        return operand;
-    }
+	@Override
+	public Sort visitOperand(Sort.Operand operand, PrintOutputCapture<P> p) {
+		beforeSyntax(operand, Space.Location.OPERAND_PREFIX, p);
+		visit(operand.getKeyword(), p);
+		for (Sort.Word word : operand.getValue()) {
+			visit(word, p);
+		}
+		afterSyntax(operand, p);
+		return operand;
+	}
 
-    @Override
-    public Sort visitWord(Sort.Word word, PrintOutputCapture<P> p) {
-        beforeSyntax(word, Space.Location.WORD_PREFIX, p);
-        p.append(word.getText());
-        afterSyntax(word, p);
-        return word;
-    }
+	@Override
+	public Sort visitWord(Sort.Word word, PrintOutputCapture<P> p) {
+		beforeSyntax(word, Space.Location.WORD_PREFIX, p);
+		p.append(word.getText());
+		afterSyntax(word, p);
+		return word;
+	}
 
-    @Override
-    public Space visitSpace(Space space, Space.Location location, PrintOutputCapture<P> p) {
-        p.append(space.getWhitespace());
-        return space;
-    }
+	@Override
+	public Space visitSpace(Space space, Space.Location location, PrintOutputCapture<P> p) {
+		p.append(space.getWhitespace());
+		return space;
+	}
 
-    protected void beforeSyntax(Sort s, Space.Location loc, PrintOutputCapture<P> p) {
-        beforeSyntax(s.getPrefix(), s.getMarkers(), loc, p);
-    }
+	protected void beforeSyntax(Sort s, Space.Location loc, PrintOutputCapture<P> p) {
+		beforeSyntax(s.getPrefix(), s.getMarkers(), loc, p);
+	}
 
-    protected void beforeSyntax(Space prefix, Markers markers, Space.@Nullable Location loc, PrintOutputCapture<P> p) {
-        for (Marker marker : markers.getMarkers()) {
-            p.out.append(p.getMarkerPrinter().beforePrefix(marker, new Cursor(getCursor(), marker), SORT_MARKER_WRAPPER));
-        }
-        if (loc != null) {
-            visitSpace(prefix, loc, p);
-        }
-        visitMarkers(markers, p);
-        for (Marker marker : markers.getMarkers()) {
-            p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(getCursor(), marker), SORT_MARKER_WRAPPER));
-        }
-    }
+	protected void beforeSyntax(Space prefix, Markers markers, Space.@Nullable Location loc, PrintOutputCapture<P> p) {
+		for (Marker marker : markers.getMarkers()) {
+			p.out.append(p.getMarkerPrinter().beforePrefix(marker, new Cursor(getCursor(), marker), SORT_MARKER_WRAPPER));
+		}
+		if (loc != null) {
+			visitSpace(prefix, loc, p);
+		}
+		visitMarkers(markers, p);
+		for (Marker marker : markers.getMarkers()) {
+			p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(getCursor(), marker), SORT_MARKER_WRAPPER));
+		}
+	}
 
-    protected void afterSyntax(Sort s, PrintOutputCapture<P> p) {
-        afterSyntax(s.getMarkers(), p);
-    }
+	protected void afterSyntax(Sort s, PrintOutputCapture<P> p) {
+		afterSyntax(s.getMarkers(), p);
+	}
 
-    protected void afterSyntax(Markers markers, PrintOutputCapture<P> p) {
-        for (Marker marker : markers.getMarkers()) {
-            p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(getCursor(), marker), SORT_MARKER_WRAPPER));
-        }
-    }
+	protected void afterSyntax(Markers markers, PrintOutputCapture<P> p) {
+		for (Marker marker : markers.getMarkers()) {
+			p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(getCursor(), marker), SORT_MARKER_WRAPPER));
+		}
+	}
 }

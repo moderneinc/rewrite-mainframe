@@ -38,130 +38,130 @@ import java.util.*;
 @Value
 public class Template implements Trait<Utility.Block> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The name the template is known by, which is the DD name a keyword of the deck writes to.
-     */
-    public String getName() {
-        return getTree().getValueText();
-    }
+	/**
+	 * The name the template is known by, which is the DD name a keyword of the deck writes to.
+	 */
+	public String getName() {
+		return getTree().getValueText();
+	}
 
-    /**
-     * The data set name pattern, with the apostrophes it was written in taken off.
-     */
-    public @Nullable String getDataSetName() {
-        String dsn = Operands.textOf(getTree(), "DSN");
-        return dsn == null ? Operands.textOf(getTree(), "PATH") : dsn;
-    }
+	/**
+	 * The data set name pattern, with the apostrophes it was written in taken off.
+	 */
+	public @Nullable String getDataSetName() {
+		String dsn = Operands.textOf(getTree(), "DSN");
+		return dsn == null ? Operands.textOf(getTree(), "PATH") : dsn;
+	}
 
-    /**
-     * The utility's own variables in the data set name, in the order they were written. These are
-     * still in the text when the utility reads the deck, and are what makes one template stand for a
-     * file per table space or per partition.
-     */
-    public List<String> getVariables() {
-        List<String> variables = new ArrayList<>();
-        Set<String> declared = declared();
-        for (String name : references()) {
-            if (VARIABLES.contains(name) || declared.contains(name)) {
-                variables.add(name);
-            }
-        }
-        return variables;
-    }
+	/**
+	 * The utility's own variables in the data set name, in the order they were written. These are
+	 * still in the text when the utility reads the deck, and are what makes one template stand for a
+	 * file per table space or per partition.
+	 */
+	public List<String> getVariables() {
+		List<String> variables = new ArrayList<>();
+		Set<String> declared = declared();
+		for (String name : references()) {
+			if (VARIABLES.contains(name) || declared.contains(name)) {
+				variables.add(name);
+			}
+		}
+		return variables;
+	}
 
-    /**
-     * The JCL symbols in the data set name, in the order they were written. These are the job's, not
-     * the deck's: JES has already replaced them by the time the utility reads the card, and only when
-     * the DD carrying the deck asked it to.
-     */
-    public List<String> getSymbols() {
-        List<String> symbols = new ArrayList<>();
-        Set<String> declared = declared();
-        for (String name : references()) {
-            if (!VARIABLES.contains(name) && !declared.contains(name)) {
-                symbols.add(name);
-            }
-        }
-        return symbols;
-    }
+	/**
+	 * The JCL symbols in the data set name, in the order they were written. These are the job's, not
+	 * the deck's: JES has already replaced them by the time the utility reads the card, and only when
+	 * the DD carrying the deck asked it to.
+	 */
+	public List<String> getSymbols() {
+		List<String> symbols = new ArrayList<>();
+		Set<String> declared = declared();
+		for (String name : references()) {
+			if (!VARIABLES.contains(name) && !declared.contains(name)) {
+				symbols.add(name);
+			}
+		}
+		return symbols;
+	}
 
-    /**
-     * Every {@code &NAME.} in the data set name. A reference ends at the period, which both kinds are
-     * written with.
-     */
-    private List<String> references() {
-        String dsn = getDataSetName();
-        List<String> names = new ArrayList<>();
-        if (dsn == null) {
-            return names;
-        }
-        for (int i = dsn.indexOf('&'); i >= 0; i = dsn.indexOf('&', i + 1)) {
-            int end = i + 1;
-            while (end < dsn.length() && (Character.isLetterOrDigit(dsn.charAt(end)) ||
-                                          dsn.charAt(end) == '@' || dsn.charAt(end) == '#' ||
-                                          dsn.charAt(end) == '$')) {
-                end++;
-            }
-            if (end > i + 1) {
-                names.add(dsn.substring(i + 1, end).toUpperCase(Locale.ROOT));
-            }
-            i = end - 1;
-        }
-        return names;
-    }
+	/**
+	 * Every {@code &NAME.} in the data set name. A reference ends at the period, which both kinds are
+	 * written with.
+	 */
+	private List<String> references() {
+		String dsn = getDataSetName();
+		List<String> names = new ArrayList<>();
+		if (dsn == null) {
+			return names;
+		}
+		for (int i = dsn.indexOf('&'); i >= 0; i = dsn.indexOf('&', i + 1)) {
+			int end = i + 1;
+			while (end < dsn.length() && (Character.isLetterOrDigit(dsn.charAt(end)) ||
+				dsn.charAt(end) == '@' || dsn.charAt(end) == '#' ||
+				dsn.charAt(end) == '$')) {
+				end++;
+			}
+			if (end > i + 1) {
+				names.add(dsn.substring(i + 1, end).toUpperCase(Locale.ROOT));
+			}
+			i = end - 1;
+		}
+		return names;
+	}
 
-    /**
-     * The variables the deck declares for itself, from {@code OPTIONS TEMPLATESET(name =: value)}.
-     */
-    private Set<String> declared() {
-        Set<String> declared = new HashSet<>();
-        for (Statement statement : cursor.firstEnclosingOrThrow(Utility.CompilationUnit.class).getStatements()) {
-            if (statement instanceof Utility.Block) {
-                collectDeclared((Utility.Block) statement, declared);
-            }
-        }
-        return declared;
-    }
+	/**
+	 * The variables the deck declares for itself, from {@code OPTIONS TEMPLATESET(name =: value)}.
+	 */
+	private Set<String> declared() {
+		Set<String> declared = new HashSet<>();
+		for (Statement statement : cursor.firstEnclosingOrThrow(Utility.CompilationUnit.class).getStatements()) {
+			if (statement instanceof Utility.Block) {
+				collectDeclared((Utility.Block) statement, declared);
+			}
+		}
+		return declared;
+	}
 
-    private static void collectDeclared(Utility.Block block, Set<String> declared) {
-        Utility.Operand templateSet = block.getOperand("TEMPLATESET");
-        if (templateSet != null) {
-            for (String pair : Operands.unwrapped(templateSet.getValueText()).split(",")) {
-                String name = pair.split("=", 2)[0].trim();
-                if (!name.isEmpty()) {
-                    declared.add(name.toUpperCase(Locale.ROOT));
-                }
-            }
-        }
-        for (Utility.Block nested : block.getBlocks()) {
-            collectDeclared(nested, declared);
-        }
-    }
+	private static void collectDeclared(Utility.Block block, Set<String> declared) {
+		Utility.Operand templateSet = block.getOperand("TEMPLATESET");
+		if (templateSet != null) {
+			for (String pair : Operands.unwrapped(templateSet.getValueText()).split(",")) {
+				String name = pair.split("=", 2)[0].trim();
+				if (!name.isEmpty()) {
+					declared.add(name.toUpperCase(Locale.ROOT));
+				}
+			}
+		}
+		for (Utility.Block nested : block.getBlocks()) {
+			collectDeclared(nested, declared);
+		}
+	}
 
-    /**
-     * The variables the utility publishes, long form and short, from the template block's
-     * documentation.
-     */
-    private static final Set<String> VARIABLES = new HashSet<>(Arrays.asList(
-            "JOBNAME", "JO", "STEPNAME", "ST", "USERID", "US", "UTILID", "UT", "SSID", "SS",
-            "UTILNAME", "UN", "SEQ", "SQ", "LIST", "LI", "DB", "TS", "SN", "PART", "PA",
-            "DATE", "DT", "TIME", "TI", "JDATE", "JU", "YEAR", "YE", "MONTH", "MO", "DAY", "DA",
-            "JDAY", "JD", "HOUR", "HO", "MINUTE", "MI", "SECOND", "SC", "UNIQ", "UQ"));
+	/**
+	 * The variables the utility publishes, long form and short, from the template block's
+	 * documentation.
+	 */
+	private static final Set<String> VARIABLES = new HashSet<>(Arrays.asList(
+		"JOBNAME", "JO", "STEPNAME", "ST", "USERID", "US", "UTILID", "UT", "SSID", "SS",
+		"UTILNAME", "UN", "SEQ", "SQ", "LIST", "LI", "DB", "TS", "SN", "PART", "PA",
+		"DATE", "DT", "TIME", "TI", "JDATE", "JU", "YEAR", "YE", "MONTH", "MO", "DAY", "DA",
+		"JDAY", "JD", "HOUR", "HO", "MINUTE", "MI", "SECOND", "SC", "UNIQ", "UQ"));
 
-    public static class Matcher extends SimpleTraitMatcher<Template> {
+	public static class Matcher extends SimpleTraitMatcher<Template> {
 
-        @Override
-        protected @Nullable Template test(Cursor cursor) {
-            Object value = cursor.getValue();
-            return value instanceof Utility.Block && ((Utility.Block) value).isVerb("TEMPLATE") ?
-                    new Template(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable Template test(Cursor cursor) {
+			Object value = cursor.getValue();
+			return value instanceof Utility.Block && ((Utility.Block) value).isVerb("TEMPLATE") ?
+				new Template(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return "TEMPLATE " + getName();
-    }
+	@Override
+	public String toString() {
+		return "TEMPLATE " + getName();
+	}
 }

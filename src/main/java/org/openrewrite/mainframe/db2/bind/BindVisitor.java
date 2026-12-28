@@ -22,37 +22,37 @@ import org.openrewrite.mainframe.db2.bind.tree.Space;
 
 public class BindVisitor<P> extends TreeVisitor<Bind, P> {
 
-    public Bind visitCompilationUnit(Bind.CompilationUnit compilationUnit, P p) {
-        Bind.CompilationUnit c = compilationUnit;
-        c = c.withPrefix(visitSpace(c.getPrefix(), Space.Location.COMPILATION_UNIT_PREFIX, p));
-        c = c.withMarkers(visitMarkers(c.getMarkers(), p));
-        c = c.withStatements(ListUtils.map(c.getStatements(), s -> visitAndCast(s, p)));
-        return c.withEof(visitSpace(c.getEof(), Space.Location.COMPILATION_UNIT_EOF, p));
-    }
+	public Bind visitCompilationUnit(Bind.CompilationUnit compilationUnit, P p) {
+		Bind.CompilationUnit c = compilationUnit;
+		c = c.withPrefix(visitSpace(c.getPrefix(), Space.Location.COMPILATION_UNIT_PREFIX, p));
+		c = c.withMarkers(visitMarkers(c.getMarkers(), p));
+		c = c.withStatements(ListUtils.map(c.getStatements(), s -> visitAndCast(s, p)));
+		return c.withEof(visitSpace(c.getEof(), Space.Location.COMPILATION_UNIT_EOF, p));
+	}
 
-    public Bind visitCommand(Bind.Command command, P p) {
-        Bind.Command c = command;
-        c = c.withPrefix(visitSpace(c.getPrefix(), Space.Location.COMMAND_PREFIX, p));
-        c = c.withMarkers(visitMarkers(c.getMarkers(), p));
-        c = c.withVerb(visitAndCast(c.getVerb(), p));
-        return c.withOperands(ListUtils.map(c.getOperands(), o -> visitAndCast(o, p)));
-    }
+	public Bind visitCommand(Bind.Command command, P p) {
+		Bind.Command c = command;
+		c = c.withPrefix(visitSpace(c.getPrefix(), Space.Location.COMMAND_PREFIX, p));
+		c = c.withMarkers(visitMarkers(c.getMarkers(), p));
+		c = c.withVerb(visitAndCast(c.getVerb(), p));
+		return c.withOperands(ListUtils.map(c.getOperands(), o -> visitAndCast(o, p)));
+	}
 
-    public Bind visitOperand(Bind.Operand operand, P p) {
-        Bind.Operand o = operand;
-        o = o.withPrefix(visitSpace(o.getPrefix(), Space.Location.OPERAND_PREFIX, p));
-        o = o.withMarkers(visitMarkers(o.getMarkers(), p));
-        o = o.withKeyword(visitAndCast(o.getKeyword(), p));
-        return o.withValue(ListUtils.map(o.getValue(), w -> visitAndCast(w, p)));
-    }
+	public Bind visitOperand(Bind.Operand operand, P p) {
+		Bind.Operand o = operand;
+		o = o.withPrefix(visitSpace(o.getPrefix(), Space.Location.OPERAND_PREFIX, p));
+		o = o.withMarkers(visitMarkers(o.getMarkers(), p));
+		o = o.withKeyword(visitAndCast(o.getKeyword(), p));
+		return o.withValue(ListUtils.map(o.getValue(), w -> visitAndCast(w, p)));
+	}
 
-    public Bind visitWord(Bind.Word word, P p) {
-        Bind.Word w = word;
-        w = w.withPrefix(visitSpace(w.getPrefix(), Space.Location.WORD_PREFIX, p));
-        return w.withMarkers(visitMarkers(w.getMarkers(), p));
-    }
+	public Bind visitWord(Bind.Word word, P p) {
+		Bind.Word w = word;
+		w = w.withPrefix(visitSpace(w.getPrefix(), Space.Location.WORD_PREFIX, p));
+		return w.withMarkers(visitMarkers(w.getMarkers(), p));
+	}
 
-    public Space visitSpace(Space space, Space.Location location, P p) {
-        return space;
-    }
+	public Space visitSpace(Space space, Space.Location location, P p) {
+		return space;
+	}
 }

@@ -40,139 +40,139 @@ import static java.util.Collections.emptyList;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class Execs {
 
-    /**
-     * The CICS, DLI or SQL block {@code word} carries, or null for a word carrying none.
-     */
-    static CobolPreprocessor.@Nullable ExecStatement blockOn(Cobol.Word word) {
-        for (CobolPreprocessor ps : word.getPreprocessorStatements()) {
-            if (ps instanceof CobolPreprocessor.ExecStatement) {
-                return (CobolPreprocessor.ExecStatement) ps;
-            }
-        }
-        return null;
-    }
+	/**
+	 * The CICS, DLI or SQL block {@code word} carries, or null for a word carrying none.
+	 */
+	static CobolPreprocessor.@Nullable ExecStatement blockOn(Cobol.Word word) {
+		for (CobolPreprocessor ps : word.getPreprocessorStatements()) {
+			if (ps instanceof CobolPreprocessor.ExecStatement) {
+				return (CobolPreprocessor.ExecStatement) ps;
+			}
+		}
+		return null;
+	}
 
-    /**
-     * The words of the block body, flattened across continuation lines.
-     */
-    static List<Cobol.Word> wordsOf(CobolPreprocessor.ExecStatement exec) {
-        List<Cobol.Word> words = new ArrayList<>();
-        new CobolPreprocessorIsoVisitor<Integer>() {
-            @Override
-            public CobolPreprocessor.Word visitWord(CobolPreprocessor.Word word, Integer p) {
-                words.add(word.getCobolWord());
-                return word;
-            }
-        }.visit(exec.getCobol(), 0);
-        return words;
-    }
+	/**
+	 * The words of the block body, flattened across continuation lines.
+	 */
+	static List<Cobol.Word> wordsOf(CobolPreprocessor.ExecStatement exec) {
+		List<Cobol.Word> words = new ArrayList<>();
+		new CobolPreprocessorIsoVisitor<Integer>() {
+			@Override
+			public CobolPreprocessor.Word visitWord(CobolPreprocessor.Word word, Integer p) {
+				words.add(word.getCobolWord());
+				return word;
+			}
+		}.visit(exec.getCobol(), 0);
+		return words;
+	}
 
-    /**
-     * As {@link #wordsOf(CobolPreprocessor.ExecStatement)}, kept on {@code at}'s root. A trait asks
-     * about every word of a block, so each block is read once.
-     */
-    static List<Cobol.Word> wordsOf(Cursor at, CobolPreprocessor.ExecStatement exec) {
-        Map<CobolPreprocessor.ExecStatement, List<Cobol.Word>> blocks =
-                at.getRoot().computeMessageIfAbsent("cobol.execWords", k -> new IdentityHashMap<>());
-        return blocks.computeIfAbsent(exec, Execs::wordsOf);
-    }
+	/**
+	 * As {@link #wordsOf(CobolPreprocessor.ExecStatement)}, kept on {@code at}'s root. A trait asks
+	 * about every word of a block, so each block is read once.
+	 */
+	static List<Cobol.Word> wordsOf(Cursor at, CobolPreprocessor.ExecStatement exec) {
+		Map<CobolPreprocessor.ExecStatement, List<Cobol.Word>> blocks =
+			at.getRoot().computeMessageIfAbsent("cobol.execWords", k -> new IdentityHashMap<>());
+		return blocks.computeIfAbsent(exec, Execs::wordsOf);
+	}
 
-    /**
-     * Whether the block is SQL or SQLIMS, whose words have no options.
-     */
-    static boolean isSql(CobolPreprocessor.ExecStatement exec) {
-        List<CobolPreprocessor.Word> header = exec.getWords();
-        return header.size() > 1 && header.get(1).getCobolWord().getWord().regionMatches(true, 0, "SQL", 0, 3);
-    }
+	/**
+	 * Whether the block is SQL or SQLIMS, whose words have no options.
+	 */
+	static boolean isSql(CobolPreprocessor.ExecStatement exec) {
+		List<CobolPreprocessor.Word> header = exec.getWords();
+		return header.size() > 1 && header.get(1).getCobolWord().getWord().regionMatches(true, 0, "SQL", 0, 3);
+	}
 
-    /**
-     * An option of a CICS or DLI block, named upper cased, with the words inside the parentheses
-     * after it as its operand. The operand is empty for an option written without one.
-     */
-    @Value
-    static class Option {
-        String name;
-        List<Cobol.Word> operand;
+	/**
+	 * An option of a CICS or DLI block, named upper cased, with the words inside the parentheses
+	 * after it as its operand. The operand is empty for an option written without one.
+	 */
+	@Value
+	static class Option {
+		String name;
+		List<Cobol.Word> operand;
 
-        boolean holds(Cobol.Word word) {
-            return indexOf(operand, word) >= 0;
-        }
-    }
+		boolean holds(Cobol.Word word) {
+			return indexOf(operand, word) >= 0;
+		}
+	}
 
-    static int indexOf(List<Cobol.Word> words, Cobol.Word word) {
-        for (int i = 0; i < words.size(); i++) {
-            if (words.get(i).getId().equals(word.getId())) {
-                return i;
-            }
-        }
-        return -1;
-    }
+	static int indexOf(List<Cobol.Word> words, Cobol.Word word) {
+		for (int i = 0; i < words.size(); i++) {
+			if (words.get(i).getId().equals(word.getId())) {
+				return i;
+			}
+		}
+		return -1;
+	}
 
-    /**
-     * The options among {@code words}, in source order. Every word outside parentheses names one.
-     */
-    static List<Option> optionsOf(List<Cobol.Word> words) {
-        List<Option> options = new ArrayList<>();
-        for (int i = 0; i < words.size(); ) {
-            String name = words.get(i++).getWord();
-            if ("(".equals(name) || ")".equals(name)) {
-                continue;
-            }
-            List<Cobol.Word> operand = emptyList();
-            if (i < words.size() && "(".equals(words.get(i).getWord())) {
-                operand = new ArrayList<>(2);
-                int depth = 0;
-                do {
-                    Cobol.Word word = words.get(i++);
-                    String text = word.getWord();
-                    if ("(".equals(text) && depth++ == 0) {
-                        continue;
-                    }
-                    if (")".equals(text) && --depth == 0) {
-                        break;
-                    }
-                    operand.add(word);
-                } while (i < words.size());
-            }
-            options.add(new Option(name.toUpperCase(Locale.ROOT), operand));
-        }
-        return options;
-    }
+	/**
+	 * The options among {@code words}, in source order. Every word outside parentheses names one.
+	 */
+	static List<Option> optionsOf(List<Cobol.Word> words) {
+		List<Option> options = new ArrayList<>();
+		for (int i = 0; i < words.size(); ) {
+			String name = words.get(i++).getWord();
+			if ("(".equals(name) || ")".equals(name)) {
+				continue;
+			}
+			List<Cobol.Word> operand = emptyList();
+			if (i < words.size() && "(".equals(words.get(i).getWord())) {
+				operand = new ArrayList<>(2);
+				int depth = 0;
+				do {
+					Cobol.Word word = words.get(i++);
+					String text = word.getWord();
+					if ("(".equals(text) && depth++ == 0) {
+						continue;
+					}
+					if (")".equals(text) && --depth == 0) {
+						break;
+					}
+					operand.add(word);
+				} while (i < words.size());
+			}
+			options.add(new Option(name.toUpperCase(Locale.ROOT), operand));
+		}
+		return options;
+	}
 
-    /**
-     * The option whose operand holds {@code word}, or null where there is none, as in an SQL block.
-     * The block's options are kept on {@code at}'s root with its words.
-     */
-    static @Nullable Option optionHolding(Cursor at, CobolPreprocessor.ExecStatement exec, Cobol.Word word) {
-        if (isSql(exec)) {
-            return null;
-        }
-        Map<CobolPreprocessor.ExecStatement, List<Option>> blocks =
-                at.getRoot().computeMessageIfAbsent("cobol.execOptions", k -> new IdentityHashMap<>());
-        for (Option option : blocks.computeIfAbsent(exec, block -> optionsOf(wordsOf(at, block)))) {
-            if (option.holds(word)) {
-                return option;
-            }
-        }
-        return null;
-    }
+	/**
+	 * The option whose operand holds {@code word}, or null where there is none, as in an SQL block.
+	 * The block's options are kept on {@code at}'s root with its words.
+	 */
+	static @Nullable Option optionHolding(Cursor at, CobolPreprocessor.ExecStatement exec, Cobol.Word word) {
+		if (isSql(exec)) {
+			return null;
+		}
+		Map<CobolPreprocessor.ExecStatement, List<Option>> blocks =
+			at.getRoot().computeMessageIfAbsent("cobol.execOptions", k -> new IdentityHashMap<>());
+		for (Option option : blocks.computeIfAbsent(exec, block -> optionsOf(wordsOf(at, block)))) {
+			if (option.holds(word)) {
+				return option;
+			}
+		}
+		return null;
+	}
 
-    /**
-     * Whether {@code cursor}'s word is the stand-in for the block it carries rather than one of the
-     * words within it.
-     * <p>
-     * A block in the procedure division parses to a statement whose line is the stand-in, so being
-     * that line is the test. A block written anywhere else is elided onto the word that follows it
-     * and has no statement to belong to, which is why anything with no such parent counts.
-     */
-    static boolean isStandIn(Cursor cursor, Cobol.Word word) {
-        Object parent = cursor.getParentTreeCursor().getValue();
-        Cobol.Word line =
-                parent instanceof Cobol.ExecCicsStatement ? ((Cobol.ExecCicsStatement) parent).getExecCicsLine() :
-                parent instanceof Cobol.ExecDliStatement ? ((Cobol.ExecDliStatement) parent).getExecDliLine() :
-                parent instanceof Cobol.ExecSqlStatement ? ((Cobol.ExecSqlStatement) parent).getExecSqlLine() :
-                parent instanceof Cobol.ExecSqlImsStatement ? ((Cobol.ExecSqlImsStatement) parent).getExecSqlImsLine() :
-                        null;
-        return line == null || line == word;
-    }
+	/**
+	 * Whether {@code cursor}'s word is the stand-in for the block it carries rather than one of the
+	 * words within it.
+	 * <p>
+	 * A block in the procedure division parses to a statement whose line is the stand-in, so being
+	 * that line is the test. A block written anywhere else is elided onto the word that follows it
+	 * and has no statement to belong to, which is why anything with no such parent counts.
+	 */
+	static boolean isStandIn(Cursor cursor, Cobol.Word word) {
+		Object parent = cursor.getParentTreeCursor().getValue();
+		Cobol.Word line =
+			parent instanceof Cobol.ExecCicsStatement ? ((Cobol.ExecCicsStatement) parent).getExecCicsLine() :
+				parent instanceof Cobol.ExecDliStatement ? ((Cobol.ExecDliStatement) parent).getExecDliLine() :
+					parent instanceof Cobol.ExecSqlStatement ? ((Cobol.ExecSqlStatement) parent).getExecSqlLine() :
+						parent instanceof Cobol.ExecSqlImsStatement ? ((Cobol.ExecSqlImsStatement) parent).getExecSqlImsLine() :
+							null;
+		return line == null || line == word;
+	}
 }

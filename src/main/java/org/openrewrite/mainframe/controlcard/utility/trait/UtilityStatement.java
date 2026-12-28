@@ -38,92 +38,92 @@ import java.util.Locale;
 @Value
 public class UtilityStatement implements Trait<Utility.Block> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The utility the statement runs: {@code UNLOAD}, {@code LOAD}, {@code COPY}, {@code REORG},
-     * {@code RUNSTATS}, or the {@code GLOBAL}, {@code TEMPLATE} and {@code LISTDEF} statements that
-     * set up the ones after them.
-     */
-    public String getVerb() {
-        return getTree().getVerb().getText().toUpperCase(Locale.ROOT);
-    }
+	/**
+	 * The utility the statement runs: {@code UNLOAD}, {@code LOAD}, {@code COPY}, {@code REORG},
+	 * {@code RUNSTATS}, or the {@code GLOBAL}, {@code TEMPLATE} and {@code LISTDEF} statements that
+	 * set up the ones after them.
+	 */
+	public String getVerb() {
+		return getTree().getVerb().getText().toUpperCase(Locale.ROOT);
+	}
 
-    public boolean isVerb(String verb) {
-        return getTree().isVerb(verb);
-    }
+	public boolean isVerb(String verb) {
+		return getTree().isVerb(verb);
+	}
 
-    /**
-     * The object the statement works on: the table space of a {@code COPY}, the name of a
-     * {@code TEMPLATE} or a {@code LISTDEF}, or empty where the statement names none.
-     */
-    public String getObject() {
-        String named = Operands.textOf(getTree(), "TABLESPACE");
-        if (named == null) {
-            named = Operands.textOf(getTree(), "INDEXSPACE");
-        }
-        if (named == null) {
-            named = Operands.textOf(getTree(), "LIST");
-        }
-        return named == null ? Operands.unwrapped(getTree().getValueText()) : named;
-    }
+	/**
+	 * The object the statement works on: the table space of a {@code COPY}, the name of a
+	 * {@code TEMPLATE} or a {@code LISTDEF}, or empty where the statement names none.
+	 */
+	public String getObject() {
+		String named = Operands.textOf(getTree(), "TABLESPACE");
+		if (named == null) {
+			named = Operands.textOf(getTree(), "INDEXSPACE");
+		}
+		if (named == null) {
+			named = Operands.textOf(getTree(), "LIST");
+		}
+		return named == null ? Operands.unwrapped(getTree().getValueText()) : named;
+	}
 
-    /**
-     * The value written under a keyword of this statement, or null when it is not written.
-     */
-    public @Nullable String getOperand(String keyword) {
-        return Operands.textOf(getTree(), keyword);
-    }
+	/**
+	 * The value written under a keyword of this statement, or null when it is not written.
+	 */
+	public @Nullable String getOperand(String keyword) {
+		return Operands.textOf(getTree(), keyword);
+	}
 
-    /**
-     * The keywords the statement writes, in the order they were written.
-     */
-    public List<String> getKeywords() {
-        List<String> keywords = new ArrayList<>();
-        for (Utility.Operand operand : getTree().getOperands()) {
-            keywords.add(operand.getKeyword().getText().toUpperCase(Locale.ROOT));
-        }
-        return keywords;
-    }
+	/**
+	 * The keywords the statement writes, in the order they were written.
+	 */
+	public List<String> getKeywords() {
+		List<String> keywords = new ArrayList<>();
+		for (Utility.Operand operand : getTree().getOperands()) {
+			keywords.add(operand.getKeyword().getText().toUpperCase(Locale.ROOT));
+		}
+		return keywords;
+	}
 
-    /**
-     * The blocks written inside the statement: the {@code SELECT}s of an unload, the
-     * {@code FROM TABLE}s of a base utility one, an {@code OPTIONS} block.
-     */
-    public List<Utility.Block> getBlocks() {
-        return getTree().getBlocks();
-    }
+	/**
+	 * The blocks written inside the statement: the {@code SELECT}s of an unload, the
+	 * {@code FROM TABLE}s of a base utility one, an {@code OPTIONS} block.
+	 */
+	public List<Utility.Block> getBlocks() {
+		return getTree().getBlocks();
+	}
 
-    public Dialect.Kind getDialect() {
-        return Operands.dialectOf(cursor);
-    }
+	public Dialect.Kind getDialect() {
+		return Operands.dialectOf(cursor);
+	}
 
-    /**
-     * The one-based line of the deck the statement was written on.
-     */
-    public int getLine() {
-        return Operands.lineOf(cursor, getTree());
-    }
+	/**
+	 * The one-based line of the deck the statement was written on.
+	 */
+	public int getLine() {
+		return Operands.lineOf(cursor, getTree());
+	}
 
-    /**
-     * Every statement of a deck, and not the blocks written inside them: a {@code SELECT} is part of
-     * the unload that holds it, not a statement of its own.
-     */
-    public static class Matcher extends SimpleTraitMatcher<UtilityStatement> {
+	/**
+	 * Every statement of a deck, and not the blocks written inside them: a {@code SELECT} is part of
+	 * the unload that holds it, not a statement of its own.
+	 */
+	public static class Matcher extends SimpleTraitMatcher<UtilityStatement> {
 
-        @Override
-        protected @Nullable UtilityStatement test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (!(value instanceof Utility.Block)) {
-                return null;
-            }
-            return cursor.getParentTreeCursor().getValue() instanceof Utility.CompilationUnit ?
-                    new UtilityStatement(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable UtilityStatement test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (!(value instanceof Utility.Block)) {
+				return null;
+			}
+			return cursor.getParentTreeCursor().getValue() instanceof Utility.CompilationUnit ?
+				new UtilityStatement(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return (getVerb() + " " + getObject()).trim();
-    }
+	@Override
+	public String toString() {
+		return (getVerb() + " " + getObject()).trim();
+	}
 }

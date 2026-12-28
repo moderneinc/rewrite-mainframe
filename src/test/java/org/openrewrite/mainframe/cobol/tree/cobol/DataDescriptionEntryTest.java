@@ -33,171 +33,171 @@ import static org.openrewrite.test.RewriteTest.toRecipe;
 /// separated correctly, so these assert the structure rather than the output.
 class DataDescriptionEntryTest extends CobolTest {
 
-    private List<String> namesIn(String source) {
-        var names = new ArrayList<String>();
-        rewriteRun(
-          spec -> spec.recipe(toRecipe(() -> new CobolIsoVisitor<ExecutionContext>() {
-              @Override
-              public Cobol.DataDescriptionEntry visitDataDescriptionEntry(Cobol.DataDescriptionEntry entry,
-                                                                          ExecutionContext ctx) {
-                  if (entry.getName() != null) {
-                      names.add(entry.getName().getWord());
-                  }
-                  return super.visitDataDescriptionEntry(entry, ctx);
-              }
-          })),
-          cobol(source)
-        );
-        return names;
-    }
+	private List<String> namesIn(String source) {
+		var names = new ArrayList<String>();
+		rewriteRun(
+			spec -> spec.recipe(toRecipe(() -> new CobolIsoVisitor<ExecutionContext>() {
+				@Override
+				public Cobol.DataDescriptionEntry visitDataDescriptionEntry(Cobol.DataDescriptionEntry entry,
+					ExecutionContext ctx) {
+					if (entry.getName() != null) {
+						names.add(entry.getName().getWord());
+					}
+					return super.visitDataDescriptionEntry(entry, ctx);
+				}
+			})),
+			cobol(source)
+		);
+		return names;
+	}
 
-    @Test
-    void entriesEndingInAPictureAreSeparate() {
-        assertThat(namesIn(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. PICPGM.                                             \s
-            000000 DATA DIVISION.                                                  \s
-            000000 WORKING-STORAGE SECTION.                                        \s
-            000000 01  WS-A          PIC X(8).                                     \s
-            000000 01  WS-B          PIC X(8).                                     \s
-            000000 01  WS-C          PIC 9(4).                                     \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000     GOBACK.                                                     \s
-            """
-        )).containsExactly("WS-A", "WS-B", "WS-C");
-    }
+	@Test
+	void entriesEndingInAPictureAreSeparate() {
+		assertThat(namesIn(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. PICPGM.                                             \s
+				000000 DATA DIVISION.                                                  \s
+				000000 WORKING-STORAGE SECTION.                                        \s
+				000000 01  WS-A          PIC X(8).                                     \s
+				000000 01  WS-B          PIC X(8).                                     \s
+				000000 01  WS-C          PIC 9(4).                                     \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000     GOBACK.                                                     \s
+				"""
+		)).containsExactly("WS-A", "WS-B", "WS-C");
+	}
 
-    @Test
-    void groupItemsAndTheirChildren() {
-        assertThat(namesIn(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. GRPPGM.                                             \s
-            000000 DATA DIVISION.                                                  \s
-            000000 WORKING-STORAGE SECTION.                                        \s
-            000000 01  WS-CUSTOMER.                                                \s
-            000000     05 WS-ID       PIC X(8).                                    \s
-            000000     05 WS-NAME     PIC X(30).                                   \s
-            000000     05 WS-SSN      PIC X(9).                                    \s
-            000000 01  WS-TOTAL       PIC S9(7)V99.                                \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000     GOBACK.                                                     \s
-            """
-        )).containsExactly("WS-CUSTOMER", "WS-ID", "WS-NAME", "WS-SSN", "WS-TOTAL");
-    }
+	@Test
+	void groupItemsAndTheirChildren() {
+		assertThat(namesIn(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. GRPPGM.                                             \s
+				000000 DATA DIVISION.                                                  \s
+				000000 WORKING-STORAGE SECTION.                                        \s
+				000000 01  WS-CUSTOMER.                                                \s
+				000000     05 WS-ID       PIC X(8).                                    \s
+				000000     05 WS-NAME     PIC X(30).                                   \s
+				000000     05 WS-SSN      PIC X(9).                                    \s
+				000000 01  WS-TOTAL       PIC S9(7)V99.                                \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000     GOBACK.                                                     \s
+				"""
+		)).containsExactly("WS-CUSTOMER", "WS-ID", "WS-NAME", "WS-SSN", "WS-TOTAL");
+	}
 
-    /// The decimal point of an edited picture is part of the picture, not the end of the entry.
-    @Test
-    void editedPicturesKeepTheirDecimalPoint() {
-        assertThat(namesIn(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. EDTPGM.                                             \s
-            000000 DATA DIVISION.                                                  \s
-            000000 WORKING-STORAGE SECTION.                                        \s
-            000000 01  WS-AMOUNT      PIC ZZ,ZZ9.99.                               \s
-            000000 01  WS-RATE        PIC ---9.999.                                \s
-            000000 01  WS-NEXT        PIC X(4).                                    \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000     GOBACK.                                                     \s
-            """
-        )).containsExactly("WS-AMOUNT", "WS-RATE", "WS-NEXT");
-    }
+	/// The decimal point of an edited picture is part of the picture, not the end of the entry.
+	@Test
+	void editedPicturesKeepTheirDecimalPoint() {
+		assertThat(namesIn(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. EDTPGM.                                             \s
+				000000 DATA DIVISION.                                                  \s
+				000000 WORKING-STORAGE SECTION.                                        \s
+				000000 01  WS-AMOUNT      PIC ZZ,ZZ9.99.                               \s
+				000000 01  WS-RATE        PIC ---9.999.                                \s
+				000000 01  WS-NEXT        PIC X(4).                                    \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000     GOBACK.                                                     \s
+				"""
+		)).containsExactly("WS-AMOUNT", "WS-RATE", "WS-NEXT");
+	}
 
-    @Test
-    void picturesFollowedByOtherClauses() {
-        assertThat(namesIn(
-          """
-            000000 IDENTIFICATION DIVISION.                                        \s
-            000000 PROGRAM-ID. CLSPGM.                                             \s
-            000000 DATA DIVISION.                                                  \s
-            000000 WORKING-STORAGE SECTION.                                        \s
-            000000 01  WS-FLAG        PIC X      VALUE SPACE.                      \s
-            000000 01  WS-COUNT       PIC 9(4)   COMP.                             \s
-            000000 01  WS-PACKED      PIC S9(7)V99 COMP-3 VALUE ZERO.              \s
-            000000 PROCEDURE DIVISION.                                             \s
-            000000     GOBACK.                                                     \s
-            """
-        )).containsExactly("WS-FLAG", "WS-COUNT", "WS-PACKED");
-    }
+	@Test
+	void picturesFollowedByOtherClauses() {
+		assertThat(namesIn(
+			"""
+				000000 IDENTIFICATION DIVISION.                                        \s
+				000000 PROGRAM-ID. CLSPGM.                                             \s
+				000000 DATA DIVISION.                                                  \s
+				000000 WORKING-STORAGE SECTION.                                        \s
+				000000 01  WS-FLAG        PIC X      VALUE SPACE.                      \s
+				000000 01  WS-COUNT       PIC 9(4)   COMP.                             \s
+				000000 01  WS-PACKED      PIC S9(7)V99 COMP-3 VALUE ZERO.              \s
+				000000 PROCEDURE DIVISION.                                             \s
+				000000     GOBACK.                                                     \s
+				"""
+		)).containsExactly("WS-FLAG", "WS-COUNT", "WS-PACKED");
+	}
 
-    @Issue("https://github.com/openrewrite/rewrite-cobol/issues/111")
-    @Test
-    void nistStyleColumnsSeparateEntries() {
-        assertThat(namesIn(
-          """
-            000100 IDENTIFICATION DIVISION.                                         NC1034.2
-            000200 PROGRAM-ID. NC103A.                                              NC1034.2
-            000300 DATA DIVISION.                                                   NC1034.2
-            000400 WORKING-STORAGE SECTION.                                         NC1034.2
-            003800 01  PRINT-REC PICTURE X(120).                                    NC1034.2
-            003900 01  DUMMY-RECORD PICTURE X(120).                                 NC1034.2
-            004000 01  TEST-RESULTS.                                                NC1034.2
-            004200     02 FILLER                   PIC X      VALUE SPACE.          NC1034.2
-            004300     02 FEATURE                  PIC X(20)  VALUE SPACE.          NC1034.2
-            005000 PROCEDURE DIVISION.                                              NC1034.2
-            005100     GOBACK.                                                      NC1034.2
-            """
-        )).containsExactly("PRINT-REC", "DUMMY-RECORD", "TEST-RESULTS", "FILLER", "FEATURE");
-    }
+	@Issue("https://github.com/openrewrite/rewrite-cobol/issues/111")
+	@Test
+	void nistStyleColumnsSeparateEntries() {
+		assertThat(namesIn(
+			"""
+				000100 IDENTIFICATION DIVISION.                                         NC1034.2
+				000200 PROGRAM-ID. NC103A.                                              NC1034.2
+				000300 DATA DIVISION.                                                   NC1034.2
+				000400 WORKING-STORAGE SECTION.                                         NC1034.2
+				003800 01  PRINT-REC PICTURE X(120).                                    NC1034.2
+				003900 01  DUMMY-RECORD PICTURE X(120).                                 NC1034.2
+				004000 01  TEST-RESULTS.                                                NC1034.2
+				004200     02 FILLER                   PIC X      VALUE SPACE.          NC1034.2
+				004300     02 FEATURE                  PIC X(20)  VALUE SPACE.          NC1034.2
+				005000 PROCEDURE DIVISION.                                              NC1034.2
+				005100     GOBACK.                                                      NC1034.2
+				"""
+		)).containsExactly("PRINT-REC", "DUMMY-RECORD", "TEST-RESULTS", "FILLER", "FEATURE");
+	}
 
-    @Test
-    void theValueSetToFalseIsNotAValueOfTheConditionName() {
-        var values = new ArrayList<String>();
-        var falseValues = new ArrayList<String>();
-        rewriteRun(
-          spec -> spec.recipe(toRecipe(() -> new CobolIsoVisitor<ExecutionContext>() {
-              @Override
-              public Cobol.DataValueClause visitDataValueClause(Cobol.DataValueClause clause, ExecutionContext ctx) {
-                  for (Cobol interval : clause.getCobols()) {
-                      values.add(interval.printTrimmed(getCursor()));
-                  }
-                  if (clause.getFalseValue() != null) {
-                      falseValues.add(clause.getFalseValue().printTrimmed(getCursor()));
-                  }
-                  return clause;
-              }
-          })),
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.                                        \s
-              000000 PROGRAM-ID. FALSEPH.                                            \s
-              000000 DATA DIVISION.                                                  \s
-              000000 WORKING-STORAGE SECTION.                                        \s
-              000000 01  WS-FLAG PIC X.                                              \s
-              000000     88  WS-YES VALUE 'Y' FALSE 'N'.                             \s
-              000000     88  WS-ON VALUE 'A' 'B' WHEN SET TO FALSE IS 'C'.           \s
-              000000     88  WS-OK VALUE DFHRESP(NORMAL) FALSE DFHRESP(NOTFND).      \s
-              """
-          )
-        );
-        assertThat(values).containsExactly("'Y'", "'A'", "'B'", "DFHRESP(NORMAL)");
-        assertThat(falseValues).containsExactly("'N'", "'C'", "DFHRESP(NOTFND)");
-    }
+	@Test
+	void theValueSetToFalseIsNotAValueOfTheConditionName() {
+		var values = new ArrayList<String>();
+		var falseValues = new ArrayList<String>();
+		rewriteRun(
+			spec -> spec.recipe(toRecipe(() -> new CobolIsoVisitor<ExecutionContext>() {
+				@Override
+				public Cobol.DataValueClause visitDataValueClause(Cobol.DataValueClause clause, ExecutionContext ctx) {
+					for (Cobol interval : clause.getCobols()) {
+						values.add(interval.printTrimmed(getCursor()));
+					}
+					if (clause.getFalseValue() != null) {
+						falseValues.add(clause.getFalseValue().printTrimmed(getCursor()));
+					}
+					return clause;
+				}
+			})),
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.                                        \s
+					000000 PROGRAM-ID. FALSEPH.                                            \s
+					000000 DATA DIVISION.                                                  \s
+					000000 WORKING-STORAGE SECTION.                                        \s
+					000000 01  WS-FLAG PIC X.                                              \s
+					000000     88  WS-YES VALUE 'Y' FALSE 'N'.                             \s
+					000000     88  WS-ON VALUE 'A' 'B' WHEN SET TO FALSE IS 'C'.           \s
+					000000     88  WS-OK VALUE DFHRESP(NORMAL) FALSE DFHRESP(NOTFND).      \s
+					"""
+			)
+		);
+		assertThat(values).containsExactly("'Y'", "'A'", "'B'", "DFHRESP(NORMAL)");
+		assertThat(falseValues).containsExactly("'N'", "'C'", "DFHRESP(NOTFND)");
+	}
 
-    @Test
-    void aGroupWithoutClausesHasAnEmptyClauseList() {
-        var clauses = new ArrayList<List<Cobol>>();
-        rewriteRun(
-          spec -> spec.recipe(toRecipe(() -> new CobolIsoVisitor<ExecutionContext>() {
-              @Override
-              public Cobol.DataDescriptionEntry visitDataDescriptionEntry(Cobol.DataDescriptionEntry entry,
-                                                                          ExecutionContext ctx) {
-                  clauses.add(entry.getClauses());
-                  return entry;
-              }
-          })),
-          cobol(
-            """
-              000000 IDENTIFICATION DIVISION.                                        \s
-              000000 PROGRAM-ID. NOCLAUSE.                                           \s
-              000000 DATA DIVISION.                                                  \s
-              000000 WORKING-STORAGE SECTION.                                        \s
-              000000 01  SSA-CUST.                                                   \s
-              """
-          )
-        );
-        assertThat(clauses).containsExactly(List.of());
-    }
+	@Test
+	void aGroupWithoutClausesHasAnEmptyClauseList() {
+		var clauses = new ArrayList<List<Cobol>>();
+		rewriteRun(
+			spec -> spec.recipe(toRecipe(() -> new CobolIsoVisitor<ExecutionContext>() {
+				@Override
+				public Cobol.DataDescriptionEntry visitDataDescriptionEntry(Cobol.DataDescriptionEntry entry,
+					ExecutionContext ctx) {
+					clauses.add(entry.getClauses());
+					return entry;
+				}
+			})),
+			cobol(
+				"""
+					000000 IDENTIFICATION DIVISION.                                        \s
+					000000 PROGRAM-ID. NOCLAUSE.                                           \s
+					000000 DATA DIVISION.                                                  \s
+					000000 WORKING-STORAGE SECTION.                                        \s
+					000000 01  SSA-CUST.                                                   \s
+					"""
+			)
+		);
+		assertThat(clauses).containsExactly(List.of());
+	}
 }

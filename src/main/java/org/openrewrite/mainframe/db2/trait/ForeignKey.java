@@ -35,83 +35,83 @@ import java.util.List;
 @Value
 public class ForeignKey implements Trait<Db2.Constraint> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    /**
-     * The table the key is declared on, or null when the constraint was read outside a
-     * {@code CREATE TABLE} or {@code ALTER TABLE}.
-     */
-    public @Nullable String getTable() {
-        Db2.Name table = Constraints.constrainedTable(cursor);
-        return table == null ? null : table.getFullName();
-    }
+	/**
+	 * The table the key is declared on, or null when the constraint was read outside a
+	 * {@code CREATE TABLE} or {@code ALTER TABLE}.
+	 */
+	public @Nullable String getTable() {
+		Db2.Name table = Constraints.constrainedTable(cursor);
+		return table == null ? null : table.getFullName();
+	}
 
-    /**
-     * The name the key was given: after {@code CONSTRAINT}, or between {@code FOREIGN KEY} and its
-     * columns in the older form CardDemo writes. Null for a key given no name.
-     */
-    public @Nullable String getName() {
-        Db2.Name name = getTree().getConstraintName() != null ? getTree().getConstraintName() :
-                getTree().getKeyName();
-        return name == null ? null : name.getSimpleName();
-    }
+	/**
+	 * The name the key was given: after {@code CONSTRAINT}, or between {@code FOREIGN KEY} and its
+	 * columns in the older form CardDemo writes. Null for a key given no name.
+	 */
+	public @Nullable String getName() {
+		Db2.Name name = getTree().getConstraintName() != null ? getTree().getConstraintName() :
+			getTree().getKeyName();
+		return name == null ? null : name.getSimpleName();
+	}
 
-    public List<String> getColumns() {
-        return Constraints.columnNames(getTree().getColumns());
-    }
+	public List<String> getColumns() {
+		return Constraints.columnNames(getTree().getColumns());
+	}
 
-    public @Nullable String getReferencedTable() {
-        Db2.Name referenced = getTree().getReferencedTable();
-        return referenced == null ? null : referenced.getFullName();
-    }
+	public @Nullable String getReferencedTable() {
+		Db2.Name referenced = getTree().getReferencedTable();
+		return referenced == null ? null : referenced.getFullName();
+	}
 
-    /**
-     * The columns of the referenced table, or empty when the DDL leaves them to be its primary key.
-     */
-    public List<String> getReferencedColumns() {
-        return Constraints.columnNames(getTree().getReferencedColumns());
-    }
+	/**
+	 * The columns of the referenced table, or empty when the DDL leaves them to be its primary key.
+	 */
+	public List<String> getReferencedColumns() {
+		return Constraints.columnNames(getTree().getReferencedColumns());
+	}
 
-    /**
-     * {@code RESTRICT}, {@code CASCADE}, {@code SET NULL} or {@code NO ACTION} — what DB2 does to
-     * this table's rows when a referenced row goes away. Null when the DDL leaves it to the default
-     * of {@code NO ACTION}.
-     */
-    public @Nullable String getDeleteRule() {
-        for (Db2 option : getTree().getOptions()) {
-            if (!(option instanceof Db2.Option)) {
-                continue;
-            }
-            List<Db2.Keyword> keywords = ((Db2.Option) option).getKeywords();
-            if (!Db2.has(keywords, Db2.Keyword.Type.Delete)) {
-                continue;
-            }
-            StringBuilder rule = new StringBuilder();
-            for (int i = 2; i < keywords.size(); i++) {
-                if (rule.length() > 0) {
-                    rule.append(' ');
-                }
-                rule.append(keywords.get(i).getType().getKeyword());
-            }
-            return rule.length() == 0 ? null : rule.toString();
-        }
-        return null;
-    }
+	/**
+	 * {@code RESTRICT}, {@code CASCADE}, {@code SET NULL} or {@code NO ACTION} — what DB2 does to
+	 * this table's rows when a referenced row goes away. Null when the DDL leaves it to the default
+	 * of {@code NO ACTION}.
+	 */
+	public @Nullable String getDeleteRule() {
+		for (Db2 option : getTree().getOptions()) {
+			if (!(option instanceof Db2.Option)) {
+				continue;
+			}
+			List<Db2.Keyword> keywords = ((Db2.Option) option).getKeywords();
+			if (!Db2.has(keywords, Db2.Keyword.Type.Delete)) {
+				continue;
+			}
+			StringBuilder rule = new StringBuilder();
+			for (int i = 2; i < keywords.size(); i++) {
+				if (rule.length() > 0) {
+					rule.append(' ');
+				}
+				rule.append(keywords.get(i).getType().getKeyword());
+			}
+			return rule.length() == 0 ? null : rule.toString();
+		}
+		return null;
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<ForeignKey> {
+	public static class Matcher extends SimpleTraitMatcher<ForeignKey> {
 
-        @Override
-        protected @Nullable ForeignKey test(Cursor cursor) {
-            Object value = cursor.getValue();
-            return value instanceof Db2.Constraint &&
-                   Db2.has(((Db2.Constraint) value).getKeywords(), Db2.Keyword.Type.Foreign) ?
-                    new ForeignKey(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable ForeignKey test(Cursor cursor) {
+			Object value = cursor.getValue();
+			return value instanceof Db2.Constraint &&
+				Db2.has(((Db2.Constraint) value).getKeywords(), Db2.Keyword.Type.Foreign) ?
+				new ForeignKey(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return getTable() + " " + getColumns() + " -> " + getReferencedTable() +
-               (getReferencedColumns().isEmpty() ? "" : " " + getReferencedColumns());
-    }
+	@Override
+	public String toString() {
+		return getTable() + " " + getColumns() + " -> " + getReferencedTable() +
+			(getReferencedColumns().isEmpty() ? "" : " " + getReferencedColumns());
+	}
 }

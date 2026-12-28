@@ -27,78 +27,78 @@ import org.openrewrite.marker.Markers;
 import java.util.function.UnaryOperator;
 
 public class BindPrinter<P> extends BindVisitor<PrintOutputCapture<P>> {
-    public static final UnaryOperator<String> BIND_MARKER_WRAPPER =
-            out -> "~~" + out + (out.isEmpty() ? "" : "~~") + ">";
+	public static final UnaryOperator<String> BIND_MARKER_WRAPPER =
+		out -> "~~" + out + (out.isEmpty() ? "" : "~~") + ">";
 
-    @Override
-    public Bind visitCompilationUnit(Bind.CompilationUnit cu, PrintOutputCapture<P> p) {
-        beforeSyntax(cu, Space.Location.COMPILATION_UNIT_PREFIX, p);
-        visit(cu.getStatements(), p);
-        afterSyntax(cu, p);
-        visitSpace(cu.getEof(), Space.Location.COMPILATION_UNIT_EOF, p);
-        return cu;
-    }
+	@Override
+	public Bind visitCompilationUnit(Bind.CompilationUnit cu, PrintOutputCapture<P> p) {
+		beforeSyntax(cu, Space.Location.COMPILATION_UNIT_PREFIX, p);
+		visit(cu.getStatements(), p);
+		afterSyntax(cu, p);
+		visitSpace(cu.getEof(), Space.Location.COMPILATION_UNIT_EOF, p);
+		return cu;
+	}
 
-    @Override
-    public Bind visitCommand(Bind.Command command, PrintOutputCapture<P> p) {
-        beforeSyntax(command, Space.Location.COMMAND_PREFIX, p);
-        visit(command.getVerb(), p);
-        for (Bind operand : command.getOperands()) {
-            visit(operand, p);
-        }
-        afterSyntax(command, p);
-        return command;
-    }
+	@Override
+	public Bind visitCommand(Bind.Command command, PrintOutputCapture<P> p) {
+		beforeSyntax(command, Space.Location.COMMAND_PREFIX, p);
+		visit(command.getVerb(), p);
+		for (Bind operand : command.getOperands()) {
+			visit(operand, p);
+		}
+		afterSyntax(command, p);
+		return command;
+	}
 
-    @Override
-    public Bind visitOperand(Bind.Operand operand, PrintOutputCapture<P> p) {
-        beforeSyntax(operand, Space.Location.OPERAND_PREFIX, p);
-        visit(operand.getKeyword(), p);
-        for (Bind.Word word : operand.getValue()) {
-            visit(word, p);
-        }
-        afterSyntax(operand, p);
-        return operand;
-    }
+	@Override
+	public Bind visitOperand(Bind.Operand operand, PrintOutputCapture<P> p) {
+		beforeSyntax(operand, Space.Location.OPERAND_PREFIX, p);
+		visit(operand.getKeyword(), p);
+		for (Bind.Word word : operand.getValue()) {
+			visit(word, p);
+		}
+		afterSyntax(operand, p);
+		return operand;
+	}
 
-    @Override
-    public Bind visitWord(Bind.Word word, PrintOutputCapture<P> p) {
-        beforeSyntax(word, Space.Location.WORD_PREFIX, p);
-        p.append(word.getText());
-        afterSyntax(word, p);
-        return word;
-    }
+	@Override
+	public Bind visitWord(Bind.Word word, PrintOutputCapture<P> p) {
+		beforeSyntax(word, Space.Location.WORD_PREFIX, p);
+		p.append(word.getText());
+		afterSyntax(word, p);
+		return word;
+	}
 
-    @Override
-    public Space visitSpace(Space space, Space.Location location, PrintOutputCapture<P> p) {
-        p.append(space.getWhitespace());
-        return space;
-    }
+	@Override
+	public Space visitSpace(Space space, Space.Location location, PrintOutputCapture<P> p) {
+		p.append(space.getWhitespace());
+		return space;
+	}
 
-    protected void beforeSyntax(Bind b, Space.Location loc, PrintOutputCapture<P> p) {
-        beforeSyntax(b.getPrefix(), b.getMarkers(), loc, p);
-    }
+	protected void beforeSyntax(Bind b, Space.Location loc, PrintOutputCapture<P> p) {
+		beforeSyntax(b.getPrefix(), b.getMarkers(), loc, p);
+	}
 
-    protected void beforeSyntax(Space prefix, Markers markers, Space.@Nullable Location loc, PrintOutputCapture<P> p) {
-        for (Marker marker : markers.getMarkers()) {
-            p.out.append(p.getMarkerPrinter().beforePrefix(marker, new Cursor(getCursor(), marker), BIND_MARKER_WRAPPER));
-        }
-        if (loc != null) {
-            visitSpace(prefix, loc, p);
-        }
-        visitMarkers(markers, p);
-        for (Marker marker : markers.getMarkers()) {
-            p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(getCursor(), marker), BIND_MARKER_WRAPPER));
-        }
-    }
+	protected void beforeSyntax(Space prefix, Markers markers, Space.@Nullable Location loc, PrintOutputCapture<P> p) {
+		for (Marker marker : markers.getMarkers()) {
+			p.out.append(p.getMarkerPrinter().beforePrefix(marker, new Cursor(getCursor(), marker), BIND_MARKER_WRAPPER));
+		}
+		if (loc != null) {
+			visitSpace(prefix, loc, p);
+		}
+		visitMarkers(markers, p);
+		for (Marker marker : markers.getMarkers()) {
+			p.out.append(p.getMarkerPrinter().beforeSyntax(marker, new Cursor(getCursor(), marker), BIND_MARKER_WRAPPER));
+		}
+	}
 
-    protected void afterSyntax(Bind b, PrintOutputCapture<P> p) {
-        afterSyntax(b.getMarkers(), p);
-    }
+	protected void afterSyntax(Bind b, PrintOutputCapture<P> p) {
+		afterSyntax(b.getMarkers(), p);
+	}
 
-    protected void afterSyntax(Markers markers, PrintOutputCapture<P> p) {
-        for (Marker marker : markers.getMarkers()) {
-            p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(getCursor(), marker), BIND_MARKER_WRAPPER));
-        }
-    }
+	protected void afterSyntax(Markers markers, PrintOutputCapture<P> p) {
+		for (Marker marker : markers.getMarkers()) {
+			p.out.append(p.getMarkerPrinter().afterSyntax(marker, new Cursor(getCursor(), marker), BIND_MARKER_WRAPPER));
+		}
+	}
 }

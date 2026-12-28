@@ -34,83 +34,85 @@ import java.util.List;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Literals {
 
-    /**
-     * Whether {@code word} is a quoted alphanumeric literal rather than a name.
-     */
-    public static boolean isLiteral(String word) {
-        return word.length() >= 2 &&
-               (word.charAt(0) == '\'' || word.charAt(0) == '"') &&
-               word.charAt(word.length() - 1) == word.charAt(0);
-    }
+	/**
+	 * Whether {@code word} is a quoted alphanumeric literal rather than a name.
+	 */
+	public static boolean isLiteral(String word) {
+		return word.length() >= 2 &&
+			(word.charAt(0) == '\'' || word.charAt(0) == '"') &&
+			word.charAt(word.length() - 1) == word.charAt(0);
+	}
 
-    /**
-     * Whether {@code reference} is a {@link CicsLiteral}.
-     */
-    public static boolean isCicsLiteral(@Nullable Object reference) {
-        return cicsLiteralOf(reference) != null;
-    }
+	/**
+	 * Whether {@code reference} is a {@link CicsLiteral}.
+	 */
+	public static boolean isCicsLiteral(@Nullable Object reference) {
+		return cicsLiteralOf(reference) != null;
+	}
 
-    /**
-     * {@code reference} read as {@code DFHRESP(NORMAL)} or {@code DFHVALUE(BUSY)}, or null for anything
-     * else. Either parses as the keyword subscripted by the name, which is a {@code TableCall}, or a
-     * {@code ConditionNameReference} after {@code OR} in an abbreviated condition.
-     */
-    public static @Nullable CicsLiteral cicsLiteralOf(@Nullable Object reference) {
-        Name keyword;
-        List<Cobol.Parenthesized> subscripts;
-        if (reference instanceof Cobol.TableCall) {
-            Cobol.TableCall call = (Cobol.TableCall) reference;
-            if (call.getReferenceModifier() != null) {
-                return null;
-            }
-            Cobol qualified = call.getQualifiedDataName().getDataName();
-            keyword = qualified instanceof Cobol.QualifiedDataNameFormat1 ?
-                    ((Cobol.QualifiedDataNameFormat1) qualified).getName() : null;
-            subscripts = call.getSubscripts();
-        } else if (reference instanceof Cobol.ConditionNameReference) {
-            Cobol.ConditionNameReference condition = (Cobol.ConditionNameReference) reference;
-            if (condition.getInDatas() != null && !condition.getInDatas().isEmpty()) {
-                return null;
-            }
-            keyword = condition.getName();
-            subscripts = condition.getReferences();
-        } else {
-            return null;
-        }
-        String word = keyword instanceof Cobol.Word ? ((Cobol.Word) keyword).getWord() : "";
-        String upper = "DFHRESP".equalsIgnoreCase(word) ? "DFHRESP" :
-                "DFHVALUE".equalsIgnoreCase(word) ? "DFHVALUE" : null;
-        if (upper == null || subscripts == null || subscripts.size() != 1 ||
-            subscripts.get(0).getContents().isEmpty()) {
-            return null;
-        }
-        String name = Names.upperOf(subscripts.get(0).getContents().get(0));
-        return name == null ? null : new CicsLiteral(upper, name);
-    }
+	/**
+	 * {@code reference} read as {@code DFHRESP(NORMAL)} or {@code DFHVALUE(BUSY)}, or null for anything
+	 * else. Either parses as the keyword subscripted by the name, which is a {@code TableCall}, or a
+	 * {@code ConditionNameReference} after {@code OR} in an abbreviated condition.
+	 */
+	public static @Nullable CicsLiteral cicsLiteralOf(@Nullable Object reference) {
+		Name keyword;
+		List<Cobol.Parenthesized> subscripts;
+		if (reference instanceof Cobol.TableCall) {
+			Cobol.TableCall call = (Cobol.TableCall) reference;
+			if (call.getReferenceModifier() != null) {
+				return null;
+			}
+			Cobol qualified = call.getQualifiedDataName().getDataName();
+			keyword = qualified instanceof Cobol.QualifiedDataNameFormat1 ?
+				((Cobol.QualifiedDataNameFormat1) qualified).getName() : null;
+			subscripts = call.getSubscripts();
+		}
+		else if (reference instanceof Cobol.ConditionNameReference) {
+			Cobol.ConditionNameReference condition = (Cobol.ConditionNameReference) reference;
+			if (condition.getInDatas() != null && !condition.getInDatas().isEmpty()) {
+				return null;
+			}
+			keyword = condition.getName();
+			subscripts = condition.getReferences();
+		}
+		else {
+			return null;
+		}
+		String word = keyword instanceof Cobol.Word ? ((Cobol.Word) keyword).getWord() : "";
+		String upper = "DFHRESP".equalsIgnoreCase(word) ? "DFHRESP" :
+			"DFHVALUE".equalsIgnoreCase(word) ? "DFHVALUE" : null;
+		if (upper == null || subscripts == null || subscripts.size() != 1 ||
+			subscripts.get(0).getContents().isEmpty()) {
+			return null;
+		}
+		String name = Names.upperOf(subscripts.get(0).getContents().get(0));
+		return name == null ? null : new CicsLiteral(upper, name);
+	}
 
-    /**
-     * A literal the CICS translator replaces with a number, its keyword and name upper cased. A
-     * response condition is {@code DFHRESP} and a CVDA is {@code DFHVALUE}, and both have a {@code NORMAL}.
-     */
-    @Value
-    public static class CicsLiteral {
-        String keyword;
-        String name;
-    }
+	/**
+	 * A literal the CICS translator replaces with a number, its keyword and name upper cased. A
+	 * response condition is {@code DFHRESP} and a CVDA is {@code DFHVALUE}, and both have a {@code NORMAL}.
+	 */
+	@Value
+	public static class CicsLiteral {
+		String keyword;
+		String name;
+	}
 
-    /**
-     * The contents of a quoted literal, trimmed, or null for anything that is not one. A null answer
-     * is how a caller tells a literal operand from a data name.
-     */
-    public static @Nullable String valueOf(String word) {
-        return isLiteral(word) ? word.substring(1, word.length() - 1).trim() : null;
-    }
+	/**
+	 * The contents of a quoted literal, trimmed, or null for anything that is not one. A null answer
+	 * is how a caller tells a literal operand from a data name.
+	 */
+	public static @Nullable String valueOf(String word) {
+		return isLiteral(word) ? word.substring(1, word.length() - 1).trim() : null;
+	}
 
-    /**
-     * The contents of a quoted literal, or the word unchanged when it is not one.
-     */
-    public static String unquote(String word) {
-        String literal = valueOf(word);
-        return literal == null ? word : literal;
-    }
+	/**
+	 * The contents of a quoted literal, or the word unchanged when it is not one.
+	 */
+	public static String unquote(String word) {
+		String literal = valueOf(word);
+		return literal == null ? word : literal;
+	}
 }

@@ -35,42 +35,42 @@ import java.util.List;
 @Value
 public class ExternalName implements Trait<Assembler.Instruction> {
 
-    Cursor cursor;
+	Cursor cursor;
 
-    public List<String> getNames() {
-        List<String> names = new ArrayList<>(getTree().getOperandTexts());
-        names.removeIf(String::isEmpty);
-        return names;
-    }
+	public List<String> getNames() {
+		List<String> names = new ArrayList<>(getTree().getOperandTexts());
+		names.removeIf(String::isEmpty);
+		return names;
+	}
 
-    /**
-     * Whether the reference is weak, which is what {@code WXTRN} says: the binder resolves it if the
-     * name turns up and leaves it alone if it does not.
-     */
-    public boolean isWeak() {
-        return getTree().isOperation("WXTRN");
-    }
+	/**
+	 * Whether the reference is weak, which is what {@code WXTRN} says: the binder resolves it if the
+	 * name turns up and leaves it alone if it does not.
+	 */
+	public boolean isWeak() {
+		return getTree().isOperation("WXTRN");
+	}
 
-    public int getLine() {
-        return Statements.lineOf(cursor, getTree().getOperation());
-    }
+	public int getLine() {
+		return Statements.lineOf(cursor, getTree().getOperation());
+	}
 
-    public static class Matcher extends SimpleTraitMatcher<ExternalName> {
+	public static class Matcher extends SimpleTraitMatcher<ExternalName> {
 
-        @Override
-        protected @Nullable ExternalName test(Cursor cursor) {
-            Object value = cursor.getValue();
-            if (!(value instanceof Assembler.Instruction)) {
-                return null;
-            }
-            Assembler.Instruction instruction = (Assembler.Instruction) value;
-            return (instruction.isOperation("EXTRN") || instruction.isOperation("WXTRN")) &&
-                   instruction.getOperandText(0) != null ? new ExternalName(cursor) : null;
-        }
-    }
+		@Override
+		protected @Nullable ExternalName test(Cursor cursor) {
+			Object value = cursor.getValue();
+			if (!(value instanceof Assembler.Instruction)) {
+				return null;
+			}
+			Assembler.Instruction instruction = (Assembler.Instruction) value;
+			return (instruction.isOperation("EXTRN") || instruction.isOperation("WXTRN")) &&
+				instruction.getOperandText(0) != null ? new ExternalName(cursor) : null;
+		}
+	}
 
-    @Override
-    public String toString() {
-        return (isWeak() ? "WXTRN " : "EXTRN ") + getNames();
-    }
+	@Override
+	public String toString() {
+		return (isWeak() ? "WXTRN " : "EXTRN ") + getNames();
+	}
 }

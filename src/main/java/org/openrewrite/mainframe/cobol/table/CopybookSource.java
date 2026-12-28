@@ -22,37 +22,37 @@ import org.openrewrite.Recipe;
 
 public class CopybookSource extends DataTable<CopybookSource.Row> {
 
-    public CopybookSource(Recipe recipe) {
-        super(recipe, "Copybook source information",
-                "Information about copybook references in a COBOL source.");
-    }
+	public CopybookSource(Recipe recipe) {
+		super(recipe, "Copybook source information",
+			"Information about copybook references in a COBOL source.");
+	}
 
-    @Value
-    public static class Row {
-        @Column(displayName = "Source path",
-                description = "The source path of the file that contains the copy statement.")
-        String source;
+	@Value
+	public static class Row {
+		@Column(displayName = "Source path",
+			description = "The source path of the file that contains the copy statement.")
+		String source;
 
-        @Column(displayName = "Copybook name",
-                description = "The copybook name from a copy statement in a COBOL source.")
-        String copybookName;
+		@Column(displayName = "Copybook name",
+			description = "The copybook name from a copy statement in a COBOL source.")
+		String copybookName;
 
-        @Column(displayName = "Copybook source path",
-                description = "The source path of the copybook a copy statement resolved to, or of the map set a symbolic map is generated from.")
-        String copybookSourcePath;
+		@Column(displayName = "Copybook source path",
+			description = "The source path of the copybook a copy statement resolved to, or of the map set a symbolic map is generated from.")
+		String copybookSourcePath;
 
-        @Column(displayName = "Resolution status",
-                description = "The status of the resolved copybook in a copy statement.")
-        ResolutionStatus resolutionStatus;
+		@Column(displayName = "Resolution status",
+			description = "The status of the resolved copybook in a copy statement.")
+		ResolutionStatus resolutionStatus;
 
-        @Column(displayName = "Marked word",
-                description = "The current word being visited from the post-processed LST.")
-        String markedWord;
-    }
+		@Column(displayName = "Marked word",
+			description = "The current word being visited from the post-processed LST.")
+		String markedWord;
+	}
 
-    public enum ResolutionStatus {
-        MISSING_SOURCE,
-        NO_SOURCE_PATH,
-        RESOLVED
-    }
+	public enum ResolutionStatus {
+		MISSING_SOURCE,
+		NO_SOURCE_PATH,
+		RESOLVED
+	}
 }

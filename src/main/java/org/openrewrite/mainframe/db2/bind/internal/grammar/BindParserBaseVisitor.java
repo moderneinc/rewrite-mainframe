@@ -15,6 +15,7 @@
  */
 // Generated from src/main/antlr-bind/BindParser.g4 by ANTLR 4.13.2
 package org.openrewrite.mainframe.db2.bind.internal.grammar;
+
 import org.antlr.v4.runtime.tree.AbstractParseTreeVisitor;
 
 /**
@@ -33,12 +34,17 @@ public class BindParserBaseVisitor<T> extends AbstractParseTreeVisitor<T> implem
 	 * <p>The default implementation returns the result of calling
 	 * {@link #visitChildren} on {@code ctx}.</p>
 	 */
-	@Override public T visitCompilationUnit(BindParser.CompilationUnitContext ctx) { return visitChildren(ctx); }
+	@Override public T visitCompilationUnit(BindParser.CompilationUnitContext ctx) {
+		return visitChildren(ctx);
+	}
+
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation returns the result of calling
 	 * {@link #visitChildren} on {@code ctx}.</p>
 	 */
-	@Override public T visitWord(BindParser.WordContext ctx) { return visitChildren(ctx); }
+	@Override public T visitWord(BindParser.WordContext ctx) {
+		return visitChildren(ctx);
+	}
 }

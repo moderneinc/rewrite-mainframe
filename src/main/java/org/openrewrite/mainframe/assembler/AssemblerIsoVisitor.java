@@ -19,38 +19,38 @@ import org.openrewrite.mainframe.assembler.tree.Assembler;
 
 public class AssemblerIsoVisitor<P> extends AssemblerVisitor<P> {
 
-    @Override
-    public Assembler.CompilationUnit visitCompilationUnit(Assembler.CompilationUnit compilationUnit, P p) {
-        return (Assembler.CompilationUnit) super.visitCompilationUnit(compilationUnit, p);
-    }
+	@Override
+	public Assembler.CompilationUnit visitCompilationUnit(Assembler.CompilationUnit compilationUnit, P p) {
+		return (Assembler.CompilationUnit) super.visitCompilationUnit(compilationUnit, p);
+	}
 
-    @Override
-    public Assembler.Instruction visitInstruction(Assembler.Instruction instruction, P p) {
-        return (Assembler.Instruction) super.visitInstruction(instruction, p);
-    }
+	@Override
+	public Assembler.Instruction visitInstruction(Assembler.Instruction instruction, P p) {
+		return (Assembler.Instruction) super.visitInstruction(instruction, p);
+	}
 
-    @Override
-    public Assembler.Comment visitComment(Assembler.Comment comment, P p) {
-        return (Assembler.Comment) super.visitComment(comment, p);
-    }
+	@Override
+	public Assembler.Comment visitComment(Assembler.Comment comment, P p) {
+		return (Assembler.Comment) super.visitComment(comment, p);
+	}
 
-    @Override
-    public Assembler.Unknown visitUnknown(Assembler.Unknown unknown, P p) {
-        return (Assembler.Unknown) super.visitUnknown(unknown, p);
-    }
+	@Override
+	public Assembler.Unknown visitUnknown(Assembler.Unknown unknown, P p) {
+		return (Assembler.Unknown) super.visitUnknown(unknown, p);
+	}
 
-    @Override
-    public Assembler.Operand visitOperand(Assembler.Operand operand, P p) {
-        return (Assembler.Operand) super.visitOperand(operand, p);
-    }
+	@Override
+	public Assembler.Operand visitOperand(Assembler.Operand operand, P p) {
+		return (Assembler.Operand) super.visitOperand(operand, p);
+	}
 
-    @Override
-    public Assembler.Continuation visitContinuation(Assembler.Continuation continuation, P p) {
-        return (Assembler.Continuation) super.visitContinuation(continuation, p);
-    }
+	@Override
+	public Assembler.Continuation visitContinuation(Assembler.Continuation continuation, P p) {
+		return (Assembler.Continuation) super.visitContinuation(continuation, p);
+	}
 
-    @Override
-    public Assembler.Word visitWord(Assembler.Word word, P p) {
-        return (Assembler.Word) super.visitWord(word, p);
-    }
+	@Override
+	public Assembler.Word visitWord(Assembler.Word word, P p) {
+		return (Assembler.Word) super.visitWord(word, p);
+	}
 }
