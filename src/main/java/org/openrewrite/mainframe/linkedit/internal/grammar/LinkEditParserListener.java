@@ -15,7 +15,6 @@
  */
 // Generated from src/main/antlr-linkedit/LinkEditParser.g4 by ANTLR 4.13.2
 package org.openrewrite.mainframe.linkedit.internal.grammar;
-
 import org.antlr.v4.runtime.tree.ParseTreeListener;
 
 /**
@@ -28,19 +27,16 @@ public interface LinkEditParserListener extends ParseTreeListener {
 	 * @param ctx the parse tree
 	 */
 	void enterCompilationUnit(LinkEditParser.CompilationUnitContext ctx);
-
 	/**
 	 * Exit a parse tree produced by {@link LinkEditParser#compilationUnit}.
 	 * @param ctx the parse tree
 	 */
 	void exitCompilationUnit(LinkEditParser.CompilationUnitContext ctx);
-
 	/**
 	 * Enter a parse tree produced by {@link LinkEditParser#word}.
 	 * @param ctx the parse tree
 	 */
 	void enterWord(LinkEditParser.WordContext ctx);
-
 	/**
 	 * Exit a parse tree produced by {@link LinkEditParser#word}.
 	 * @param ctx the parse tree

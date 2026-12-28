@@ -15,7 +15,6 @@
  */
 // Generated from src/main/antlr-utility/UtilityCardParser.g4 by ANTLR 4.13.2
 package org.openrewrite.mainframe.controlcard.utility.internal.grammar;
-
 import org.antlr.v4.runtime.tree.ParseTreeListener;
 
 /**
@@ -28,19 +27,16 @@ public interface UtilityCardParserListener extends ParseTreeListener {
 	 * @param ctx the parse tree
 	 */
 	void enterCompilationUnit(UtilityCardParser.CompilationUnitContext ctx);
-
 	/**
 	 * Exit a parse tree produced by {@link UtilityCardParser#compilationUnit}.
 	 * @param ctx the parse tree
 	 */
 	void exitCompilationUnit(UtilityCardParser.CompilationUnitContext ctx);
-
 	/**
 	 * Enter a parse tree produced by {@link UtilityCardParser#word}.
 	 * @param ctx the parse tree
 	 */
 	void enterWord(UtilityCardParser.WordContext ctx);
-
 	/**
 	 * Exit a parse tree produced by {@link UtilityCardParser#word}.
 	 * @param ctx the parse tree

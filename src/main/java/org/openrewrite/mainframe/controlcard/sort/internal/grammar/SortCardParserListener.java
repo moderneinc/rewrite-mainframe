@@ -15,7 +15,6 @@
  */
 // Generated from src/main/antlr-sort/SortCardParser.g4 by ANTLR 4.13.2
 package org.openrewrite.mainframe.controlcard.sort.internal.grammar;
-
 import org.antlr.v4.runtime.tree.ParseTreeListener;
 
 /**
@@ -28,19 +27,16 @@ public interface SortCardParserListener extends ParseTreeListener {
 	 * @param ctx the parse tree
 	 */
 	void enterCompilationUnit(SortCardParser.CompilationUnitContext ctx);
-
 	/**
 	 * Exit a parse tree produced by {@link SortCardParser#compilationUnit}.
 	 * @param ctx the parse tree
 	 */
 	void exitCompilationUnit(SortCardParser.CompilationUnitContext ctx);
-
 	/**
 	 * Enter a parse tree produced by {@link SortCardParser#word}.
 	 * @param ctx the parse tree
 	 */
 	void enterWord(SortCardParser.WordContext ctx);
-
 	/**
 	 * Exit a parse tree produced by {@link SortCardParser#word}.
 	 * @param ctx the parse tree

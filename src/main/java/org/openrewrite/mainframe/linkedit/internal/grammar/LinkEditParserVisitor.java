@@ -15,7 +15,6 @@
  */
 // Generated from src/main/antlr-linkedit/LinkEditParser.g4 by ANTLR 4.13.2
 package org.openrewrite.mainframe.linkedit.internal.grammar;
-
 import org.antlr.v4.runtime.tree.ParseTreeVisitor;
 
 /**
@@ -32,7 +31,6 @@ public interface LinkEditParserVisitor<T> extends ParseTreeVisitor<T> {
 	 * @return the visitor result
 	 */
 	T visitCompilationUnit(LinkEditParser.CompilationUnitContext ctx);
-
 	/**
 	 * Visit a parse tree produced by {@link LinkEditParser#word}.
 	 * @param ctx the parse tree

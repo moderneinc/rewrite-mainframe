@@ -15,7 +15,6 @@
  */
 // Generated from src/main/antlr-utility/UtilityCardParser.g4 by ANTLR 4.13.2
 package org.openrewrite.mainframe.controlcard.utility.internal.grammar;
-
 import org.antlr.v4.runtime.tree.ParseTreeVisitor;
 
 /**
@@ -32,7 +31,6 @@ public interface UtilityCardParserVisitor<T> extends ParseTreeVisitor<T> {
 	 * @return the visitor result
 	 */
 	T visitCompilationUnit(UtilityCardParser.CompilationUnitContext ctx);
-
 	/**
 	 * Visit a parse tree produced by {@link UtilityCardParser#word}.
 	 * @param ctx the parse tree
